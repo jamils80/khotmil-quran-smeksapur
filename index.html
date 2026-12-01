@@ -140,18 +140,19 @@
 </div>
 
 <script>
-  const CONFIG = {
-    gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec',
+  var CONFIG = {
+    gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec',[cite: 3]
     quranMobileUrl: 'https://quran.ksu.edu.sa/m.php#aya=1_1&t=1',
     quranDesktopUrl: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian',
-    whatsappGroupUrl: 'https://chat.whatsapp.com/GANTI_DENGAN_LINK_GRUP_WA_ANDA'
+    whatsappGroupUrl: 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx'
   };
 
-  let globalData = { anggota: [], juz: [] };
-  let modeMushafAktif = 'desktop';
+  var globalData = { anggota: [], juz: [] };
+  var modeMushafAktif = 'desktop';
 
   function escapeHtml(str) {
-    return String(str ?? '')
+    if (str === null || str === undefined) return '';
+    return String(str)
       .replace(/&/g, '&')
       .replace(/</g, '<')
       .replace(/>/g, '>')
@@ -160,7 +161,7 @@
   }
 
   function getDefaultModeByDevice() {
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     return isMobile ? 'mobile' : 'desktop';
   }
 
@@ -179,13 +180,13 @@
 
   function bukaMushafDalamWeb(mode) {
     modeMushafAktif = mode || getDefaultModeByDevice();
-    const info = getQuranUrlByMode(modeMushafAktif);
-    const panel = document.getElementById('panelMushaf');
-    const frame = document.getElementById('frameQuran');
-    const judul = document.getElementById('judulPanelMushaf');
-    const linkTabBaru = document.getElementById('linkTabBaruMushaf');
+    var info = getQuranUrlByMode(modeMushafAktif);
+    var panel = document.getElementById('panelMushaf');
+    var frame = document.getElementById('frameQuran');
+    var judul = document.getElementById('judulPanelMushaf');
+    var linkTabBaru = document.getElementById('linkTabBaruMushaf');
 
-    judul.innerText = `🕌 Mushaf Al-Qur'an KSU (${info.label})`;
+    judul.innerText = "🕌 Mushaf Al-Qur'an KSU (" + info.label + ")";
     frame.src = info.url;
     linkTabBaru.href = info.url;
     panel.classList.remove('d-none');
@@ -197,16 +198,16 @@
   }
 
   function tutupPanelMushaf() {
-    const panel = document.getElementById('panelMushaf');
-    const frame = document.getElementById('frameQuran');
+    var panel = document.getElementById('panelMushaf');
+    var frame = document.getElementById('frameQuran');
     panel.classList.add('d-none');
     frame.src = '';
   }
 
-  function bukaPanelWhatsApp(pesanOtomatis = '') {
-    const panel = document.getElementById('panelWhatsApp');
-    const textarea = document.getElementById('teksKonfirmasiWA');
-    const linkWA = document.getElementById('linkBukaWAGrup');
+  function bukaPanelWhatsApp(pesanOtomatis) {
+    var panel = document.getElementById('panelWhatsApp');
+    var textarea = document.getElementById('teksKonfirmasiWA');
+    var linkWA = document.getElementById('linkBukaWAGrup');
 
     if (pesanOtomatis) {
       textarea.value = pesanOtomatis;
@@ -221,7 +222,7 @@
   }
 
   async function salinPesanWA() {
-    const teks = document.getElementById('teksKonfirmasiWA').value;
+    var teks = document.getElementById('teksKonfirmasiWA').value;
     try {
       await navigator.clipboard.writeText(teks);
       Swal.fire({
@@ -238,8 +239,8 @@
   }
 
   function parseGasJson(rawText) {
-    const trimmed = (rawText || '').trim();
-    if (trimmed.startsWith('<')) {
+    var trimmed = (rawText || '').trim();
+    if (trimmed.indexOf('<') === 0) {
       throw new Error(
         'Server mengembalikan halaman HTML, bukan JSON. Periksa pengaturan Web App di Apps Script (Who has access: Anyone & deployment versi terbaru).'
       );
@@ -252,12 +253,12 @@
   }
 
   async function apiGet() {
-    const res = await fetch(CONFIG.gasWebAppUrl, { method: 'GET', cache: 'no-store' });
-    const text = await res.text();
+    var res = await fetch(CONFIG.gasWebAppUrl, { method: 'GET', cache: 'no-store' });
+    var text = await res.text();
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      throw new Error('HTTP ' + res.status + ': ' + text.slice(0, 120));
     }
-    const json = parseGasJson(text);
+    var json = parseGasJson(text);
     if (!json.success) {
       throw new Error(json.message || 'Gagal memuat data.');
     }
@@ -265,31 +266,31 @@
   }
 
   async function apiPost(payload) {
-    const res = await fetch(CONFIG.gasWebAppUrl, {
+    var res = await fetch(CONFIG.gasWebAppUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
-    const text = await res.text();
+    var text = await res.text();
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      throw new Error('HTTP ' + res.status + ': ' + text.slice(0, 120));
     }
-    const json = parseGasJson(text);
+    var json = parseGasJson(text);
     if (!json.success) {
       throw new Error(json.message || 'Gagal memproses permintaan.');
     }
     return json.data;
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', function() {
     modeMushafAktif = getDefaultModeByDevice();
     document.getElementById('linkBukaWAGrup').href = CONFIG.whatsappGroupUrl;
     muatData(false);
   });
 
-  async function muatData(showToast = false) {
+  async function muatData(showToast) {
     try {
-      const data = await apiGet();
+      var data = await apiGet();
       renderUI(data);
       if (showToast) {
         Swal.fire({
@@ -310,80 +311,76 @@
     globalData = data || { anggota: [], juz: [] };
     document.getElementById('totalAnggota').innerText = globalData.anggota.length;
 
-    const selesaiCount = globalData.juz.filter(item => item.status === 'Selesai').length;
-    const persen = Math.round((selesaiCount / 30) * 100);
-    document.getElementById('teksProgres').innerText = `${selesaiCount} / 30 Juz 🕋`;
-    document.getElementById('barProgres').style.width = `${persen}%`;
+    var selesaiCount = globalData.juz.filter(function(item) { return item.status === 'Selesai'; }).length;
+    var persen = Math.round((selesaiCount / 30) * 100);
+    document.getElementById('teksProgres').innerText = selesaiCount + ' / 30 Juz 🕋';
+    document.getElementById('barProgres').style.width = persen + '%';
 
-    const grid = document.getElementById('gridJuz');
+    var grid = document.getElementById('gridJuz');
     grid.innerHTML = '';
 
-    globalData.juz.forEach(item => {
-      const juzNum = Number(item.juz);
-      const pembacaAman = escapeHtml(item.pembaca);
-      let cardClass = 'status-tersedia';
-      let badgeHTML = '<span class="badge bg-secondary">Tersedia</span>';
-      let pembacaHTML = '<p class="text-muted small mb-2">Belum ada yang mengambil</p>';
-      let tombolHTML = `
-        <button type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold" onclick="bukaModalPilihJuz(${juzNum})">
-          ✋ Ambil Juz ${juzNum}
-        </button>
-      `;
+    globalData.juz.forEach(function(item) {
+      var juzNum = Number(item.juz);
+      var pembacaAman = escapeHtml(item.pembaca);
+      var cardClass = 'status-tersedia';
+      var badgeHTML = '<span class="badge bg-secondary">Tersedia</span>';
+      var pembacaHTML = '<p class="text-muted small mb-2">Belum ada yang mengambil</p>';
+      var tombolHTML =
+        '<button type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold" onclick="bukaModalPilihJuz(' + juzNum + ')">' +
+          '✋ Ambil Juz ' + juzNum +
+        '</button>';
 
       if (item.status === 'Sedang Dibaca') {
         cardClass = 'status-dibaca';
         badgeHTML = '<span class="badge bg-warning text-dark">⏳ Sedang Dibaca</span>';
-        pembacaHTML = `<p class="fw-bold text-dark mb-2">👤 ${pembacaAman}</p>`;
-        tombolHTML = `
-          <div class="d-grid gap-1">
-            <button type="button" class="btn btn-sm btn-quran" onclick="bukaMushafDalamWeb()">
-              📖 Baca di Web App
-            </button>
-            <div class="d-flex gap-1">
-              <button type="button" class="btn btn-sm btn-success flex-grow-1 btn-selesai-juz" data-juz="${juzNum}" data-pembaca="${pembacaAman}">
-                ✅ Selesai
-              </button>
-              <button type="button" class="btn btn-sm btn-outline-danger" title="Batalkan" onclick="batalkanJuz(${juzNum})">
-                ✖
-              </button>
-            </div>
-          </div>
-        `;
+        pembacaHTML = '<p class="fw-bold text-dark mb-2">👤 ' + pembacaAman + '</p>';
+        tombolHTML =
+          '<div class="d-grid gap-1">' +
+            '<button type="button" class="btn btn-sm btn-quran" onclick="bukaMushafDalamWeb()">' +
+              '📖 Baca di Web App' +
+            '</button>' +
+            '<div class="d-flex gap-1">' +
+              '<button type="button" class="btn btn-sm btn-success flex-grow-1 btn-selesai-juz" data-juz="' + juzNum + '" data-pembaca="' + pembacaAman + '">' +
+                '✅ Selesai' +
+              '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline-danger" title="Batalkan" onclick="batalkanJuz(' + juzNum + ')">' +
+                '✖' +
+              '</button>' +
+            '</div>' +
+          '</div>';
       } else if (item.status === 'Selesai') {
         cardClass = 'status-selesai';
         badgeHTML = '<span class="kaabah-badge" title="Khatam / Selesai">🕋</span>';
-        pembacaHTML = `<p class="fw-bold text-success mb-2">👤 ${pembacaAman}</p>`;
-        tombolHTML = `
-          <div class="text-center text-success small fw-semibold py-1 bg-white rounded border border-success">
-            Alhamdulillah Khatam 🕋
-          </div>
-        `;
+        pembacaHTML = '<p class="fw-bold text-success mb-2">👤 ' + pembacaAman + '</p>';
+        tombolHTML =
+          '<div class="text-center text-success small fw-semibold py-1 bg-white rounded border border-success">' +
+            'Alhamdulillah Khatam 🕋' +
+          '</div>';
       }
 
-      grid.innerHTML += `
-        <div class="col-6 col-md-4 col-lg-3">
-          <div class="card juz-card shadow-sm ${cardClass}">
-            <div class="card-body d-flex flex-column justify-content-between p-3">
-              <div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h5 class="fw-bold mb-0">Juz ${juzNum}</h5>
-                  ${badgeHTML}
-                </div>
-                ${pembacaHTML}
-              </div>
-              <div class="mt-2">
-                ${tombolHTML}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+      grid.innerHTML +=
+        '<div class="col-6 col-md-4 col-lg-3">' +
+          '<div class="card juz-card shadow-sm ' + cardClass + '">' +
+            '<div class="card-body d-flex flex-column justify-content-between p-3">' +
+              '<div>' +
+                '<div class="d-flex justify-content-between align-items-center mb-2">' +
+                  '<h5 class="fw-bold mb-0">Juz ' + juzNum + '</h5>' +
+                  badgeHTML +
+                '</div>' +
+                pembacaHTML +
+              '</div>' +
+              '<div class="mt-2">' +
+                tombolHTML +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
     });
 
-    grid.querySelectorAll('.btn-selesai-juz').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const juzNum = Number(btn.getAttribute('data-juz'));
-        const pembaca = btn.getAttribute('data-pembaca') || '';
+    grid.querySelectorAll('.btn-selesai-juz').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var juzNum = Number(btn.getAttribute('data-juz'));
+        var pembaca = btn.getAttribute('data-pembaca') || '';
         tandaiSelesai(juzNum, pembaca);
       });
     });
@@ -399,14 +396,14 @@
       confirmButtonText: 'Daftar',
       cancelButtonText: 'Batal',
       confirmButtonColor: '#0d6e4e',
-      inputValidator: (value) => {
+      inputValidator: function(value) {
         if (!value || !value.trim()) return 'Nama wajib diisi!';
       }
-    }).then(async (result) => {
+    }).then(async function(result) {
       if (result.isConfirmed) {
         Swal.showLoading();
         try {
-          const data = await apiPost({ action: 'tambahAnggota', nama: result.value.trim() });
+          var data = await apiPost({ action: 'tambahAnggota', nama: result.value.trim() });
           renderUI(data);
           Swal.fire('Berhasil!', 'Nama Anda telah terdaftar di daftar anggota.', 'success');
         } catch (err) {
@@ -422,11 +419,11 @@
       return;
     }
 
-    const options = {};
-    globalData.anggota.forEach(nama => { options[nama] = nama; });
+    var options = {};
+    globalData.anggota.forEach(function(nama) { options[nama] = nama; });
 
     Swal.fire({
-      title: `Ambil Juz ${nomorJuz}`,
+      title: 'Ambil Juz ' + nomorJuz,
       input: 'select',
       inputOptions: options,
       inputPlaceholder: '-- Pilih Nama Anda --',
@@ -434,25 +431,25 @@
       confirmButtonText: 'Mulai Baca',
       cancelButtonText: 'Batal',
       confirmButtonColor: '#0d6e4e',
-      inputValidator: (value) => {
+      inputValidator: function(value) {
         if (!value) return 'Silakan pilih nama Anda dari daftar!';
       }
-    }).then(async (result) => {
+    }).then(async function(result) {
       if (result.isConfirmed) {
-        const namaTerpilih = result.value;
+        var namaTerpilih = result.value;
         Swal.showLoading();
         try {
-          const data = await apiPost({ action: 'pilihJuz', nomorJuz, namaPembaca: namaTerpilih });
+          var data = await apiPost({ action: 'pilihJuz', nomorJuz: nomorJuz, namaPembaca: namaTerpilih });
           renderUI(data);
           Swal.fire({
-            title: `Juz ${nomorJuz} Ditandai`,
-            text: `Selamat membaca, ${namaTerpilih}. Tampilkan Mushaf di halaman ini sekarang?`,
+            title: 'Juz ' + nomorJuz + ' Ditandai',
+            text: 'Selamat membaca, ' + namaTerpilih + '. Tampilkan Mushaf di halaman ini sekarang?',
             icon: 'success',
             showCancelButton: true,
             confirmButtonText: '📖 Tampilkan Mushaf',
             cancelButtonText: 'Nanti Saja',
             confirmButtonColor: '#0d6e4e'
-          }).then((bukaRes) => {
+          }).then(function(bukaRes) {
             if (bukaRes.isConfirmed) {
               bukaMushafDalamWeb();
             }
@@ -466,28 +463,28 @@
 
   function tandaiSelesai(nomorJuz, namaPembaca) {
     Swal.fire({
-      title: `Selesai Membaca Juz ${nomorJuz}?`,
-      text: `Pastikan bacaan Juz ${nomorJuz} oleh ${namaPembaca} sudah selesai seluruhnya.`,
+      title: 'Selesai Membaca Juz ' + nomorJuz + '?',
+      text: 'Pastikan bacaan Juz ' + nomorJuz + ' oleh ' + namaPembaca + ' sudah selesai seluruhnya.',
       icon: 'question',
       showCancelButton: true,
       confirmButtonText: 'Ya, Sudah Selesai 🕋',
       cancelButtonText: 'Belum',
       confirmButtonColor: '#198754'
-    }).then(async (result) => {
+    }).then(async function(result) {
       if (result.isConfirmed) {
         Swal.showLoading();
         try {
-          const data = await apiPost({ action: 'selesaiJuz', nomorJuz });
+          var data = await apiPost({ action: 'selesaiJuz', nomorJuz: nomorJuz });
           renderUI(data);
-          const pesanWA = `Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz ${nomorJuz} atas nama ${namaPembaca} sudah selesai dibaca. 🕋`;
+          var pesanWA = "Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz " + nomorJuz + " atas nama " + namaPembaca + " sudah selesai dibaca. 🕋";
           Swal.fire({
             title: 'Alhamdulillah!',
-            text: `Juz ${nomorJuz} telah ditandai selesai 🕋. Buka panel konfirmasi WA Group?`,
+            text: 'Juz ' + nomorJuz + ' telah ditandai selesai 🕋. Buka panel konfirmasi WA Group?',
             icon: 'success',
             showCancelButton: true,
             confirmButtonText: '💬 Konfirmasi WA Group',
             cancelButtonText: 'Selesai'
-          }).then((waRes) => {
+          }).then(function(waRes) {
             if (waRes.isConfirmed) {
               bukaPanelWhatsApp(pesanWA);
             }
@@ -501,17 +498,17 @@
 
   function batalkanJuz(nomorJuz) {
     Swal.fire({
-      title: `Batalkan Juz ${nomorJuz}?`,
+      title: 'Batalkan Juz ' + nomorJuz + '?',
       text: 'Status Juz akan dikembalikan menjadi Tersedia.',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Ya, Batalkan',
       cancelButtonText: 'Tidak'
-    }).then(async (result) => {
+    }).then(async function(result) {
       if (result.isConfirmed) {
         Swal.showLoading();
         try {
-          const data = await apiPost({ action: 'batalJuz', nomorJuz });
+          var data = await apiPost({ action: 'batalJuz', nomorJuz: nomorJuz });
           renderUI(data);
         } catch (err) {
           tampilError(err);
@@ -522,20 +519,20 @@
 
   function konfirmasiReset() {
     Swal.fire({
-      title: 'Reset Putaran Khotmil Qur\'an?',
+      title: "Reset Putaran Khotmil Qur'an?",
       text: 'Semua status Juz 1–30 akan dikosongkan kembali (daftar anggota tetap tersimpan).',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
       confirmButtonText: 'Ya, Reset Semua Juz',
       cancelButtonText: 'Batal'
-    }).then(async (result) => {
+    }).then(async function(result) {
       if (result.isConfirmed) {
         Swal.showLoading();
         try {
-          const data = await apiPost({ action: 'resetSemuaJuz' });
+          var data = await apiPost({ action: 'resetSemuaJuz' });
           renderUI(data);
-          Swal.fire('Direset!', 'Putaran baru Khotmil Qur\'an siap dimulai.', 'success');
+          Swal.fire('Direset!', "Putaran baru Khotmil Qur'an siap dimulai.", 'success');
         } catch (err) {
           tampilError(err);
         }
