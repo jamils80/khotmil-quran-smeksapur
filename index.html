@@ -141,7 +141,7 @@
 
 <script>
   var CONFIG = {
-    gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec',[cite: 3]
+    gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec',
     quranMobileUrl: 'https://quran.ksu.edu.sa/m.php#aya=1_1&t=1',
     quranDesktopUrl: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian',
     whatsappGroupUrl: 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx'
@@ -152,12 +152,13 @@
 
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
+    var amp = String.fromCharCode(38);
     return String(str)
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"')
-      .replace(/'/g, ''');
+      .replace(/&/g, amp + 'amp;')
+      .replace(/</g, amp + 'lt;')
+      .replace(/>/g, amp + 'gt;')
+      .replace(/"/g, amp + 'quot;')
+      .replace(/'/g, amp + '#39;');
   }
 
   function getDefaultModeByDevice() {
