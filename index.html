@@ -36,6 +36,13 @@
       border-radius: 12px;
       background: #ffffff;
     }
+    .wa-frame {
+      width: 100%;
+      height: 420px;
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      background: #f8f9fa;
+    }
   </style>
 </head>
 <body>
@@ -48,11 +55,8 @@
     <button type="button" class="btn btn-light fw-semibold text-success" onclick="bukaModalDaftar()">
       ➕ Daftar Anggota Baru
     </button>
-    <button type="button" class="btn btn-warning fw-semibold" onclick="bukaMushafDalamWeb('desktop')">
-      💻 Mushaf Mode PC/Laptop
-    </button>
-    <button type="button" class="btn btn-info fw-semibold text-dark" onclick="bukaMushafDalamWeb('mobile')">
-      📱 Mushaf Mode Android
+    <button type="button" class="btn btn-warning fw-semibold" onclick="bukaMushafDalamWeb()">
+      🕌 Buka Mushaf Al-Qur'an
     </button>
     <button type="button" class="btn btn-success border border-light fw-semibold" onclick="bukaPanelWhatsApp()">
       💬 WA Group Khotmil
@@ -87,30 +91,35 @@
     </div>
   </div>
 
-  <!-- Panel Konfirmasi & Akses WhatsApp Group -->
+  <!-- Panel Konfirmasi & Grup WhatsApp Khotmil Qur'an -->
   <div id="panelWhatsApp" class="card shadow-sm border-0 mb-4 d-none">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-      <span class="fw-bold text-success">💬 Konfirmasi & Grup WhatsApp Khotmil Qur'an</span>
+      <span class="fw-bold text-success">💬 WA Group Khotmil Qur'an</span>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupPanelWhatsApp()">
         ✖ Tutup
       </button>
     </div>
     <div class="card-body">
-      <p class="small text-muted mb-2">
-        WhatsApp membatasi tampilan langsung di dalam frame web, sehingga grup akan dibuka ke aplikasi/tab WhatsApp. Anda bisa menyalin pesan konfirmasi berikut sebelum membuka grup:
-      </p>
+      <div class="alert alert-light border small mb-3">
+        <strong>Link Grup:</strong> <span id="teksLinkWAGrup">https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx</span><br>
+        <span class="text-muted">Catatan: WhatsApp memblokir tampilan langsung di dalam frame web, sehingga jika kotak di bawah kosong/diblokir, klik <strong>Buka Grup WhatsApp</strong> untuk membuka grup di tab/aplikasi WhatsApp.</span>
+      </div>
+
       <div class="mb-3">
         <label for="teksKonfirmasiWA" class="form-label small fw-semibold">Pesan Konfirmasi Bacaan</label>
         <textarea id="teksKonfirmasiWA" class="form-control" rows="3">Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz ... pada Khotmil Qur'an telah selesai dibaca. 🕋</textarea>
       </div>
-      <div class="d-flex flex-wrap gap-2">
+
+      <div class="d-flex flex-wrap gap-2 mb-3">
         <button type="button" class="btn btn-sm btn-outline-success" onclick="salinPesanWA()">
           📋 Salin Pesan
         </button>
-        <a id="linkBukaWAGrup" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success fw-semibold">
-          💬 Buka Grup WhatsApp Khotmil
+        <a id="linkBukaWAGrup" href="https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success fw-semibold">
+          💬 Buka Grup WhatsApp
         </a>
       </div>
+
+      <iframe id="frameWhatsApp" class="wa-frame" src="" title="WhatsApp Group Khotmil" loading="lazy"></iframe>
     </div>
   </div>
 
@@ -170,7 +179,7 @@
     if (mode === 'mobile') {
       return {
         url: CONFIG.quranMobileUrl,
-        label: 'Mode Android/HP'
+        label: 'Mode Android'
       };
     }
     return {
@@ -180,7 +189,7 @@
   }
 
   function bukaMushafDalamWeb(mode) {
-    modeMushafAktif = mode || getDefaultModeByDevice();
+    modeMushafAktif = mode || modeMushafAktif || getDefaultModeByDevice();
     var info = getQuranUrlByMode(modeMushafAktif);
     var panel = document.getElementById('panelMushaf');
     var frame = document.getElementById('frameQuran');
@@ -209,17 +218,24 @@
     var panel = document.getElementById('panelWhatsApp');
     var textarea = document.getElementById('teksKonfirmasiWA');
     var linkWA = document.getElementById('linkBukaWAGrup');
+    var teksLink = document.getElementById('teksLinkWAGrup');
+    var frameWA = document.getElementById('frameWhatsApp');
 
     if (pesanOtomatis) {
       textarea.value = pesanOtomatis;
     }
     linkWA.href = CONFIG.whatsappGroupUrl;
+    teksLink.innerText = CONFIG.whatsappGroupUrl;
+    frameWA.src = CONFIG.whatsappGroupUrl;
     panel.classList.remove('d-none');
     panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function tutupPanelWhatsApp() {
-    document.getElementById('panelWhatsApp').classList.add('d-none');
+    var panel = document.getElementById('panelWhatsApp');
+    var frameWA = document.getElementById('frameWhatsApp');
+    panel.classList.add('d-none');
+    frameWA.src = '';
   }
 
   async function salinPesanWA() {
@@ -286,6 +302,7 @@
   document.addEventListener('DOMContentLoaded', function() {
     modeMushafAktif = getDefaultModeByDevice();
     document.getElementById('linkBukaWAGrup').href = CONFIG.whatsappGroupUrl;
+    document.getElementById('teksLinkWAGrup').innerText = CONFIG.whatsappGroupUrl;
     muatData(false);
   });
 
