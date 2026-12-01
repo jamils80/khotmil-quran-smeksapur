@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Khotmil Qur'an Online</title>
+  <title>Khotmil Qur'an SMK Negeri 1 Purwoasri</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
@@ -36,23 +36,31 @@
       border-radius: 12px;
       background: #ffffff;
     }
+    .wa-template-box {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
   </style>
 </head>
 <body>
 
 <div class="header-banner text-center mb-4">
-  <h2 class="fw-bold mb-1">📖 Khotmil Qur'an Bersama</h2>
-  <p class="mb-3 opacity-75">Pilih Juz, baca Mushaf KSU langsung di halaman ini, dan konfirmasi selesai</p>
+  <h2 class="fw-bold mb-1">📖 Khotmil Qur'an SMK Negeri 1 Purwoasri</h2>
+  <p class="mb-3 opacity-75">Pilih Juz, baca Mushaf KSU langsung di halaman ini, dan konfirmasi ke grup WA</p>
 
   <div class="d-flex flex-wrap justify-content-center gap-2">
     <button type="button" class="btn btn-light fw-semibold text-success" onclick="bukaModalDaftar()">
       ➕ Daftar Anggota Baru
     </button>
-    <button type="button" class="btn btn-warning fw-semibold" onclick="bukaMushafDalamWeb()">
-      🕌 Buka Mushaf Al-Qur'an
+    <button type="button" class="btn btn-warning fw-semibold" onclick="bukaMushafDalamWeb('desktop')">
+      💻 Mushaf Mode PC/Laptop
+    </button>
+    <button type="button" class="btn btn-info fw-semibold text-dark" onclick="bukaMushafDalamWeb('mobile')">
+      📱 Mushaf Mode Android
     </button>
     <button type="button" class="btn btn-success border border-light fw-semibold" onclick="bukaPanelWhatsApp()">
-      💬 WA Group Khotmil
+      💬 Template & WA Group
     </button>
     <button type="button" class="btn btn-outline-light btn-sm" onclick="muatData(true)">
       🔄 Refresh
@@ -84,30 +92,33 @@
     </div>
   </div>
 
-  <!-- Panel Konfirmasi & Akses WhatsApp Group Khotmil Qur'an -->
+  <!-- Panel Template & Konfirmasi WhatsApp Group -->
   <div id="panelWhatsApp" class="card shadow-sm border-0 mb-4 d-none">
     <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-      <span class="fw-bold text-success">💬 WA Group Khotmil Qur'an</span>
+      <span class="fw-bold text-success">💬 Rekap & Konfirmasi Grup WhatsApp Khotmil Qur'an</span>
       <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupPanelWhatsApp()">
         ✖ Tutup
       </button>
     </div>
     <div class="card-body">
-      <p class="small text-muted mb-3">
-        WhatsApp tidak mengizinkan halaman grup dibuka di dalam frame web, sehingga grup akan dibuka ke tab/aplikasi WhatsApp. Salin pesan konfirmasi di bawah lalu klik <strong>Buka Grup WhatsApp</strong>.
+      <p class="small text-muted mb-2">
+        1. <em>Copy</em> chat terakhir dari grup WhatsApp lalu <em>paste</em> ke kotak di bawah ini (atau biarkan terisi otomatis saat Juz diambil/diselesaikan).<br>
+        2. Format baris akan diperbarui menjadi <code>Juz <nomor> : <nama>🕋</code>.<br>
+        3. Klik <strong>Salin Teks</strong> lalu buka grup WA dan <em>paste</em>.
       </p>
-
       <div class="mb-3">
-        <label for="teksKonfirmasiWA" class="form-label small fw-semibold">Pesan Konfirmasi Bacaan</label>
-        <textarea id="teksKonfirmasiWA" class="form-control" rows="3">Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz ... pada Khotmil Qur'an telah selesai dibaca. 🕋</textarea>
+        <label for="teksTemplateWA" class="form-label small fw-semibold">Teks Rekap / Konfirmasi Grup WhatsApp</label>
+        <textarea id="teksTemplateWA" class="form-control wa-template-box" rows="16"></textarea>
       </div>
-
       <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-sm btn-outline-success" onclick="salinPesanWA()">
-          📋 Salin Pesan
+        <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="salinTemplateWA()">
+          📋 Salin Teks Siap Kirim
         </button>
-        <a id="linkBukaWAGrup" href="https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success fw-semibold">
-          💬 Buka Grup WhatsApp
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="sinkronDariDataJuz()">
+          ♻️ Susun Ulang dari Data Juz
+        </button>
+        <a id="linkBukaWAGrup" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success fw-semibold">
+          💬 Buka Grup WhatsApp Khotmil
         </a>
       </div>
     </div>
@@ -143,9 +154,37 @@
     gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec',
     quranMobileUrl: 'https://quran.ksu.edu.sa/m.php#aya=1_1&t=1',
     quranDesktopUrl: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian',
-    whatsappGroupUrl: 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx'
+    whatsappGroupUrl: 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx',
+    defaultHeaderTemplate:
+      "*KHOTMIL QUR'AN SMK NEGERI 1 PURWOASRI*\n\n" +
+      "Sesibuk apapun jadikan Al Qur'an sebagai kesibukan yg utama \n\n" +
+      "Periode : 69\n" +
+      "Rabu, 4 November 2026 -  Senin, 30 November 2026\n\n" +
+      "🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠\n\n" +
+      "Wasilah: \n" +
+      "1. Nabi Muhammad SAW\n" +
+      "2. Syaikh Abdul Qadir Al-Jaelani\n" +
+      "3. Syaikh Ali Muhammad Bahaiddin An-Naqsabandi\n" +
+      "4. Syaikh Abi Hamid Muhammad Al-Ghazali\n" +
+      "5. Syaikh Abi Abdillah Muhammad Ibn Ismail Al-Bukhori\n" +
+      "6. KH. Hasyim As'ari, KH. Wahab Hasbullah, KH. Bisri Syansuri, KH. Hamid Pasuruan, KH. Hamim Djazuli Kediri\n" +
+      "7. Orang tua kita\n\n" +
+      "Wabil Khusus:\n" +
+      "1. Orang tua/Leluhur kita\n" +
+      "2. Bapak ibu guru dan karyawan SMKN 1 Purwoasri yang telah meninggal \n" +
+      "3. Siswa/i SMKN 1 Purwoasri yang telah meninggal\n" +
+      "4. Siswa/i SMKN 1 Purwoasri yg sedang menempuh pendidikan semoga menjadi orang yg sukses dan berAkhlakul Karimah\n" +
+      "5. Wabil hajat ( hajat ibu/bapak guru dan karyawan )\n\n" +
+      "*Kholas/Selesai :*🕋",
+    defaultFooterTemplate:
+      "\n\n Doa : @⁨Agus Machfut⁩ \n\n" +
+      "🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠\n\n" +
+      "Buat rekan2 apabila ada yg berhalangan mohon konfirmasi, agar kami  bisa mengganti dengan yg lain*\n" +
+      "ا للهم ا ر حمنا با لقر ا ن  \n" +
+      "*Semoga keluarga mu selalu mendapat Ridho dan Rahmat Allah swt  dan keluarga  selalu*🤲"
   };
 
+  var STORAGE_KEY_TEMPLATE = 'khotmil_wa_template_smeksapur_v1';
   var globalData = { anggota: [], juz: [] };
   var modeMushafAktif = 'desktop';
 
@@ -160,6 +199,104 @@
       .replace(/'/g, amp + '#39;');
   }
 
+  function buildDefaultFullTemplate() {
+    var lines = [];
+    for (var i = 1; i <= 30; i++) {
+      lines.push('Juz ' + i + ' : ');
+    }
+    return CONFIG.defaultHeaderTemplate + '\n' + lines.join('\n') + CONFIG.defaultFooterTemplate;
+  }
+
+  function loadTemplateText() {
+    var saved = localStorage.getItem(STORAGE_KEY_TEMPLATE);
+    if (saved && saved.trim()) {
+      return saved;
+    }
+    return buildDefaultFullTemplate();
+  }
+
+  function saveTemplateText(text) {
+    localStorage.setItem(STORAGE_KEY_TEMPLATE, text);
+  }
+
+  function updateJuzLineInTemplate(nomorJuz, namaPembaca, sudahSelesai) {
+    var textarea = document.getElementById('teksTemplateWA');
+    var currentText = textarea ? textarea.value : loadTemplateText();
+    var lines = currentText.split('\n');
+    var targetRegex = new RegExp('^\\s*Juz\\s+' + nomorJuz + '\\s*:', 'i');
+    var cleanNama = (namaPembaca || '').trim();
+    var replacementLine = 'Juz ' + nomorJuz + ' : ' + cleanNama + (sudahSelesai ? '🕋' : '');
+    var found = false;
+
+    var updatedLines = lines.map(function(line) {
+      if (targetRegex.test(line)) {
+        found = true;
+        return replacementLine;
+      }
+      return line;
+    });
+
+    if (!found) {
+      updatedLines.push(replacementLine);
+    }
+
+    var finalText = updatedLines.join('\n');
+    if (textarea) {
+      textarea.value = finalText;
+    }
+    saveTemplateText(finalText);
+    return finalText;
+  }
+
+  function sinkronDariDataJuz() {
+    var textarea = document.getElementById('teksTemplateWA');
+    var currentText = textarea ? textarea.value : loadTemplateText();
+    var mapJuz = {};
+    (globalData.juz || []).forEach(function(item) {
+      mapJuz[Number(item.juz)] = item;
+    });
+
+    for (var i = 1; i <= 30; i++) {
+      var info = mapJuz[i];
+      if (info && info.pembaca) {
+        currentText = applyLineToString(currentText, i, info.pembaca, info.status === 'Selesai');
+      }
+    }
+    if (textarea) {
+      textarea.value = currentText;
+    }
+    saveTemplateText(currentText);
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: 'success',
+      title: 'Template disinkronkan dengan data Juz',
+      showConfirmButton: false,
+      timer: 1500
+    });
+  }
+
+  function applyLineToString(sourceText, nomorJuz, namaPembaca, sudahSelesai) {
+    var lines = sourceText.split('\n');
+    var targetRegex = new RegExp('^\\s*Juz\\s+' + nomorJuz + '\\s*:', 'i');
+    var cleanNama = (namaPembaca || '').trim();
+    var replacementLine = 'Juz ' + nomorJuz + ' : ' + cleanNama + (sudahSelesai ? '🕋' : '');
+    var found = false;
+
+    var nextLines = lines.map(function(line) {
+      if (targetRegex.test(line)) {
+        found = true;
+        return replacementLine;
+      }
+      return line;
+    });
+
+    if (!found) {
+      nextLines.push(replacementLine);
+    }
+    return nextLines.join('\n');
+  }
+
   function getDefaultModeByDevice() {
     var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     return isMobile ? 'mobile' : 'desktop';
@@ -169,7 +306,7 @@
     if (mode === 'mobile') {
       return {
         url: CONFIG.quranMobileUrl,
-        label: 'Mode Android'
+        label: 'Mode Android/HP'
       };
     }
     return {
@@ -179,7 +316,7 @@
   }
 
   function bukaMushafDalamWeb(mode) {
-    modeMushafAktif = mode || modeMushafAktif || getDefaultModeByDevice();
+    modeMushafAktif = mode || getDefaultModeByDevice();
     var info = getQuranUrlByMode(modeMushafAktif);
     var panel = document.getElementById('panelMushaf');
     var frame = document.getElementById('frameQuran');
@@ -204,13 +341,13 @@
     frame.src = '';
   }
 
-  function bukaPanelWhatsApp(pesanOtomatis) {
+  function bukaPanelWhatsApp() {
     var panel = document.getElementById('panelWhatsApp');
-    var textarea = document.getElementById('teksKonfirmasiWA');
+    var textarea = document.getElementById('teksTemplateWA');
     var linkWA = document.getElementById('linkBukaWAGrup');
 
-    if (pesanOtomatis) {
-      textarea.value = pesanOtomatis;
+    if (!textarea.value.trim()) {
+      textarea.value = loadTemplateText();
     }
     linkWA.href = CONFIG.whatsappGroupUrl;
     panel.classList.remove('d-none');
@@ -218,20 +355,25 @@
   }
 
   function tutupPanelWhatsApp() {
+    var textarea = document.getElementById('teksTemplateWA');
+    if (textarea) {
+      saveTemplateText(textarea.value);
+    }
     document.getElementById('panelWhatsApp').classList.add('d-none');
   }
 
-  async function salinPesanWA() {
-    var teks = document.getElementById('teksKonfirmasiWA').value;
+  async function salinTemplateWA() {
+    var teks = document.getElementById('teksTemplateWA').value;
+    saveTemplateText(teks);
     try {
       await navigator.clipboard.writeText(teks);
       Swal.fire({
         toast: true,
         position: 'top-end',
         icon: 'success',
-        title: 'Pesan konfirmasi disalin',
+        title: 'Teks grup WA disalin! Silakan paste & kirim',
         showConfirmButton: false,
-        timer: 1500
+        timer: 1800
       });
     } catch (e) {
       Swal.fire('Info', 'Silakan blok dan salin teks secara manual.', 'info');
@@ -285,6 +427,11 @@
   document.addEventListener('DOMContentLoaded', function() {
     modeMushafAktif = getDefaultModeByDevice();
     document.getElementById('linkBukaWAGrup').href = CONFIG.whatsappGroupUrl;
+    var textarea = document.getElementById('teksTemplateWA');
+    textarea.value = loadTemplateText();
+    textarea.addEventListener('input', function() {
+      saveTemplateText(textarea.value);
+    });
     muatData(false);
   });
 
@@ -441,6 +588,7 @@
         try {
           var data = await apiPost({ action: 'pilihJuz', nomorJuz: nomorJuz, namaPembaca: namaTerpilih });
           renderUI(data);
+          updateJuzLineInTemplate(nomorJuz, namaTerpilih, false);
           Swal.fire({
             title: 'Juz ' + nomorJuz + ' Ditandai',
             text: 'Selamat membaca, ' + namaTerpilih + '. Tampilkan Mushaf di halaman ini sekarang?',
@@ -476,17 +624,17 @@
         try {
           var data = await apiPost({ action: 'selesaiJuz', nomorJuz: nomorJuz });
           renderUI(data);
-          var pesanWA = "Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz " + nomorJuz + " atas nama " + namaPembaca + " sudah selesai dibaca. 🕋";
+          updateJuzLineInTemplate(nomorJuz, namaPembaca, true);
           Swal.fire({
             title: 'Alhamdulillah!',
-            text: 'Juz ' + nomorJuz + ' telah ditandai selesai 🕋. Buka panel konfirmasi WA Group?',
+            text: 'Juz ' + nomorJuz + ' : ' + namaPembaca + '🕋 sudah diperbarui di template. Buka panel WA Group?',
             icon: 'success',
             showCancelButton: true,
-            confirmButtonText: '💬 Konfirmasi WA Group',
+            confirmButtonText: '💬 Buka Template WA',
             cancelButtonText: 'Selesai'
           }).then(function(waRes) {
             if (waRes.isConfirmed) {
-              bukaPanelWhatsApp(pesanWA);
+              bukaPanelWhatsApp();
             }
           });
         } catch (err) {
@@ -510,6 +658,7 @@
         try {
           var data = await apiPost({ action: 'batalJuz', nomorJuz: nomorJuz });
           renderUI(data);
+          updateJuzLineInTemplate(nomorJuz, '', false);
         } catch (err) {
           tampilError(err);
         }
@@ -532,6 +681,9 @@
         try {
           var data = await apiPost({ action: 'resetSemuaJuz' });
           renderUI(data);
+          var resetText = buildDefaultFullTemplate();
+          document.getElementById('teksTemplateWA').value = resetText;
+          saveTemplateText(resetText);
           Swal.fire('Direset!', "Putaran baru Khotmil Qur'an siap dimulai.", 'success');
         } catch (err) {
           tampilError(err);
