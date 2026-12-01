@@ -28,21 +28,35 @@
     .kaabah-badge { font-size: 1.6rem; line-height: 1; }
     .btn-quran { background-color: #0d6e4e; color: white; }
     .btn-quran:hover { background-color: #09523a; color: white; }
+    .quran-frame {
+      width: 100%;
+      height: 75vh;
+      min-height: 460px;
+      border: 1px solid #dee2e6;
+      border-radius: 12px;
+      background: #ffffff;
+    }
   </style>
 </head>
 <body>
 
 <div class="header-banner text-center mb-4">
   <h2 class="fw-bold mb-1">📖 Khotmil Qur'an Bersama</h2>
-  <p class="mb-3 opacity-75">Pilih Juz, baca melalui Mushaf KSU, dan tandai selesai setelah khatam</p>
+  <p class="mb-3 opacity-75">Pilih Juz, baca Mushaf KSU langsung di halaman ini, dan konfirmasi selesai</p>
 
   <div class="d-flex flex-wrap justify-content-center gap-2">
     <button type="button" class="btn btn-light fw-semibold text-success" onclick="bukaModalDaftar()">
       ➕ Daftar Anggota Baru
     </button>
-    <a id="linkMushafUtama" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-warning fw-semibold">
-      🕌 Buka Al-Qur'an (<span id="labelModePerangkat">Mushaf</span>)
-    </a>
+    <button type="button" class="btn btn-warning fw-semibold" onclick="bukaMushafDalamWeb('desktop')">
+      💻 Mushaf Mode PC/Laptop
+    </button>
+    <button type="button" class="btn btn-info fw-semibold text-dark" onclick="bukaMushafDalamWeb('mobile')">
+      📱 Mushaf Mode Android
+    </button>
+    <button type="button" class="btn btn-success border border-light fw-semibold" onclick="bukaPanelWhatsApp()">
+      💬 WA Group Khotmil
+    </button>
     <button type="button" class="btn btn-outline-light btn-sm" onclick="muatData(true)">
       🔄 Refresh
     </button>
@@ -50,6 +64,56 @@
 </div>
 
 <div class="container pb-5">
+  <!-- Panel Mushaf Al-Qur'an di Dalam Web App -->
+  <div id="panelMushaf" class="card shadow-sm border-0 mb-4 d-none">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+      <div>
+        <span class="fw-bold text-success" id="judulPanelMushaf">🕌 Mushaf Al-Qur'an KSU</span>
+        <div class="small text-muted">Jika halaman dalam kotak tidak tampil (diblokir situs asal), gunakan tombol Tab Baru.</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="gantiModeIframe('desktop')">💻 Mode PC</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" onclick="gantiModeIframe('mobile')">📱 Mode Android</button>
+        <a id="linkTabBaruMushaf" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-warning fw-semibold">
+          ↗ Tab Baru
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupPanelMushaf()">
+          ✖ Tutup
+        </button>
+      </div>
+    </div>
+    <div class="card-body p-2 p-md-3">
+      <iframe id="frameQuran" class="quran-frame" src="" title="Mushaf Al-Qur'an KSU" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <!-- Panel Konfirmasi & Akses WhatsApp Group -->
+  <div id="panelWhatsApp" class="card shadow-sm border-0 mb-4 d-none">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+      <span class="fw-bold text-success">💬 Konfirmasi & Grup WhatsApp Khotmil Qur'an</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="tutupPanelWhatsApp()">
+        ✖ Tutup
+      </button>
+    </div>
+    <div class="card-body">
+      <p class="small text-muted mb-2">
+        WhatsApp membatasi tampilan langsung di dalam frame web, sehingga grup akan dibuka ke aplikasi/tab WhatsApp. Anda bisa menyalin pesan konfirmasi berikut sebelum membuka grup:
+      </p>
+      <div class="mb-3">
+        <label for="teksKonfirmasiWA" class="form-label small fw-semibold">Pesan Konfirmasi Bacaan</label>
+        <textarea id="teksKonfirmasiWA" class="form-control" rows="3">Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz ... pada Khotmil Qur'an telah selesai dibaca. 🕋</textarea>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="salinPesanWA()">
+          📋 Salin Pesan
+        </button>
+        <a id="linkBukaWAGrup" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success fw-semibold">
+          💬 Buka Grup WhatsApp Khotmil
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Ringkasan Progres -->
   <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
@@ -79,10 +143,12 @@
   const CONFIG = {
     gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbwHLq83uyeKaTWRCmQYkS0DIcjFO7hUz-PcTw6Zp42UPztlaStabkVIjlJVFAlX9DwWIg/exec', //[cite: 3]
     quranMobileUrl: 'https://quran.ksu.edu.sa/m.php#aya=1_1&t=1',
-    quranDesktopUrl: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian'
+    quranDesktopUrl: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian',
+    whatsappGroupUrl: 'https://chat.whatsapp.com/GANTI_DENGAN_LINK_GRUP_WA_ANDA'
   };
 
   let globalData = { anggota: [], juz: [] };
+  let modeMushafAktif = 'desktop';
 
   function escapeHtml(str) {
     return String(str ?? '')
@@ -93,9 +159,13 @@
       .replace(/'/g, ''');
   }
 
-  function getQuranUrl() {
+  function getDefaultModeByDevice() {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-    if (isMobile) {
+    return isMobile ? 'mobile' : 'desktop';
+  }
+
+  function getQuranUrlByMode(mode) {
+    if (mode === 'mobile') {
       return {
         url: CONFIG.quranMobileUrl,
         label: 'Mode Android/HP'
@@ -105,6 +175,66 @@
       url: CONFIG.quranDesktopUrl,
       label: 'Mode PC/Laptop'
     };
+  }
+
+  function bukaMushafDalamWeb(mode) {
+    modeMushafAktif = mode || getDefaultModeByDevice();
+    const info = getQuranUrlByMode(modeMushafAktif);
+    const panel = document.getElementById('panelMushaf');
+    const frame = document.getElementById('frameQuran');
+    const judul = document.getElementById('judulPanelMushaf');
+    const linkTabBaru = document.getElementById('linkTabBaruMushaf');
+
+    judul.innerText = `🕌 Mushaf Al-Qur'an KSU (${info.label})`;
+    frame.src = info.url;
+    linkTabBaru.href = info.url;
+    panel.classList.remove('d-none');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function gantiModeIframe(mode) {
+    bukaMushafDalamWeb(mode);
+  }
+
+  function tutupPanelMushaf() {
+    const panel = document.getElementById('panelMushaf');
+    const frame = document.getElementById('frameQuran');
+    panel.classList.add('d-none');
+    frame.src = '';
+  }
+
+  function bukaPanelWhatsApp(pesanOtomatis = '') {
+    const panel = document.getElementById('panelWhatsApp');
+    const textarea = document.getElementById('teksKonfirmasiWA');
+    const linkWA = document.getElementById('linkBukaWAGrup');
+
+    if (pesanOtomatis) {
+      textarea.value = pesanOtomatis;
+    }
+    linkWA.href = CONFIG.whatsappGroupUrl;
+    panel.classList.remove('d-none');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function tutupPanelWhatsApp() {
+    document.getElementById('panelWhatsApp').classList.add('d-none');
+  }
+
+  async function salinPesanWA() {
+    const teks = document.getElementById('teksKonfirmasiWA').value;
+    try {
+      await navigator.clipboard.writeText(teks);
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Pesan konfirmasi disalin',
+        showConfirmButton: false,
+        timer: 1500
+      });
+    } catch (e) {
+      Swal.fire('Info', 'Silakan blok dan salin teks secara manual.', 'info');
+    }
   }
 
   function parseGasJson(rawText) {
@@ -152,9 +282,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const mushaf = getQuranUrl();
-    document.getElementById('linkMushafUtama').href = mushaf.url;
-    document.getElementById('labelModePerangkat').innerText = mushaf.label;
+    modeMushafAktif = getDefaultModeByDevice();
+    document.getElementById('linkBukaWAGrup').href = CONFIG.whatsappGroupUrl;
     muatData(false);
   });
 
@@ -186,7 +315,6 @@
     document.getElementById('teksProgres').innerText = `${selesaiCount} / 30 Juz 🕋`;
     document.getElementById('barProgres').style.width = `${persen}%`;
 
-    const mushaf = getQuranUrl();
     const grid = document.getElementById('gridJuz');
     grid.innerHTML = '';
 
@@ -208,9 +336,9 @@
         pembacaHTML = `<p class="fw-bold text-dark mb-2">👤 ${pembacaAman}</p>`;
         tombolHTML = `
           <div class="d-grid gap-1">
-            <a href="${escapeHtml(mushaf.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-quran">
-              📖 Lanjut Baca Qur'an
-            </a>
+            <button type="button" class="btn btn-sm btn-quran" onclick="bukaMushafDalamWeb()">
+              📖 Baca di Web App
+            </button>
             <div class="d-flex gap-1">
               <button type="button" class="btn btn-sm btn-success flex-grow-1 btn-selesai-juz" data-juz="${juzNum}" data-pembaca="${pembacaAman}">
                 ✅ Selesai
@@ -316,18 +444,17 @@
         try {
           const data = await apiPost({ action: 'pilihJuz', nomorJuz, namaPembaca: namaTerpilih });
           renderUI(data);
-          const mushaf = getQuranUrl();
           Swal.fire({
             title: `Juz ${nomorJuz} Ditandai`,
-            text: `Selamat membaca, ${namaTerpilih}. Buka halaman Al-Qur'an sekarang?`,
+            text: `Selamat membaca, ${namaTerpilih}. Tampilkan Mushaf di halaman ini sekarang?`,
             icon: 'success',
             showCancelButton: true,
-            confirmButtonText: '📖 Buka Al-Qur\'an',
+            confirmButtonText: '📖 Tampilkan Mushaf',
             cancelButtonText: 'Nanti Saja',
             confirmButtonColor: '#0d6e4e'
           }).then((bukaRes) => {
             if (bukaRes.isConfirmed) {
-              window.open(mushaf.url, '_blank', 'noopener,noreferrer');
+              bukaMushafDalamWeb();
             }
           });
         } catch (err) {
@@ -352,7 +479,19 @@
         try {
           const data = await apiPost({ action: 'selesaiJuz', nomorJuz });
           renderUI(data);
-          Swal.fire('Alhamdulillah!', `Juz ${nomorJuz} telah ditandai selesai 🕋`, 'success');
+          const pesanWA = `Assalamu'alaikum wr. wb. Alhamdulillah, bacaan Juz ${nomorJuz} atas nama ${namaPembaca} sudah selesai dibaca. 🕋`;
+          Swal.fire({
+            title: 'Alhamdulillah!',
+            text: `Juz ${nomorJuz} telah ditandai selesai 🕋. Buka panel konfirmasi WA Group?`,
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonText: '💬 Konfirmasi WA Group',
+            cancelButtonText: 'Selesai'
+          }).then((waRes) => {
+            if (waRes.isConfirmed) {
+              bukaPanelWhatsApp(pesanWA);
+            }
+          });
         } catch (err) {
           tampilError(err);
         }
