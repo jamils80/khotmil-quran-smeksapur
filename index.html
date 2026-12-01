@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khotmil Qur'an Online</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .header-banner {
+      background: linear-gradient(135deg, #0d6e4e 0%, #14966b 100%);
+      color: white;
+      padding: 24px 16px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .juz-card {
+      border-radius: 12px;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      height: 100%;
+    }
+    .juz-card:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.08); }
+    .status-tersedia { background-color: #ffffff; border-left: 5px solid #adb5bd; }
+    .status-dibaca { background-color: #fff8e6; border-left: 5px solid #ffc107; }
+    .status-selesai { background-color: #e8f8f2; border-left: 5px solid #198754; }
+    .kaabah-badge { font-size: 1.6rem; line-height: 1; }
+    .btn-quran { background-color: #0d6e4e; color: white; }
+    .btn-quran:hover { background-color: #09523a; color: white; }
+  </style>
+</head>
+<body>
+
+<div class="header-banner text-center mb-4">
+  <h2 class="fw-bold mb-1">📖 Khotmil Qur'an Bersama</h2>
+  <p class="mb-3 opacity-75">Pilih Juz, baca melalui Mushaf KSU, dan tandai selesai setelah khatam</p>
+
+  <div class="d-flex flex-wrap justify-content-center gap-2">
+    <button class="btn btn-light fw-semibold text-success" onclick="bukaModalDaftar()">
+      ➕ Daftar Anggota Baru
+    </button>
+    <a id="linkMushafUtama" href="#" target="_blank" class="btn btn-warning fw-semibold">
+      🕌 Buka Al-Qur'an (<span id="labelModePerangkat">Mushaf</span>)
+    </a>
+    <button class="btn btn-outline-light btn-sm" onclick="muatData()">
+      🔄 Refresh
+    </button>
+  </div>
+</div>
+
+<div class="container pb-5">
+  <!-- Ringkasan Progres -->
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold text-secondary">Progres Khatam Putaran Ini</span>
+        <span class="badge bg-success fs-6" id="teksProgres">0 / 30 Juz 🕋</span>
+      </div>
+      <div class="progress" style="height: 14px;">
+        <div id="barProgres" class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <small class="text-muted">Total Anggota Terdaftar: <strong id="totalAnggota">0</strong> orang</small>
+        <button class="btn btn-link btn-sm text-danger text-decoration-none p-0" onclick="konfirmasiReset()">
+          Reset Putaran Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid 30 Juz -->
+  <div class="row g-3" id="gridJuz">
+    <div class="text-center py-5 text-muted">Memuat data Juz...</div>
+  </div>
+</div>
+
+<script>
+  // Ganti URL di bawah ini dengan URL Web App hasil Deploy di Google Apps Script (.../exec)
+  const GAS_WEB_APP_URL = 'MASUKKAN_URL_WEB_APP_GAS_ANDA';
+  let globalData = { anggota: [], juz: [] };
+
+  function getQuranUrl() {
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    if (isMobile) {
+      return {
+        url: 'https://quran.ksu.edu.sa/m.php#aya=1_1&t=1',
+        label: 'Mode Android/HP'
+      };
+    }
+    return {
+      url: 'https://quran.ksu.edu.sa/index.php?l=id#aya=1_1&m=tajweed&qaree=husary&trans=id_indonesian',
+      label: 'Mode PC/Laptop'
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const mushaf = getQuranUrl();
+    document.getElementById('linkMushafUtama').href = mushaf.url;
+    document.getElementById('labelModePerangkat').innerText = mushaf.label;
+    muatData();
+  });
+
+  async function apiGet() {
+    const res = await fetch(GAS_WEB_APP_URL);
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Gagal memuat data.');
+    return json.data;
+  }
+
+  async function apiPost(payload) {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || 'Gagal memproses permintaan.');
+    return json.data;
+  }
+
+  async function muatData() {
+    try {
+      const data = await apiGet();
+      renderUI(data);
+    } catch (err) {
+      tampilError(err);
+    }
+  }
+
+  function renderUI(data) {
+    globalData = data;
+    document.getElementById('totalAnggota').innerText = data.anggota.length;
+
+    const selesaiCount = data.juz.filter(item => item.status === 'Selesai').length;
+    const persen = Math.round((selesaiCount / 30) * 100);
+    document.getElementById('teksProgres').innerText = `${selesaiCount} / 30 Juz 🕋`;
+    document.getElementById('barProgres').style.width = `${persen}%`;
+
+    const mushaf = getQuranUrl();
+    const grid = document.getElementById('gridJuz');
+    grid.innerHTML = '';
+
+    data.juz.forEach(item => {
+      let cardClass = 'status-tersedia';
+      let badgeHTML = '<span class="badge bg-secondary">Tersedia</span>';
+      let pembacaHTML = '<p class="text-muted small mb-2">Belum ada yang mengambil</p>';
+      let tombolHTML = `
+        <button class="btn btn-sm btn-outline-success w-100 fw-semibold" onclick="bukaModalPilihJuz(${item.juz})">
+          ✋ Ambil Juz ${item.juz}
+        </button>
+      `;
+
+      if (item.status === 'Sedang Dibaca') {
+        cardClass = 'status-dibaca';
+        badgeHTML = '<span class="badge bg-warning text-dark">⏳ Sedang Dibaca</span>';
+        pembacaHTML = `<p class="fw-bold text-dark mb-2">👤 ${item.pembaca}</p>`;
+        tombolHTML = `
+          <div class="d-grid gap-1">
+            <a href="${mushaf.url}" target="_blank" class="btn btn-sm btn-quran">
+              📖 Lanjut Baca Qur'an
+            </a>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-success flex-grow-1" onclick="tandaiSelesai(${item.juz}, '${item.pembaca}')">
+                ✅ Selesai
+              </button>
+              <button class="btn btn-sm btn-outline-danger" title="Batalkan" onclick="batalkanJuz(${item.juz})">
+                ✖
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (item.status === 'Selesai') {
+        cardClass = 'status-selesai';
+        badgeHTML = '<span class="kaabah-badge" title="Khatam / Selesai">🕋</span>';
+        pembacaHTML = `<p class="fw-bold text-success mb-2">👤 ${item.pembaca}</p>`;
+        tombolHTML = `
+          <div class="text-center text-success small fw-semibold py-1 bg-white rounded border border-success">
+            Alhamdulillah Khatam 🕋
+          </div>
+        `;
+      }
+
+      grid.innerHTML += `
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="card juz-card shadow-sm ${cardClass}">
+            <div class="card-body d-flex flex-column justify-content-between p-3">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h5 class="fw-bold mb-0">Juz ${item.juz}</h5>
+                  ${badgeHTML}
+                </div>
+                ${pembacaHTML}
+              </div>
+              <div class="mt-2">
+                ${tombolHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function bukaModalDaftar() {
+    Swal.fire({
+      title: 'Pendaftaran Anggota',
+      input: 'text',
+      inputLabel: 'Masukkan Nama Lengkap / Panggilan',
+      inputPlaceholder: 'Contoh: Ahmad Fauzi',
+      showCancelButton: true,
+      confirmButtonText: 'Daftar',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#0d6e4e',
+      inputValidator: (value) => {
+        if (!value || !value.trim()) return 'Nama wajib diisi!';
+      }
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        Swal.showLoading();
+        try {
+          const data = await apiPost({ action: 'tambahAnggota', nama: result.value });
+          renderUI(data);
+          Swal.fire('Berhasil!', 'Nama Anda telah terdaftar di daftar anggota.', 'success');
+        } catch (err) {
+          tampilError(err);
+        }
+      }
+    });
+  }
+
+  function bukaModalPilihJuz(nomorJuz) {
+    if (globalData.anggota.length === 0) {
+      Swal.fire('Belum Ada Anggota', 'Silakan klik "Daftar Anggota Baru" terlebih dahulu sebelum memilih Juz.', 'info');
+      return;
+    }
+
+    const options = {};
+    globalData.anggota.forEach(nama => { options[nama] = nama; });
+
+    Swal.fire({
+      title: `Ambil Juz ${nomorJuz}`,
+      input: 'select',
+      inputOptions: options,
+      inputPlaceholder: '-- Pilih Nama Anda --',
+      showCancelButton: true,
+      confirmButtonText: 'Mulai Baca',
+      cancelButtonText: 'Batal',
+      confirmButtonColor: '#0d6e4e',
+      inputValidator: (value) => {
+        if (!value) return 'Silakan pilih nama Anda dari daftar!';
+      }
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        const namaTerpilih = result.value;
+        Swal.showLoading();
+        try {
+          const data = await apiPost({ action: 'pilihJuz', nomorJuz, namaPembaca: namaTerpilih });
+          renderUI(data);
+          const mushaf = getQuranUrl();
+          Swal.fire({
+            title: `Juz ${nomorJuz} Ditandai`,
+            text: `Selamat membaca, ${namaTerpilih}. Buka halaman Al-Qur'an sekarang?`,
+            icon: 'success',
+            showCancelButton: true,
+            confirmButtonText: '📖 Buka Al-Qur\'an',
+            cancelButtonText: 'Nanti Saja',
+            confirmButtonColor: '#0d6e4e'
+          }).then((bukaRes) => {
+            if (bukaRes.isConfirmed) {
+              window.open(mushaf.url, '_blank');
+            }
+          });
+        } catch (err) {
+          tampilError(err);
+        }
+      }
+    });
+  }
+
+  function tandaiSelesai(nomorJuz, namaPembaca) {
+    Swal.fire({
+      title: `Selesai Membaca Juz ${nomorJuz}?`,
+      text: `Pastikan bacaan Juz ${nomorJuz} oleh ${namaPembaca} sudah selesai seluruhnya.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Sudah Selesai 🕋',
+      cancelButtonText: 'Belum',
+      confirmButtonColor: '#198754'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        Swal.showLoading();
+        try {
+          const data = await apiPost({ action: 'selesaiJuz', nomorJuz });
+          renderUI(data);
+          Swal.fire('Alhamdulillah!', `Juz ${nomorJuz} telah ditandai selesai 🕋`, 'success');
+        } catch (err) {
+          tampilError(err);
+        }
+      }
+    });
+  }
+
+  function batalkanJuz(nomorJuz) {
+    Swal.fire({
+      title: `Batalkan Juz ${nomorJuz}?`,
+      text: 'Status Juz akan dikembalikan menjadi Tersedia.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, Batalkan',
+      cancelButtonText: 'Tidak'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        Swal.showLoading();
+        try {
+          const data = await apiPost({ action: 'batalJuz', nomorJuz });
+          renderUI(data);
+        } catch (err) {
+          tampilError(err);
+        }
+      }
+    });
+  }
+
+  function konfirmasiReset() {
+    Swal.fire({
+      title: 'Reset Putaran Khotmil Qur\'an?',
+      text: 'Semua status Juz 1–30 akan dikosongkan kembali (daftar anggota tetap tersimpan).',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      confirmButtonText: 'Ya, Reset Semua Juz',
+      cancelButtonText: 'Batal'
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        Swal.showLoading();
+        try {
+          const data = await apiPost({ action: 'resetSemuaJuz' });
+          renderUI(data);
+          Swal.fire('Direset!', 'Putaran baru Khotmil Qur\'an siap dimulai.', 'success');
+        } catch (err) {
+          tampilError(err);
+        }
+      }
+    });
+  }
+
+  function tampilError(err) {
+    Swal.fire('Terjadi Kesalahan', err.message || String(err), 'error');
+  }
+</script>
+</body>
+</html>
