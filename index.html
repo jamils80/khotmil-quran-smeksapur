@@ -1,152 +1,180 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Al-Quran KSU & Komunitas WhatsApp</title>
-    <!-- Memuat Tailwind CSS untuk tata letak responsif dan modern -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Memuat Font Inter dari Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Memuat Font Awesome untuk ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-slate-900 text-slate-800 font-sans overflow-hidden h-screen w-screen relative select-none">
-
-    <!-- Area Konten Utama (Full-Screen Iframe) -->
-    <main class="w-full h-full relative bg-slate-100 flex flex-col">
-        <!-- Indikator Loading di belakang iframe -->
-        <div id="loading-indicator" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-0 p-6 text-center">
-            <div class="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-            <h2 class="text-lg font-semibold text-slate-800">Memuat Mushaf Al-Quran KSU...</h2>
-            <p class="text-sm text-slate-500 mt-1 max-w-md">
-                Jika halaman tidak muncul karena pembatasan keamanan browser (X-Frame-Options), silakan gunakan tombol di bawah ini.
-            </p>
-            <a href="https://quran.ksu.edu.sa/m.php#aya=1_1" target="_blank" rel="noopener noreferrer" 
-               class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-xl shadow-md transition-all">
-                <i class="fas fa-external-link-alt"></i>
-                Buka Al-Quran KSU di Tab Baru
-            </a>
-        </div>
-
-        <!-- Iframe Full-Screen -->
-        <iframe 
-            id="quran-frame"
-            src="https://quran.ksu.edu.sa/m.php#aya=1_1" 
-            title="Al-Quran King Saud University"
-            class="w-full h-full border-0 relative z-10 bg-transparent"
-            allow="autoplay; fullscreen"
-            loading="eager">
-        </iframe>
-    </main>
-
-    <!-- Zona Sensor Hover di Tepi Kiri Layar (Khusus Desktop untuk Auto-Hide) -->
+<!-- ... existing code ... -->
+    <!-- Zona Sensor Hover & Ketuk di Tepi Kiri Layar (Untuk Auto-Hide) -->
     <div id="hover-trigger" 
-         class="fixed top-0 left-0 w-4 h-full z-30 hidden md:block cursor-pointer"
-         title="Arahkan kursor ke sini untuk membuka menu">
+         class="fixed top-0 left-0 w-5 h-full z-30 cursor-pointer"
+         title="Arahkan kursor atau ketuk tepi kiri untuk membuka menu">
     </div>
 
-    <!-- Tombol Toggle Melayang (Floating Action Button) untuk Mobile & Desktop -->
+    <!-- Tombol Toggle Melayang (Floating Action Button) dengan Auto-Hide -->
     <button id="sidebar-toggle-btn" 
             aria-label="Buka Menu Navigasi"
-            class="fixed bottom-5 left-5 z-30 flex items-center gap-2.5 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white px-4 py-3 rounded-2xl shadow-xl shadow-emerald-950/30 transition-all duration-300 border border-emerald-500/30">
-        <i class="fas fa-bars text-lg"></i>
-        <span class="text-sm font-semibold tracking-wide">Menu & Grup WA</span>
+            class="fixed bottom-16 left-4 z-30 flex items-center gap-2 bg-emerald-700/95 hover:bg-emerald-800 active:scale-95 text-white px-3.5 py-2.5 rounded-2xl shadow-xl shadow-emerald-950/30 transition-all duration-500 border border-emerald-500/30 backdrop-blur-xs">
+        <i class="fas fa-bars text-base"></i>
+        <span id="toggle-btn-label" class="text-xs font-semibold tracking-wide whitespace-nowrap overflow-hidden transition-all duration-300">Menu & Grup WA</span>
     </button>
 
-    <!-- Overlay Gelap saat Sidebar Terbuka (Terutama untuk Mobile) -->
+    <!-- Overlay Gelap saat Sidebar Terbuka -->
     <div id="sidebar-backdrop" 
          class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-40 opacity-0 pointer-events-none transition-opacity duration-300">
     </div>
 
-    <!-- Navigasi Sidebar Auto-Hide -->
+    <!-- Navigasi Sidebar Auto-Hide (Melebar otomatis saat mode panel WA aktif) -->
     <aside id="auto-sidebar" 
-           class="fixed top-0 left-0 h-full w-80 max-w-[85vw] bg-white/95 backdrop-blur-md shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between border-r border-slate-200">
+           class="fixed top-0 left-0 h-full w-80 max-w-[92vw] bg-white/95 backdrop-blur-md shadow-2xl z-50 transform -translate-x-full transition-all duration-300 ease-out flex flex-col justify-between border-r border-slate-200">
         
         <!-- Bagian Atas Sidebar -->
-        <div class="p-5 overflow-y-auto">
+        <div class="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col">
             <!-- Header Sidebar -->
-            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-200 shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-inner">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-inner">
                         <i class="fas fa-book-quran"></i>
                     </div>
                     <div>
-                        <h1 class="font-bold text-slate-800 text-base leading-tight">Beranda Al-Quran</h1>
-                        <p class="text-xs text-slate-500">Ayat Suci & Kajian</p>
+                        <h1 class="font-bold text-slate-800 text-sm sm:text-base leading-tight">Beranda Al-Quran</h1>
+                        <p class="text-[11px] text-slate-500">Ayat Suci & Kajian</p>
                     </div>
                 </div>
                 <!-- Tombol Tutup Sidebar -->
                 <button id="close-sidebar-btn" 
                         aria-label="Tutup Menu"
-                        class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
+                        class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
 
             <!-- Kartu Grup WhatsApp Utama -->
-            <div class="mt-6">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Komunitas & Diskusi</span>
+            <div class="mt-4 shrink-0">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">Komunitas & Diskusi</span>
                 
-                <div class="mt-2 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
+                <div class="mt-1.5 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
                     <!-- Dekorasi Ikon Latar -->
                     <i class="fab fa-whatsapp absolute -right-3 -bottom-3 text-7xl text-white/15 pointer-events-none"></i>
                     
                     <div class="relative z-10">
-                        <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-2.5 py-1 rounded-lg text-xs font-medium mb-3">
+                        <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-lg text-[11px] font-medium mb-2">
                             <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
                             Grup WhatsApp Resmi
                         </div>
                         
-                        <h2 class="font-bold text-lg leading-snug">Gabung Grup WhatsApp</h2>
+                        <h2 class="font-bold text-base sm:text-lg leading-snug">Gabung Grup WhatsApp</h2>
                         <p class="text-xs text-emerald-50 mt-1 leading-relaxed">
-                            Mari bergabung bersama jamaah untuk tadarus bersama, berbagi info kajian, dan silaturahmi.
+                            Mari bergabung bersama jamaah untuk tadarus bersama, info kajian, dan silaturahmi.
                         </p>
 
-                        <!-- Tombol Tautan Grup WhatsApp -->
-                        <a href="https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" 
-                           target="_blank" 
-                           rel="noopener noreferrer"
-                           class="mt-4 w-full bg-white text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-bold text-sm py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-                            <i class="fab fa-whatsapp text-lg text-green-600"></i>
-                            <span>Masuk Grup Sekarang</span>
-                        </a>
+                        <!-- Pilihan Mode Buka WhatsApp (Tanpa Tab Baru) -->
+                        <div class="mt-3.5 space-y-2">
+                            <!-- Opsi 1: Buka di Panel Sidebar (Iframe) -->
+                            <button id="open-wa-panel-btn"
+                                    class="w-full bg-white text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-bold text-xs sm:text-sm py-2.5 px-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
+                                <i class="fab fa-whatsapp text-base sm:text-lg text-green-600"></i>
+                                <span>Buka di Panel Sidebar</span>
+                            </button>
 
-                        <!-- Tombol Salin Link Grup -->
-                        <button id="copy-wa-btn"
-                                class="mt-2 w-full bg-emerald-700/40 hover:bg-emerald-700/60 text-white text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-white/15">
-                            <i class="far fa-copy"></i>
-                            <span id="copy-wa-text">Salin Tautan Undangan</span>
-                        </button>
+                            <!-- Grid Opsi Alternatif: Jendela Mini Mengambang & QR Code -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="open-wa-popup-btn"
+                                        title="Buka jendela mini mengambang di samping layar"
+                                        class="bg-emerald-800/45 hover:bg-emerald-800/65 text-white text-[11px] font-medium py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-white/15">
+                                    <i class="fas fa-window-restore"></i>
+                                    <span>Jendela Mini</span>
+                                </button>
+                                <button id="toggle-qr-btn"
+                                        title="Tampilkan QR Code untuk dipindai HP"
+                                        class="bg-emerald-800/45 hover:bg-emerald-800/65 text-white text-[11px] font-medium py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-white/15">
+                                    <i class="fas fa-qrcode"></i>
+                                    <span>Scan QR HP</span>
+                                </button>
+                            </div>
+
+                            <!-- Tombol Salin Link Grup -->
+                            <button id="copy-wa-btn"
+                                    class="w-full bg-emerald-900/30 hover:bg-emerald-900/50 text-white text-[11px] font-medium py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-white/10">
+                                <i class="far fa-copy"></i>
+                                <span id="copy-wa-text">Salin Tautan Undangan</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Navigasi & Bantuan Tampilan -->
-            <div class="mt-6 space-y-2">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Akses Cepat</span>
+            <!-- Panel QR Code (Tersembunyi secara default) -->
+            <div id="wa-qr-container" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center shrink-0 animate-fadeIn">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-700">Pindai dengan Kamera HP</span>
+                    <button id="close-qr-btn" class="text-slate-400 hover:text-slate-600 text-xs">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="bg-white p-2.5 rounded-xl inline-block shadow-xs border border-slate-100">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" 
+                         alt="QR Code Grup WhatsApp" 
+                         onerror="this.src='https://placehold.co/150x150/10b981/ffffff?text=QR+Grup+WA'"
+                         class="w-32 h-32 mx-auto rounded-lg">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2 leading-snug">
+                    Arahkan kamera HP atau pemindai WhatsApp untuk langsung masuk grup tanpa menutup Al-Qur'an.
+                </p>
+            </div>
+
+            <!-- Panel Iframe WhatsApp Web Langsung di dalam Sidebar -->
+            <div id="wa-embed-container" class="hidden mt-3 flex-1 flex flex-col min-h-[340px] rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden shadow-inner">
+                <!-- Header Panel WA -->
+                <div class="bg-emerald-700 text-white px-3 py-2 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2">
+                        <i class="fab fa-whatsapp text-sm"></i>
+                        <span class="text-xs font-semibold">Tampilan Panel WhatsApp</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="open-wa-popup-from-panel" title="Buka di Jendela Mini" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md transition-colors">
+                            Jendela Mini
+                        </button>
+                        <button id="close-wa-panel-btn" title="Tutup Panel WA" class="w-6 h-6 rounded-md hover:bg-white/20 flex items-center justify-center transition-colors">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Peringatan Teknis Ramah (X-Frame-Options) -->
+                <div class="bg-amber-50 border-b border-amber-200/80 px-3 py-2 text-[11px] text-amber-800 shrink-0">
+                    <p class="leading-snug">
+                        <i class="fas fa-shield-alt text-amber-600 mr-1"></i>
+                        <strong>Info Keamanan Browser:</strong> Jika layar di bawah tampak kosong/ditolak, WhatsApp memblokir penyematan <em>iframe</em>. Gunakan tombol <strong>Jendela Mini</strong> di atas agar terbuka mengambang tanpa tab baru.
+                    </p>
+                </div>
+
+                <!-- Area Iframe WhatsApp -->
+                <div class="relative flex-1 bg-white">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center z-0">
+                        <i class="fab fa-whatsapp text-4xl text-slate-300 mb-2"></i>
+                        <p class="text-xs font-medium text-slate-600">Memuat tautan WhatsApp...</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Jika diblokir oleh kebijakan keamanan WhatsApp (X-Frame-Options: DENY), silakan klik tombol di bawah:</p>
+                        <button id="fallback-popup-btn" class="mt-3 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors">
+                            <i class="fas fa-window-restore mr-1"></i> Buka Jendela Mini WhatsApp
+                        </button>
+                    </div>
+                    <iframe id="wa-sidebar-iframe" 
+                            src="about:blank" 
+                            title="WhatsApp Grup Panel"
+                            class="w-full h-full border-0 relative z-10 bg-transparent">
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Navigasi & Bantuan Tampilan (Disembunyikan saat Panel WA terbuka agar lega) -->
+            <div id="quick-access-section" class="mt-4 space-y-2 shrink-0">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">Akses Cepat</span>
                 
                 <a href="https://quran.ksu.edu.sa/m.php#aya=1_1" 
                    target="_blank" 
                    rel="noopener noreferrer"
-                   class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors group">
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors group">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                            <i class="fas fa-external-link-alt text-sm"></i>
+                            <i class="fas fa-external-link-alt text-xs"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-semibold text-slate-700 group-hover:text-emerald-700 transition-colors">Buka Layar Penuh</p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-emerald-700 transition-colors">Buka Layar Penuh</p>
                             <p class="text-[11px] text-slate-500">Buka Quran KSU di tab baru</p>
                         </div>
                     </div>
@@ -154,32 +182,22 @@
                 </a>
 
                 <button id="reload-frame-btn"
-                        class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors text-left group">
+                        class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors text-left group">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
-                            <i class="fas fa-rotate-right text-sm"></i>
+                            <i class="fas fa-rotate-right text-xs"></i>
                         </div>
                         <div>
-                            <p class="text-sm font-semibold text-slate-700 group-hover:text-blue-700 transition-colors">Muat Ulang Mushaf</p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-700 group-hover:text-blue-700 transition-colors">Muat Ulang Mushaf</p>
                             <p class="text-[11px] text-slate-500">Segarkan tampilan Al-Quran</p>
                         </div>
                     </div>
                 </button>
             </div>
-
-            <!-- Kotak Informasi Pembatasan Iframe -->
-            <div class="mt-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-800">
-                <div class="flex items-start gap-2.5">
-                    <i class="fas fa-circle-info text-amber-600 mt-0.5 text-sm"></i>
-                    <p class="text-xs leading-relaxed">
-                        <strong>Catatan:</strong> Jika halaman Al-Quran tampak kosong pada perangkat tertentu akibat kebijakan keamanan situs eksternal, gunakan tombol <strong>Buka Layar Penuh</strong> di atas.
-                    </p>
-                </div>
-            </div>
         </div>
 
         <!-- Bagian Bawah Sidebar (Pengaturan Auto-Hide) -->
-        <div class="p-4 border-t border-slate-200 bg-slate-50/80">
+        <div class="p-3.5 border-t border-slate-200 bg-slate-50/90 shrink-0">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-600">Sembunyikan Otomatis</span>
                 <label class="relative inline-flex items-center cursor-pointer">
@@ -188,24 +206,18 @@
                 </label>
             </div>
             <p class="text-[11px] text-slate-400 mt-1">
-                Arahkan kursor ke tepi kiri layar untuk memunculkan menu.
+                Tombol & menu otomatis meredup agar ayat Al-Qur'an tetap bersih terbaca.
             </p>
         </div>
     </aside>
-
-    <!-- Notifikasi Toast Melayang (Pengganti Alert) -->
-    <div id="toast-notification" 
-         class="fixed top-5 right-5 z-50 bg-slate-800 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform -translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2">
-        <i class="fas fa-check-circle text-emerald-400"></i>
-        <span id="toast-message">Tautan berhasil disalin!</span>
-    </div>
-
-    <!-- Logika JavaScript untuk Auto-Hide Sidebar & Interaksi -->
+<!-- ... existing code ... -->
+    <!-- Logika JavaScript untuk Auto-Hide Sidebar, Tombol Melayang & Integrasi WhatsApp -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.getElementById('auto-sidebar');
             const hoverTrigger = document.getElementById('hover-trigger');
             const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            const toggleBtnLabel = document.getElementById('toggle-btn-label');
             const closeBtn = document.getElementById('close-sidebar-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
             const autohideSwitch = document.getElementById('autohide-switch');
@@ -216,8 +228,23 @@
             const toast = document.getElementById('toast-notification');
             const toastMessage = document.getElementById('toast-message');
 
+            // Elemen Integrasi WhatsApp di Sidebar
+            const openWaPanelBtn = document.getElementById('open-wa-panel-btn');
+            const closeWaPanelBtn = document.getElementById('close-wa-panel-btn');
+            const waEmbedContainer = document.getElementById('wa-embed-container');
+            const waSidebarIframe = document.getElementById('wa-sidebar-iframe');
+            const quickAccessSection = document.getElementById('quick-access-section');
+            const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
+            const openWaPopupFromPanel = document.getElementById('open-wa-popup-from-panel');
+            const fallbackPopupBtn = document.getElementById('fallback-popup-btn');
+            const toggleQrBtn = document.getElementById('toggle-qr-btn');
+            const closeQrBtn = document.getElementById('close-qr-btn');
+            const waQrContainer = document.getElementById('wa-qr-container');
+
             let hideTimeout = null;
+            let btnAutoHideTimeout = null;
             let isSidebarOpen = false;
+            let isBtnMinimized = false;
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
             // Fungsi menampilkan pesan notifikasi (Toast)
@@ -229,48 +256,150 @@
                 }, 3000);
             }
 
-            // Fungsi membuka sidebar
+            // --- LOGIKA AUTO-HIDE TOMBOL MELAYANG BAWAH ---
+            function minimizeFloatingBtn() {
+                if (isSidebarOpen) return;
+                isBtnMinimized = true;
+                // Geser sebagian ke kiri & kurangi opasitas agar tidak menutupi ayat maupun toolbar bawah Quran KSU
+                toggleBtn.classList.add('-translate-x-[72%]', 'opacity-35');
+                toggleBtn.classList.remove('opacity-100');
+            }
+
+            function wakeFloatingBtn() {
+                clearTimeout(btnAutoHideTimeout);
+                if (isSidebarOpen) return;
+                isBtnMinimized = false;
+                toggleBtn.classList.remove('-translate-x-[72%]', 'opacity-35');
+                toggleBtn.classList.add('opacity-100');
+
+                // Sembunyikan kembali otomatis setelah 3 detik tidak ada aktivitas
+                btnAutoHideTimeout = setTimeout(() => {
+                    minimizeFloatingBtn();
+                }, 3000);
+            }
+
+            // Jalankan timer auto-hide tombol saat halaman pertama kali dibuka
+            wakeFloatingBtn();
+
+            // Munculkan kembali tombol saat layar disentuh, diklik, atau digeser
+            ['touchstart', 'mousemove', 'click', 'scroll'].forEach(evt => {
+                document.addEventListener(evt, () => {
+                    if (!isSidebarOpen) {
+                        wakeFloatingBtn();
+                    }
+                }, { passive: true });
+            });
+
+            // Jika tombol dalam keadaan tersembunyi di tepi kiri dan diketuk/di-hover, munculkan penuh dulu
+            toggleBtn.addEventListener('mouseenter', wakeFloatingBtn);
+
+            // --- LOGIKA SIDEBAR UTAMA ---
             function openSidebar() {
                 clearTimeout(hideTimeout);
+                clearTimeout(btnAutoHideTimeout);
                 isSidebarOpen = true;
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('opacity-0', 'pointer-events-none');
                 toggleBtn.classList.add('opacity-0', 'pointer-events-none');
             }
 
-            // Fungsi menutup sidebar
             function closeSidebar() {
                 isSidebarOpen = false;
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('opacity-0', 'pointer-events-none');
                 toggleBtn.classList.remove('opacity-0', 'pointer-events-none');
+                wakeFloatingBtn();
             }
 
-            // Event Hover pada tepi layar kiri (Desktop)
-            hoverTrigger.addEventListener('mouseenter', () => {
-                openSidebar();
-            });
+            // Event Hover & Tap pada tepi layar kiri
+            hoverTrigger.addEventListener('mouseenter', openSidebar);
+            hoverTrigger.addEventListener('click', openSidebar);
 
             // Saat kursor berada di dalam sidebar, batalkan timer sembunyi
             sidebar.addEventListener('mouseenter', () => {
                 clearTimeout(hideTimeout);
             });
 
-            // Saat kursor meninggalkan sidebar, sembunyikan otomatis jika fitur aktif
+            // Saat kursor meninggalkan sidebar, sembunyikan otomatis jika fitur aktif & panel WA tidak sedang dipakai
             sidebar.addEventListener('mouseleave', () => {
-                if (autohideSwitch.checked && window.innerWidth >= 768) {
+                const isWaPanelOpen = !waEmbedContainer.classList.contains('hidden');
+                if (autohideSwitch.checked && window.innerWidth >= 768 && !isWaPanelOpen) {
                     hideTimeout = setTimeout(() => {
                         closeSidebar();
-                    }, 450); // Jeda 450ms agar tidak terlalu sensitif
+                    }, 500);
                 }
             });
 
             // Klik tombol melayang untuk membuka sidebar
-            toggleBtn.addEventListener('click', openSidebar);
+            toggleBtn.addEventListener('click', (e) => {
+                if (isBtnMinimized) {
+                    e.stopPropagation();
+                    wakeFloatingBtn();
+                    openSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
 
             // Klik tombol X atau area gelap di luar sidebar untuk menutup
             closeBtn.addEventListener('click', closeSidebar);
             backdrop.addEventListener('click', closeSidebar);
+
+            // --- LOGIKA INTEGRASI WHATSAPP DI DALAM SIDEBAR ---
+            // 1. Buka WhatsApp di Panel Iframe Sidebar
+            openWaPanelBtn.addEventListener('click', () => {
+                waQrContainer.classList.add('hidden');
+                waEmbedContainer.classList.remove('hidden');
+                quickAccessSection.classList.add('hidden');
+                // Perlebar sidebar agar panel WA lebih nyaman dilihat
+                sidebar.classList.remove('w-80');
+                sidebar.classList.add('w-96', 'sm:w-[420px]');
+                
+                if (waSidebarIframe.src === 'about:blank') {
+                    waSidebarIframe.src = waGroupUrl;
+                }
+                showToast('Memuat WhatsApp di panel sidebar...');
+            });
+
+            // Tutup Panel Iframe WA & kembalikan ukuran sidebar
+            closeWaPanelBtn.addEventListener('click', () => {
+                waEmbedContainer.classList.add('hidden');
+                quickAccessSection.classList.remove('hidden');
+                sidebar.classList.remove('w-96', 'sm:w-[420px]');
+                sidebar.classList.add('w-80');
+            });
+
+            // 2. Buka WhatsApp di Jendela Mini Mengambang (Solusi Tanpa Tab Baru jika Iframe Diblokir)
+            function openWhatsAppPopup() {
+                const width = 420;
+                const height = 650;
+                const left = 20;
+                const top = Math.max(20, (window.screen.height - height) / 2);
+                window.open(
+                    waGroupUrl,
+                    'WhatsAppGroupWindow',
+                    `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no`
+                );
+                showToast('Membuka jendela mini WhatsApp di samping layar...');
+            }
+
+            openWaPopupBtn.addEventListener('click', openWhatsAppPopup);
+            openWaPopupFromPanel.addEventListener('click', openWhatsAppPopup);
+            fallbackPopupBtn.addEventListener('click', openWhatsAppPopup);
+
+            // 3. Tampilkan / Sembunyikan QR Code
+            toggleQrBtn.addEventListener('click', () => {
+                const isHidden = waQrContainer.classList.contains('hidden');
+                if (isHidden) {
+                    waQrContainer.classList.remove('hidden');
+                } else {
+                    waQrContainer.classList.add('hidden');
+                }
+            });
+
+            closeQrBtn.addEventListener('click', () => {
+                waQrContainer.classList.add('hidden');
+            });
 
             // Tombol salin link grup WhatsApp
             copyWaBtn.addEventListener('click', () => {
