@@ -1,208 +1,73 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Khotmil Qur'an - Beranda Al-Quran & Grup WhatsApp</title>
-    
-    <!-- Memuat Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Memuat Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Memuat Font Awesome untuk Ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            overflow: hidden;
-        }
-        /* Scrollbar halus untuk area sidebar */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(148, 163, 184, 0.4);
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(148, 163, 184, 0.7);
-        }
-    </style>
-</head>
-<body class="bg-slate-900 text-slate-800 antialiased select-none">
-
-    <!-- Notifikasi Toast Pengganti alert() -->
-    <div id="toast-notification" 
-         class="fixed top-4 right-4 z-[60] transform -translate-y-24 opacity-0 transition-all duration-300 bg-slate-800/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-xs sm:text-sm pointer-events-none">
-        <i class="fas fa-check-circle text-emerald-400 text-base"></i>
-        <span id="toast-message">Pesan notifikasi</span>
-    </div>
-
-    <!-- Kontainer Utama Full-Screen untuk Al-Quran KSU -->
-    <main class="relative w-screen h-screen overflow-hidden bg-slate-950">
-        <!-- Fallback Background jika iframe lambat dimuat -->
-        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-slate-400 z-0">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-                <i class="fas fa-book-open text-2xl text-emerald-400 animate-pulse"></i>
-            </div>
-            <p class="text-sm sm:text-base font-medium text-slate-200">Memuat Mushaf Al-Quran (KSU)...</p>
-            <p class="text-xs text-slate-500 mt-1 max-w-md">Jika halaman tidak muncul secara otomatis, pastikan koneksi internet stabil.</p>
-        </div>
-
-        <!-- Iframe Al-Quran KSU -->
-        <iframe id="quran-frame"
-                src="https://quran.ksu.edu.sa/m.php#aya=1_1" 
-                title="Al-Quran King Saud University"
-                class="relative z-10 w-full h-full border-0"
-                allowfullscreen>
-        </iframe>
-    </main>
-
-    <!-- Zona Sensor Hover & Ketuk di Tepi Kiri Layar (Untuk Auto-Hide) -->
-    <div id="hover-trigger" 
-         class="fixed top-0 left-0 w-4 sm:w-5 h-full z-30 cursor-pointer"
-         title="Arahkan kursor atau ketuk tepi kiri untuk memunculkan menu">
-    </div>
-
-    <!-- Indikator Tepi Kiri Halus (Auto-Hide Edge Tab) agar tidak menutupi toolbar bawah Quran KSU -->
-    <button id="edge-indicator-btn"
-            aria-label="Buka Sidebar Grup WhatsApp Khotmil Qur'an"
-            class="fixed top-1/2 -translate-y-1/2 left-0 z-30 flex items-center gap-1.5 bg-emerald-600/90 hover:bg-emerald-700 text-white py-3 px-1.5 rounded-r-2xl shadow-lg shadow-emerald-950/30 border border-l-0 border-emerald-400/40 backdrop-blur-xs transition-all duration-500 group">
-        <i class="fab fa-whatsapp text-base"></i>
-        <i class="fas fa-chevron-right text-[10px] opacity-80 group-hover:translate-x-0.5 transition-transform"></i>
-    </button>
-
-    <!-- Overlay Gelap Halus saat Sidebar Terbuka -->
-    <div id="sidebar-backdrop" 
-         class="fixed inset-0 bg-slate-950/35 backdrop-blur-[1px] z-40 opacity-0 pointer-events-none transition-opacity duration-300">
-    </div>
-
-    <!-- Navigasi Sidebar Auto-Hide (Tampilan Bersih seperti Screenshot) -->
-    <aside id="auto-sidebar" 
-           class="fixed top-0 left-0 h-full w-80 sm:w-96 max-w-[92vw] bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between border-r border-slate-200">
-        
-        <!-- 1. Header Sidebar (Identik dengan desain pada screenshot) -->
-        <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shadow-inner">
-                    <i class="fas fa-book-quran"></i>
-                </div>
-                <div>
-                    <h1 class="font-bold text-slate-800 text-sm sm:text-base leading-tight">Khotmil Qur'an</h1>
-                    <p class="text-[11px] text-slate-500">Grup WhatsApp & Ayat Suci</p>
-                </div>
-            </div>
-            <!-- Tombol Tutup Sidebar -->
-            <button id="close-sidebar-btn" 
-                    aria-label="Tutup Menu"
-                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors">
-                <i class="fas fa-times text-xs"></i>
-            </button>
-        </div>
-
-        <!-- 2. Isi Utama Sidebar: Langsung Membuka Grup WhatsApp Khotmil Qur'an -->
-        <div class="flex-1 flex flex-col overflow-hidden bg-slate-50 relative">
+<!-- ... existing code ... -->
+        <!-- 2. Isi Utama Sidebar: Kartu Grup WhatsApp Khotmil Qur'an & QR Code (Bersih tanpa iframe error) -->
+        <div class="flex-1 overflow-y-auto p-4 bg-white space-y-4">
             
-            <!-- Area Iframe Grup WhatsApp Langsung di dalam Sidebar -->
-            <div class="relative flex-1 w-full h-full overflow-hidden">
-                <!-- Tampilan Latar / Fallback Card (Identik dengan kartu hijau WhatsApp di screenshot jika iframe diblokir browser) -->
-                <div class="absolute inset-0 p-4 overflow-y-auto flex flex-col justify-between z-0 bg-white">
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Komunitas & Diskusi</span>
-                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                                Langsung di Sidebar
-                            </span>
-                        </div>
+            <!-- Header Bagian Komunitas -->
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Komunitas & Diskusi</span>
+                <span class="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Aktif
+                </span>
+            </div>
 
-                        <!-- Kartu Hijau Grup WhatsApp Khotmil Qur'an -->
-                        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
-                            <i class="fab fa-whatsapp absolute -right-3 -bottom-3 text-7xl text-white/15 pointer-events-none"></i>
-                            
-                            <div class="relative z-10">
-                                <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-lg text-[11px] font-medium mb-2">
-                                    <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
-                                    Grup WhatsApp Resmi
-                                </div>
-                                
-                                <h2 class="font-bold text-base sm:text-lg leading-snug">Grup Khotmil Qur'an</h2>
-                                <p class="text-xs text-emerald-50 mt-1 leading-relaxed">
-                                    Tadarus bersama, pembagian juz khotmil Qur'an, info kajian, dan silaturahmi jamaah.
-                                </p>
+            <!-- Kartu Hijau Grup WhatsApp Khotmil Qur'an -->
+            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 sm:p-5 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
+                <i class="fab fa-whatsapp absolute -right-4 -bottom-4 text-8xl text-white/15 pointer-events-none"></i>
+                
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-lg text-[11px] font-medium mb-2.5">
+                        <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
+                        Grup WhatsApp Resmi
+                    </div>
+                    
+                    <h2 class="font-bold text-base sm:text-lg leading-snug">Grup WhatsApp Khotmil Qur'an</h2>
+                    <p class="text-xs text-emerald-50 mt-1.5 leading-relaxed">
+                        Mari bergabung bersama jamaah untuk tadarus bersama, pembagian juz khotmil Qur'an, info kajian, dan silaturahmi.
+                    </p>
 
-                                <div class="mt-3.5 space-y-2">
-                                    <!-- Tombol Jendela WhatsApp Mini (Solusi tanpa tab baru saat browser memblokir X-Frame-Options) -->
-                                    <button id="open-wa-popup-btn"
-                                            class="w-full bg-white text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-bold text-xs sm:text-sm py-2.5 px-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-                                        <i class="fab fa-whatsapp text-base sm:text-lg text-green-600"></i>
-                                        <span>Buka Jendela WhatsApp Mini</span>
-                                    </button>
+                    <div class="mt-4 space-y-2.5">
+                        <!-- Tombol Utama: Buka Jendela Sidebar WhatsApp di Sisi Kiri Layar -->
+                        <button id="open-wa-popup-btn"
+                                class="w-full bg-white text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-bold text-xs sm:text-sm py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
+                            <i class="fab fa-whatsapp text-lg text-green-600"></i>
+                            <span>Buka Sidebar WhatsApp</span>
+                        </button>
 
-                                    <!-- Tombol Salin Tautan Grup -->
-                                    <button id="copy-wa-btn"
-                                            class="w-full bg-emerald-800/45 hover:bg-emerald-800/65 text-white text-xs font-medium py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-colors border border-white/15">
-                                        <i class="far fa-copy"></i>
-                                        <span id="copy-wa-text">Salin Tautan Grup</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Info Keamanan Browser & Scan QR Code -->
-                        <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/90 text-center">
-                            <p class="text-[11px] text-slate-600 leading-relaxed mb-2">
-                                <i class="fas fa-info-circle text-emerald-600 mr-1"></i>
-                                Browser modern membatasi tampilan langsung WhatsApp di dalam bingkai (<em>X-Frame-Options</em>). Gunakan <strong>Jendela WhatsApp Mini</strong> di atas atau pindai QR di bawah:
-                            </p>
-                            <div class="bg-white p-2 rounded-xl inline-block border border-slate-200 shadow-2xs">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" 
-                                     alt="QR Code Grup WhatsApp Khotmil Qur'an"
-                                     onerror="this.src='https://placehold.co/140x140/10b981/ffffff?text=QR+Khotmil+Quran'"
-                                     class="w-28 h-28 mx-auto rounded-lg">
-                            </div>
-                            <p class="text-[10px] text-slate-400 mt-1.5">Pindai dengan kamera HP untuk langsung masuk grup</p>
-                        </div>
+                        <!-- Tombol Kedua: Salin Tautan Undangan -->
+                        <button id="copy-wa-btn"
+                                class="w-full bg-emerald-800/45 hover:bg-emerald-800/65 text-white text-xs font-medium py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors border border-white/15 cursor-pointer">
+                            <i class="far fa-copy"></i>
+                            <span id="copy-wa-text">Salin Tautan Undangan</span>
+                        </button>
                     </div>
                 </div>
-
-                <!-- Iframe Utama Grup WhatsApp (Memuat langsung saat halaman/sidebar dibuka) -->
-                <iframe id="wa-group-iframe"
-                        src="https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx"
-                        title="Grup WhatsApp Khotmil Qur'an"
-                        class="relative z-10 w-full h-full border-0 bg-transparent">
-                </iframe>
             </div>
 
-            <!-- Bar Bantuan Ringkas di Bawah Panel WhatsApp (Selalu dapat diakses meski iframe aktif) -->
-            <div class="bg-emerald-50 border-t border-emerald-200/80 px-3.5 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
-                <span class="text-[11px] text-emerald-800 font-medium truncate">
-                    <i class="fab fa-whatsapp text-emerald-600 mr-1"></i>Grup Khotmil Qur'an
-                </span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="bar-popup-btn"
-                            title="Buka di Jendela Mini Samping"
-                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-2xs transition-colors">
-                        Jendela Mini
-                    </button>
-                    <button id="bar-copy-btn"
-                            title="Salin Link Grup"
-                            class="bg-white hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-[11px] font-semibold px-2 py-1 rounded-lg transition-colors">
-                        <i class="far fa-copy"></i>
-                    </button>
+            <!-- Panduan Tampilan Berdampingan & QR Code Pemindaian Cepat -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-2.5">
+                <div class="text-left bg-white p-2.5 rounded-xl border border-slate-100">
+                    <p class="text-[11px] text-slate-600 leading-relaxed">
+                        <i class="fas fa-columns text-emerald-600 mr-1"></i>
+                        Klik <strong>Buka Sidebar WhatsApp</strong> untuk memunculkan jendela WhatsApp ramping menempel di sisi kiri layar secara berdampingan dengan mushaf Al-Qur'an.
+                    </p>
+                </div>
+
+                <div class="pt-1">
+                    <div class="bg-white p-2.5 rounded-2xl inline-block border border-slate-200 shadow-2xs">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" 
+                             alt="QR Code Grup WhatsApp Khotmil Qur'an"
+                             onerror="this.src='https://placehold.co/150x150/10b981/ffffff?text=QR+Khotmil+Quran'"
+                             class="w-32 h-32 mx-auto rounded-xl">
+                    </div>
+                    <p class="text-[11px] font-medium text-slate-600 mt-2">Scan QR Code via HP</p>
+                    <p class="text-[10px] text-slate-400">Arahkan kamera ponsel untuk langsung masuk grup</p>
                 </div>
             </div>
+
         </div>
 
-        <!-- 3. Bagian Bawah Sidebar: Pengaturan Auto-Hide (Persis seperti di screenshot) -->
+        <!-- 3. Bagian Bawah Sidebar: Pengaturan Auto-Hide -->
         <div class="p-4 border-t border-slate-200 bg-slate-50/95 shrink-0">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-700">Sembunyikan Otomatis</span>
@@ -217,7 +82,7 @@
         </div>
     </aside>
 
-    <!-- Logika JavaScript untuk Auto-Hide Sidebar & Interaksi Grup WhatsApp -->
+    <!-- Logika JavaScript untuk Auto-Hide Sidebar & Interaksi Jendela WhatsApp Berdampingan -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.getElementById('auto-sidebar');
@@ -228,9 +93,7 @@
             const autohideSwitch = document.getElementById('autohide-switch');
             
             const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
-            const barPopupBtn = document.getElementById('bar-popup-btn');
             const copyWaBtn = document.getElementById('copy-wa-btn');
-            const barCopyBtn = document.getElementById('bar-copy-btn');
             const copyWaText = document.getElementById('copy-wa-text');
             
             const toast = document.getElementById('toast-notification');
@@ -240,6 +103,7 @@
             let hideTimeout = null;
             let edgeHideTimeout = null;
             let isSidebarOpen = false;
+            let waPopupWindow = null;
 
             // Fungsi menampilkan notifikasi Toast
             function showToast(msg) {
@@ -247,10 +111,10 @@
                 toast.classList.remove('-translate-y-24', 'opacity-0');
                 setTimeout(() => {
                     toast.classList.add('-translate-y-24', 'opacity-0');
-                }, 3000);
+                }, 3200);
             }
 
-            // Auto-hide indikator tepi kiri agar tidak mengganggu pembacaan mushaf
+            // Auto-hide indikator tepi kiri agar tidak mengganggu pembacaan mushaf & toolbar bawah
             function scheduleEdgeIndicatorFade() {
                 clearTimeout(edgeHideTimeout);
                 if (isSidebarOpen) return;
@@ -319,24 +183,47 @@
             closeBtn.addEventListener('click', closeSidebar);
             backdrop.addEventListener('click', closeSidebar);
 
-            // Fungsi membuka WhatsApp dalam Jendela Mini Mengambang di sisi kiri layar (tanpa tab baru)
-            function openWhatsAppMiniWindow() {
-                const width = 410;
-                const height = 640;
-                const left = 16;
-                const top = Math.max(20, (window.screen.height - height) / 2);
-                window.open(
+            // Fungsi membuka jendela WhatsApp ramping menempel di sisi kiri layar (left=0, top=0, width=380, height=availHeight)
+            function openWhatsAppSidebarWindow() {
+                const sidebarWidth = Math.min(380, Math.floor(window.screen.availWidth * 0.9));
+                const sidebarHeight = window.screen.availHeight || window.screen.height;
+                const leftPos = window.screen.availLeft || 0;
+                const topPos = window.screen.availTop || 0;
+
+                // Tutup sidebar HTML terlebih dahulu agar mushaf Al-Qur'an di latar belakang tidak tertutup
+                closeSidebar();
+
+                // Jika jendela popup sudah terbuka sebelumnya, fokuskan dan atur ulang posisinya
+                if (waPopupWindow && !waPopupWindow.closed) {
+                    try {
+                        waPopupWindow.resizeTo(sidebarWidth, sidebarHeight);
+                        waPopupWindow.moveTo(leftPos, topPos);
+                        waPopupWindow.focus();
+                        showToast('Jendela Sidebar WhatsApp difokuskan di sisi kiri.');
+                        return;
+                    } catch (e) {
+                        // Lanjutkan membuka ulang jika akses lintas-origin dibatasi
+                    }
+                }
+
+                // Buka jendela popup ramping tepat di sisi kiri layar
+                waPopupWindow = window.open(
                     waGroupUrl,
-                    'KhotmilQuranWhatsApp',
-                    `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no`
+                    'KhotmilQuranWhatsAppSidebar',
+                    `width=${sidebarWidth},height=${sidebarHeight},left=${leftPos},top=${topPos},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`
                 );
-                showToast('Membuka Jendela Mini Grup WhatsApp...');
+
+                if (waPopupWindow) {
+                    waPopupWindow.focus();
+                    showToast('Sidebar WhatsApp dibuka di sisi kiri layar!');
+                } else {
+                    showToast('Popup diblokir browser. Izinkan popup untuk situs ini.');
+                }
             }
 
-            openWaPopupBtn.addEventListener('click', openWhatsAppMiniWindow);
-            barPopupBtn.addEventListener('click', openWhatsAppMiniWindow);
+            openWaPopupBtn.addEventListener('click', openWhatsAppSidebarWindow);
 
-            // Fungsi salin tautan grup WhatsApp
+            // Fungsi salin tautan undangan grup WhatsApp
             function copyGroupLink() {
                 const tempInput = document.createElement('input');
                 tempInput.value = waGroupUrl;
@@ -344,10 +231,10 @@
                 tempInput.select();
                 try {
                     document.execCommand('copy');
-                    if (copyWaText) copyWaText.textContent = 'Tautan Tersalin!';
-                    showToast('Tautan Grup Khotmil Qur\'an disalin!');
+                    if (copyWaText) copyWaText.textContent = 'Tautan Undangan Tersalin!';
+                    showToast('Tautan Grup Khotmil Qur\'an berhasil disalin!');
                     setTimeout(() => {
-                        if (copyWaText) copyWaText.textContent = 'Salin Tautan Grup';
+                        if (copyWaText) copyWaText.textContent = 'Salin Tautan Undangan';
                     }, 2500);
                 } catch (err) {
                     showToast('Gagal menyalin tautan.');
@@ -356,7 +243,6 @@
             }
 
             copyWaBtn.addEventListener('click', copyGroupLink);
-            barCopyBtn.addEventListener('click', copyGroupLink);
 
             // Tutup sidebar dengan tombol Escape
             document.addEventListener('keydown', (e) => {
