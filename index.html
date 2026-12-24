@@ -30,14 +30,14 @@
 
     <!-- 1. TAMPILAN UTAMA (FULL SCREEN): Mushaf Al-Qur'an KSU -->
     <main class="w-screen h-screen relative bg-stone-100">
-        <!-- Indikator Loading Overlay (Hilang saat iframe selesai dimuat) -->
+        <!-- Indikator Loading Overlay -->
         <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-stone-100 z-20 transition-opacity duration-500">
             <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
             <h1 class="text-base font-bold text-slate-800">Memuat Mushaf Al-Qur'an KSU...</h1>
             <p id="loader-juz-info" class="text-xs text-slate-500 mt-1 max-w-sm">
                 Menghubungkan ke quran.ksu.edu.sa. Mohon tunggu sebentar.
             </p>
-            <a id="fallback-open-link" href="https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=1_1" target="_blank" rel="noopener noreferrer"
+            <a id="fallback-open-link" href="https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=1#p=1&aya=1_1" target="_blank" rel="noopener noreferrer"
                class="mt-4 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow transition">
                 <i class="fas fa-external-link-alt"></i>
                 <span>Buka Langsung di Tab Baru</span>
@@ -46,7 +46,7 @@
 
         <!-- Iframe Layar Penuh Beranda Ayat Al-Qur'an KSU -->
         <iframe id="quran-frame"
-                src="https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=1_1"
+                src="https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=1#p=1&aya=1_1"
                 title="Mushaf Al-Qur'an King Saud University"
                 loading="eager"
                 referrerpolicy="no-referrer-when-downgrade"
@@ -68,13 +68,42 @@
          title="Arahkan kursor atau sentuh tepi kiri untuk membuka menu">
     </div>
 
-    <!-- TAB TEPI KIRI AUTO-HIDE -->
-    <button id="edge-indicator-btn"
-            aria-label="Buka Navigasi Sidebar"
-            class="fixed top-1/2 -translate-y-1/2 left-0 z-30 bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-1.5 rounded-r-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 transition-all duration-500 cursor-pointer border-y border-r border-emerald-400/40">
-        <i class="fas fa-book-quran text-sm"></i>
-        <span class="w-1 h-4 rounded-full bg-white/80"></span>
-    </button>
+    <!-- KONTROL TEPI KIRI AUTO-HIDE/SHOW (Tombol Konfirmasi di Atas + Navigasi Sidebar) -->
+    <div id="edge-controls-wrapper"
+         class="fixed top-1/2 -translate-y-1/2 left-0 z-30 flex flex-col items-start gap-2 transition-all duration-500">
+
+        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Muncul otomatis di halaman terakhir Juz yang dibaca) -->
+        <button id="edge-confirm-btn"
+                class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-r-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-r border-amber-300/60 cursor-pointer animate-bounce">
+            <span>🕋</span>
+            <span id="edge-confirm-label">Selesai Juz 1</span>
+        </button>
+
+        <!-- MINI NAVIGASI HALAMAN (Mengetahui posisi halaman awal & akhir Juz) -->
+        <div id="edge-page-nav"
+             class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-r-xl shadow-lg border-y border-r border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
+            <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
+            <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
+            <div class="flex items-center gap-1 mt-0.5">
+                <button id="edge-prev-page" title="Halaman Sebelumnya"
+                        class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
+                    <i class="fas fa-chevron-left text-[9px]"></i>
+                </button>
+                <button id="edge-next-page" title="Halaman Berikutnya"
+                        class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
+                    <i class="fas fa-chevron-right text-[9px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- TAB TEPI KIRI BUKA SIDEBAR -->
+        <button id="edge-indicator-btn"
+                aria-label="Buka Navigasi Sidebar"
+                class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2 rounded-r-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-r border-emerald-400/40">
+            <i class="fas fa-book-quran text-sm"></i>
+            <span class="w-1 h-4 rounded-full bg-white/80"></span>
+        </button>
+    </div>
 
     <!-- Backdrop Gelap Transparan saat Sidebar Terbuka -->
     <div id="sidebar-backdrop"
@@ -141,12 +170,23 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">2. Pilih Juz (1 - 30)</span>
                     <span id="active-juz-badge" class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                        Juz 1 Aktif
+                        Juz 1 (Hal 1–21)
                     </span>
                 </div>
 
                 <div id="juz-grid" class="grid grid-cols-5 gap-1.5">
                     <!-- Tombol Juz 1-30 di-generate otomatis oleh JavaScript -->
+                </div>
+
+                <!-- Navigasi Halaman Cepat di Sidebar -->
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
+                    <button id="sidebar-prev-page" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 cursor-pointer font-semibold">
+                        ‹ Hal. Sebelum
+                    </button>
+                    <span id="sidebar-page-info" class="font-bold text-slate-700 text-[11px]">Hal 1 / 21</span>
+                    <button id="sidebar-next-page" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer font-semibold">
+                        Hal. Lanjut ›
+                    </button>
                 </div>
 
                 <!-- Aksi Konfirmasi Selesai Membaca -->
@@ -211,27 +251,52 @@
     <!-- Logika JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Pemetaan awal ayat (surah_ayat) untuk setiap Juz 1 sampai 30 di KSU
-            const juzStartMap = {
-                1: "1_1",   2: "2_142", 3: "2_253", 4: "3_93",  5: "4_24",
-                6: "4_148", 7: "5_82",  8: "6_111", 9: "7_88",  10: "8_41",
-                11: "9_93", 12: "11_6", 13: "12_53",14: "15_1", 15: "17_1",
-                16: "18_75",17: "21_1", 18: "23_1", 19: "25_21",20: "27_56",
-                21: "29_46",22: "33_31",23: "36_28",24: "39_32",25: "41_47",
-                26: "46_1", 27: "51_31",28: "58_1", 29: "67_1", 30: "78_1"
+            // Pemetaan Lengkap Mushaf Madinah (604 Halaman): Halaman Awal, Akhir, & Ayat Pembuka tiap Juz
+            const juzData = {
+                1:  { start: 1,   end: 21,  aya: "1_1" },
+                2:  { start: 22,  end: 41,  aya: "2_142" },
+                3:  { start: 42,  end: 61,  aya: "2_253" },
+                4:  { start: 62,  end: 81,  aya: "3_93" },
+                5:  { start: 82,  end: 101, aya: "4_24" },
+                6:  { start: 102, end: 121, aya: "4_148" },
+                7:  { start: 122, end: 141, aya: "5_82" },
+                8:  { start: 142, end: 161, aya: "6_111" },
+                9:  { start: 162, end: 181, aya: "7_88" },
+                10: { start: 182, end: 201, aya: "8_41" },
+                11: { start: 202, end: 221, aya: "9_93" },
+                12: { start: 222, end: 241, aya: "11_6" },
+                13: { start: 242, end: 261, aya: "12_53" },
+                14: { start: 262, end: 281, aya: "15_1" },
+                15: { start: 282, end: 301, aya: "17_1" },
+                16: { start: 302, end: 321, aya: "18_75" },
+                17: { start: 322, end: 341, aya: "21_1" },
+                18: { start: 342, end: 361, aya: "23_1" },
+                19: { start: 362, end: 381, aya: "25_21" },
+                20: { start: 382, end: 401, aya: "27_56" },
+                21: { start: 402, end: 421, aya: "29_46" },
+                22: { start: 422, end: 441, aya: "33_31" },
+                23: { start: 442, end: 461, aya: "36_28" },
+                24: { start: 462, end: 481, aya: "39_32" },
+                25: { start: 482, end: 501, aya: "41_47" },
+                26: { start: 502, end: 521, aya: "46_1" },
+                27: { start: 522, end: 541, aya: "51_31" },
+                28: { start: 542, end: 561, aya: "58_1" },
+                29: { start: 562, end: 581, aya: "67_1" },
+                30: { start: 582, end: 604, aya: "78_1" }
             };
 
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
-            // Data default sesuai daftar yang dibagikan
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
             let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {
                 14: 'Yusuf',
                 15: 'Yusuf'
             };
+
             let activeJuz = 1;
+            let currentPage = 1;
 
             // Elemen DOM
             const quranFrame = document.getElementById('quran-frame');
@@ -241,7 +306,19 @@
 
             const sidebar = document.getElementById('auto-sidebar');
             const hoverTrigger = document.getElementById('hover-trigger');
+            const edgeControlsWrapper = document.getElementById('edge-controls-wrapper');
             const edgeIndicatorBtn = document.getElementById('edge-indicator-btn');
+            const edgeConfirmBtn = document.getElementById('edge-confirm-btn');
+            const edgeConfirmLabel = document.getElementById('edge-confirm-label');
+            const edgeJuzStatus = document.getElementById('edge-juz-status');
+            const edgePageStatus = document.getElementById('edge-page-status');
+            const edgePrevPage = document.getElementById('edge-prev-page');
+            const edgeNextPage = document.getElementById('edge-next-page');
+
+            const sidebarPrevPage = document.getElementById('sidebar-prev-page');
+            const sidebarNextPage = document.getElementById('sidebar-next-page');
+            const sidebarPageInfo = document.getElementById('sidebar-page-info');
+
             const closeBtn = document.getElementById('close-sidebar-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
             const autohideSwitch = document.getElementById('autohide-switch');
@@ -274,18 +351,12 @@
                 toast.classList.remove('-translate-y-24', 'opacity-0');
                 setTimeout(() => {
                     toast.classList.add('-translate-y-24', 'opacity-0');
-                }, 3000);
+                }, 3200);
             }
 
-            // Sembunyikan loader saat iframe selesai dimuat
             quranFrame.addEventListener('load', () => {
                 iframeLoader.classList.add('opacity-0', 'pointer-events-none');
             });
-
-            // Failsafe: sembunyikan loader setelah 6 detik agar tidak menutupi layar jika event load tertahan
-            setTimeout(() => {
-                iframeLoader.classList.add('opacity-0', 'pointer-events-none');
-            }, 6000);
 
             function saveState() {
                 localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
@@ -298,6 +369,72 @@
                 if (users.includes(currentVal)) {
                     selectUser.value = currentVal;
                 }
+            }
+
+            function updatePageIndicators() {
+                const info = juzData[activeJuz];
+                activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
+                confirmJuzNum.textContent = activeJuz;
+                edgeJuzStatus.textContent = `Juz ${activeJuz}`;
+                edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
+                sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+
+                // Tampilkan tombol Konfirmasi di atas navigasi sidebar jika berada di halaman terakhir Juz tersebut
+                const isLastPageOfJuz = currentPage >= info.end;
+                if (isLastPageOfJuz) {
+                    edgeConfirmBtn.classList.remove('hidden');
+                    edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
+                    // Pastikan kontrol tepi terlihat jelas saat mencapai halaman terakhir Juz
+                    edgeControlsWrapper.classList.remove('opacity-25', '-translate-x-1');
+                    edgeControlsWrapper.classList.add('opacity-100');
+                } else {
+                    edgeConfirmBtn.classList.add('hidden');
+                }
+            }
+
+            // Fungsi memuat halaman KSU secara paksa agar iframe pasti berpindah
+            function navigateKsuToPage(pageNum, ayaRef = null) {
+                const clampedPage = Math.max(1, Math.min(604, pageNum));
+                currentPage = clampedPage;
+
+                // Deteksi Juz berdasarkan nomor halaman
+                for (let j = 1; j <= 30; j++) {
+                    if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
+                        activeJuz = j;
+                        break;
+                    }
+                }
+
+                const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
+                const url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
+
+                // Tampilkan loader sebentar
+                iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
+                loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
+                fallbackOpenLink.href = url;
+
+                // Paksa iframe memuat ulang URL baru
+                quranFrame.src = url;
+
+                // Failsafe tutup loader setelah 5 detik
+                setTimeout(() => {
+                    iframeLoader.classList.add('opacity-0', 'pointer-events-none');
+                }, 5000);
+
+                renderJuzGrid();
+                updatePageIndicators();
+            }
+
+            function selectJuz(num) {
+                const info = juzData[num];
+                navigateKsuToPage(info.start, info.aya);
+                showToast(`Membuka Juz ${num} (Halaman ${info.start}–${info.end}).`);
+            }
+
+            function changePage(delta) {
+                const targetPage = currentPage + delta;
+                if (targetPage < 1 || targetPage > 604) return;
+                navigateKsuToPage(targetPage);
             }
 
             function renderJuzGrid() {
@@ -314,27 +451,25 @@
                                 : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`;
                     btn.innerHTML = `<span>${i}</span>${isDone ? '<span class="text-[9px] mt-0.5">🕋</span>' : ''}`;
-                    btn.title = isDone ? `Juz ${i} : ${juzStatus[i]} 🕋` : `Buka Juz ${i}`;
+                    btn.title = isDone ? `Juz ${i} (Hal ${juzData[i].start}-${juzData[i].end}) : ${juzStatus[i]} 🕋` : `Buka Juz ${i} (Hal ${juzData[i].start}-${juzData[i].end})`;
                     btn.addEventListener('click', () => selectJuz(i));
                     juzGrid.appendChild(btn);
                 }
-                activeJuzBadge.textContent = `Juz ${activeJuz} Aktif`;
-                confirmJuzNum.textContent = activeJuz;
             }
 
-            function selectJuz(num) {
-                activeJuz = num;
-                const ayaRef = juzStartMap[num] || '1_1';
-                const targetUrl = `https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=${ayaRef}`;
-
-                // Tampilkan info loading singkat hanya jika berpindah ke URL berbeda
-                loaderJuzInfo.textContent = `Membuka Juz ${num} (Ayat ${ayaRef.replace('_', ':')})...`;
-                fallbackOpenLink.href = targetUrl;
-
-                // Ganti src iframe ke ayat awal Juz yang dipilih
-                quranFrame.src = targetUrl;
+            function confirmFinishCurrentJuz() {
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                    openSidebar();
+                    return;
+                }
+                juzStatus[activeJuz] = reader;
+                saveState();
                 renderJuzGrid();
-                showToast(`Membuka Juz ${num} di Mushaf KSU.`);
+                generateReportText();
+                edgeConfirmBtn.classList.add('hidden');
+                showToast(`Alhamdulillah! Juz ${activeJuz} selesai oleh ${reader} 🕋`);
             }
 
             function generateReportText() {
@@ -393,7 +528,7 @@ ${juzLines.join('\n')}
                 waReportPreview.value = text;
             }
 
-            // Event: Tambah / Join User Baru
+            // Event Listeners
             btnJoinUser.addEventListener('click', () => {
                 const name = inputNewUser.value.trim();
                 if (!name) {
@@ -414,32 +549,25 @@ ${juzLines.join('\n')}
                 if (e.key === 'Enter') btnJoinUser.click();
             });
 
-            // Event: Konfirmasi Selesai Membaca Juz
-            btnConfirmDone.addEventListener('click', () => {
-                const reader = selectUser.value;
-                if (!reader) {
-                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
-                    return;
-                }
-                juzStatus[activeJuz] = reader;
-                saveState();
-                renderJuzGrid();
-                generateReportText();
-                showToast(`Alhamdulillah! Juz ${activeJuz} tercatat selesai oleh ${reader} 🕋`);
-            });
+            btnConfirmDone.addEventListener('click', confirmFinishCurrentJuz);
+            edgeConfirmBtn.addEventListener('click', confirmFinishCurrentJuz);
 
-            // Event: Kosongkan Status Juz
+            edgePrevPage.addEventListener('click', () => changePage(-1));
+            edgeNextPage.addEventListener('click', () => changePage(1));
+            sidebarPrevPage.addEventListener('click', () => changePage(-1));
+            sidebarNextPage.addEventListener('click', () => changePage(1));
+
             btnClearJuz.addEventListener('click', () => {
                 if (juzStatus[activeJuz]) {
                     delete juzStatus[activeJuz];
                     saveState();
                     renderJuzGrid();
                     generateReportText();
+                    updatePageIndicators();
                     showToast(`Status Juz ${activeJuz} dikosongkan.`);
                 }
             });
 
-            // Event: Salin Laporan WhatsApp
             copyReportBtn.addEventListener('click', async () => {
                 const text = waReportPreview.value;
                 try {
@@ -452,7 +580,6 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Event: Buka Jendela Popup Grup WA
             openWaPopupBtn.addEventListener('click', () => {
                 const sidebarWidth = Math.min(400, Math.floor(window.screen.availWidth * 0.9));
                 const sidebarHeight = window.screen.availHeight || window.screen.height;
@@ -476,20 +603,26 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Logika Auto-Hide Sidebar
-            function scheduleEdgeIndicatorFade() {
+            // Auto-Hide Kontrol Tepi Kiri
+            function scheduleEdgeControlsFade() {
                 clearTimeout(edgeHideTimeout);
                 if (isSidebarOpen) return;
-                edgeIndicatorBtn.classList.remove('opacity-25', '-translate-x-1');
-                edgeIndicatorBtn.classList.add('opacity-100');
+                edgeControlsWrapper.classList.remove('opacity-25', '-translate-x-1');
+                edgeControlsWrapper.classList.add('opacity-100');
 
                 edgeHideTimeout = setTimeout(() => {
-                    if (!isSidebarOpen) {
-                        edgeIndicatorBtn.classList.add('opacity-25', '-translate-x-1');
-                        edgeIndicatorBtn.classList.remove('opacity-100');
+                    if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
+                        edgeControlsWrapper.classList.add('opacity-25', '-translate-x-1');
+                        edgeControlsWrapper.classList.remove('opacity-100');
                     }
-                }, 3000);
+                }, 3500);
             }
+
+            ['mousemove', 'touchstart', 'click'].forEach(evt => {
+                document.addEventListener(evt, () => {
+                    if (!isSidebarOpen) scheduleEdgeControlsFade();
+                }, { passive: true });
+            });
 
             function openSidebar() {
                 clearTimeout(hideTimeout);
@@ -497,21 +630,20 @@ ${juzLines.join('\n')}
                 isSidebarOpen = true;
                 sidebar.classList.remove('-translate-x-full');
                 backdrop.classList.remove('opacity-0', 'pointer-events-none');
-                edgeIndicatorBtn.classList.add('opacity-0', 'pointer-events-none');
+                edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none');
             }
 
             function closeSidebar() {
                 isSidebarOpen = false;
                 sidebar.classList.add('-translate-x-full');
                 backdrop.classList.add('opacity-0', 'pointer-events-none');
-                edgeIndicatorBtn.classList.remove('opacity-0', 'pointer-events-none');
-                scheduleEdgeIndicatorFade();
+                edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none');
+                scheduleEdgeControlsFade();
             }
 
             hoverTrigger.addEventListener('mouseenter', openSidebar);
             hoverTrigger.addEventListener('click', openSidebar);
             edgeIndicatorBtn.addEventListener('click', openSidebar);
-            edgeIndicatorBtn.addEventListener('mouseenter', openSidebar);
 
             sidebar.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
             sidebar.addEventListener('mouseleave', () => {
@@ -529,8 +661,9 @@ ${juzLines.join('\n')}
             // Inisialisasi Awal
             renderUsers();
             renderJuzGrid();
+            updatePageIndicators();
             generateReportText();
-            scheduleEdgeIndicatorFade();
+            scheduleEdgeControlsFade();
         });
     </script>
 </body>
