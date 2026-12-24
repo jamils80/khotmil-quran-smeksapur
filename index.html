@@ -62,54 +62,44 @@
         <span id="toast-message">Berhasil!</span>
     </div>
 
-    <!-- Zona Sensor Hover & Sentuh di Tepi Kiri Layar -->
+    <!-- Zona Sensor Hover & Sentuh di Tepi Kanan Layar -->
     <div id="hover-trigger"
          class="fixed top-0 right-0 w-3.5 h-full z-30 cursor-pointer"
-         title="Arahkan kursor atau sentuh tepi kiri untuk membuka menu">
+         title="Arahkan kursor atau sentuh tepi kanan untuk membuka menu">
     </div>
 
-    <!-- KONTROL TEPI KIRI AUTO-HIDE/SHOW (Tombol Konfirmasi di Atas + Navigasi Sidebar) -->
+    <!-- KONTROL TEPI KANAN AUTO-HIDE/SHOW (Tombol Konfirmasi di Atas + Navigasi Sidebar) -->
     <div id="edge-controls-wrapper"
-     class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
+         class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
-    <!-- TOMBOL KONFIRMASI SELESAI JUZ -->
-    <button id="edge-confirm-btn"
-            class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
-        <span>🕋</span>
-        <span id="edge-confirm-label">Selesai Juz 1</span>
-    </button>
+        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Muncul otomatis di halaman terakhir Juz yang dibaca) -->
+        <button id="edge-confirm-btn"
+                class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
+            <span>🕋</span>
+            <span id="edge-confirm-label">Selesai Juz 1</span>
+        </button>
 
-    <!-- MINI NAVIGASI HALAMAN -->
-    <div id="edge-page-nav"
-         class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-l-xl shadow-lg border-y border-l border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
-        <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
-        <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
-        <div class="flex items-center gap-1 mt-0.5">
-            <button id="edge-prev-page" title="Halaman Sebelumnya"
-                    class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
-                <i class="fas fa-chevron-left text-[9px]"></i>
-            </button>
-            <button id="edge-next-page" title="Halaman Berikutnya"
-                    class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
-                <i class="fas fa-chevron-right text-[9px]"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- TAB TEPI KANAN BUKA SIDEBAR -->
-    <button id="edge-indicator-btn"
-            aria-label="Buka Navigasi Sidebar"
-            class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2 rounded-l-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-l border-emerald-400/40">
-        <i class="fas fa-book-quran text-sm"></i>
-        <span class="w-1 h-4 rounded-full bg-white/80"></span>
-    </button>
-</div>
+        <!-- MINI NAVIGASI HALAMAN -->
+        <div id="edge-page-nav"
+             class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-l-xl shadow-lg border-y border-l border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
+            <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
+            <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
+            <div class="flex items-center gap-1 mt-0.5">
+                <button id="edge-prev-page" title="Halaman Sebelumnya"
+                        class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
+                    <i class="fas fa-chevron-left text-[9px]"></i>
+                </button>
+                <button id="edge-next-page" title="Halaman Berikutnya"
+                        class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
+                    <i class="fas fa-chevron-right text-[9px]"></i>
+                </button>
+            </div>
         </div>
 
-        <!-- TAB TEPI KIRI BUKA SIDEBAR -->
+        <!-- TAB TEPI KANAN BUKA SIDEBAR -->
         <button id="edge-indicator-btn"
                 aria-label="Buka Navigasi Sidebar"
-                class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2 rounded-r-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-r border-emerald-400/40">
+                class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2 rounded-l-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-l border-emerald-400/40">
             <i class="fas fa-book-quran text-sm"></i>
             <span class="w-1 h-4 rounded-full bg-white/80"></span>
         </button>
@@ -120,9 +110,9 @@
          class="fixed inset-0 bg-slate-950/35 backdrop-blur-[1px] z-30 opacity-0 pointer-events-none transition-opacity duration-300">
     </div>
 
-    <!-- 2. SIDEBAR NAVIGASI MANAJEMEN KHOTMIL QUR'AN -->
+    <!-- 2. SIDEBAR NAVIGASI MANAJEMEN KHOTMIL QUR'AN (SISI KANAN) -->
     <aside id="auto-sidebar"
-       class="fixed top-0 right-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
+           class="fixed top-0 right-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
         
         <!-- Header Sidebar -->
         <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-700 text-white shrink-0">
@@ -213,6 +203,22 @@
                 </div>
             </div>
 
+            <!-- PENGATURAN MODE TAMPILAN MUSHAF KSU (DESKTOP / MOBILE) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tampilan Mushaf KSU</span>
+                    <span id="mode-indicator-label" class="text-[10px] font-medium text-slate-500">Mode Desktop</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-mode-desktop" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition">
+                        <i class="fas fa-desktop mr-1"></i> Desktop
+                    </button>
+                    <button id="btn-mode-mobile" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition">
+                        <i class="fas fa-mobile-alt mr-1"></i> Mobile (Ringan)
+                    </button>
+                </div>
+            </div>
+
             <!-- BAGIAN 3: PREVIEW & SALIN LAPORAN KHOTMIL QUR'AN (WHATSAPP) -->
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
@@ -249,7 +255,7 @@
         <div class="p-3.5 border-t border-slate-200 bg-white shrink-0 flex items-center justify-between">
             <div>
                 <span class="text-xs font-medium text-slate-700">Sembunyikan Otomatis</span>
-                <p class="text-[10px] text-slate-400">Sentuh tepi kiri untuk membuka menu</p>
+                <p class="text-[10px] text-slate-400">Sentuh tepi kanan untuk membuka menu</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="autohide-switch" class="sr-only peer" checked>
@@ -297,6 +303,7 @@
 
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
+            const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
@@ -307,6 +314,7 @@
 
             let activeJuz = 1;
             let currentPage = 1;
+            let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
 
             // Elemen DOM
             const quranFrame = document.getElementById('quran-frame');
@@ -328,6 +336,10 @@
             const sidebarPrevPage = document.getElementById('sidebar-prev-page');
             const sidebarNextPage = document.getElementById('sidebar-next-page');
             const sidebarPageInfo = document.getElementById('sidebar-page-info');
+
+            const btnModeDesktop = document.getElementById('btn-mode-desktop');
+            const btnModeMobile = document.getElementById('btn-mode-mobile');
+            const modeIndicatorLabel = document.getElementById('mode-indicator-label');
 
             const closeBtn = document.getElementById('close-sidebar-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -373,6 +385,21 @@
                 localStorage.setItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
             }
 
+            function updateModeButtonsUI() {
+                const activeClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
+                const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
+
+                if (ksuMode === 'mobile') {
+                    btnModeMobile.className = activeClass;
+                    btnModeDesktop.className = inactiveClass;
+                    modeIndicatorLabel.textContent = 'Mode Mobile (Ringan)';
+                } else {
+                    btnModeDesktop.className = activeClass;
+                    btnModeMobile.className = inactiveClass;
+                    modeIndicatorLabel.textContent = 'Mode Desktop';
+                }
+            }
+
             function renderUsers() {
                 const currentVal = selectUser.value;
                 selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
@@ -389,25 +416,21 @@
                 edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
                 sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
 
-                // Tampilkan tombol Konfirmasi di atas navigasi sidebar jika berada di halaman terakhir Juz tersebut
                 const isLastPageOfJuz = currentPage >= info.end;
                 if (isLastPageOfJuz) {
                     edgeConfirmBtn.classList.remove('hidden');
                     edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-                    // Pastikan kontrol tepi terlihat jelas saat mencapai halaman terakhir Juz
-                    edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
+                    edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
                     edgeControlsWrapper.classList.add('opacity-100');
                 } else {
                     edgeConfirmBtn.classList.add('hidden');
                 }
             }
 
-            // Fungsi memuat halaman KSU secara paksa agar iframe pasti berpindah
             function navigateKsuToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
 
-                // Deteksi Juz berdasarkan nomor halaman
                 for (let j = 1; j <= 30; j++) {
                     if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
                         activeJuz = j;
@@ -416,17 +439,18 @@
                 }
 
                 const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
-                const url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
+                const baseUrl = ksuMode === 'mobile'
+                    ? 'https://quran.ksu.edu.sa/m.php'
+                    : 'https://quran.ksu.edu.sa/index.php?ui=1&l=en';
+                const separator = ksuMode === 'mobile' ? '?' : '&';
+                const url = `${baseUrl}${separator}p=${currentPage}#p=${currentPage}${ayaParam}`;
 
-                // Tampilkan loader sebentar
                 iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-                loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
+                loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
                 fallbackOpenLink.href = url;
 
-                // Paksa iframe memuat ulang URL baru
                 quranFrame.src = url;
 
-                // Failsafe tutup loader setelah 5 detik
                 setTimeout(() => {
                     iframeLoader.classList.add('opacity-0', 'pointer-events-none');
                 }, 5000);
@@ -538,7 +562,26 @@ ${juzLines.join('\n')}
                 waReportPreview.value = text;
             }
 
-            // Event Listeners
+            // Event: Ganti Mode Desktop / Mobile
+            btnModeDesktop.addEventListener('click', () => {
+                if (ksuMode === 'desktop') return;
+                ksuMode = 'desktop';
+                localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
+                updateModeButtonsUI();
+                navigateKsuToPage(currentPage, juzData[activeJuz].aya);
+                showToast('Beralih ke Mode Desktop.');
+            });
+
+            btnModeMobile.addEventListener('click', () => {
+                if (ksuMode === 'mobile') return;
+                ksuMode = 'mobile';
+                localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
+                updateModeButtonsUI();
+                navigateKsuToPage(currentPage, juzData[activeJuz].aya);
+                showToast('Beralih ke Mode Mobile (Ringan).');
+            });
+
+            // Event Listeners Lainnya
             btnJoinUser.addEventListener('click', () => {
                 const name = inputNewUser.value.trim();
                 if (!name) {
@@ -613,42 +656,44 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Auto-Hide Kontrol Tepi Kiri
-            // Di dalam updatePageIndicators():
-edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
-edgeControlsWrapper.classList.add('opacity-100');
+            // Auto-Hide Kontrol Tepi Kanan
+            function scheduleEdgeControlsFade() {
+                clearTimeout(edgeHideTimeout);
+                if (isSidebarOpen) return;
+                edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+                edgeControlsWrapper.classList.add('opacity-100');
 
-// Fungsi auto-hide kontrol tepi kanan
-function scheduleEdgeControlsFade() {
-    clearTimeout(edgeHideTimeout);
-    if (isSidebarOpen) return;
-    edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
-    edgeControlsWrapper.classList.add('opacity-100');
+                edgeHideTimeout = setTimeout(() => {
+                    if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
+                        edgeControlsWrapper.classList.add('opacity-60', 'translate-x-1');
+                        edgeControlsWrapper.classList.remove('opacity-100');
+                    }
+                }, 3500);
+            }
 
-    edgeHideTimeout = setTimeout(() => {
-        if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
-            edgeControlsWrapper.classList.add('opacity-25', 'translate-x-1');
-            edgeControlsWrapper.classList.remove('opacity-100');
-        }
-    }, 3500);
-}
+            ['mousemove', 'touchstart', 'click'].forEach(evt => {
+                document.addEventListener(evt, () => {
+                    if (!isSidebarOpen) scheduleEdgeControlsFade();
+                }, { passive: true });
+            });
 
-function openSidebar() {
-    clearTimeout(hideTimeout);
-    clearTimeout(edgeHideTimeout);
-    isSidebarOpen = true;
-    sidebar.classList.remove('translate-x-full');
-    backdrop.classList.remove('opacity-0', 'pointer-events-none');
-    edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none');
-}
+            function openSidebar() {
+                clearTimeout(hideTimeout);
+                clearTimeout(edgeHideTimeout);
+                isSidebarOpen = true;
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none');
+            }
 
-function closeSidebar() {
-    isSidebarOpen = false;
-    sidebar.classList.add('translate-x-full');
-    backdrop.classList.add('opacity-0', 'pointer-events-none');
-    edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none');
-    scheduleEdgeControlsFade();
-}
+            function closeSidebar() {
+                isSidebarOpen = false;
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none');
+                scheduleEdgeControlsFade();
+            }
+
             hoverTrigger.addEventListener('mouseenter', openSidebar);
             hoverTrigger.addEventListener('click', openSidebar);
             edgeIndicatorBtn.addEventListener('click', openSidebar);
@@ -667,6 +712,7 @@ function closeSidebar() {
             });
 
             // Inisialisasi Awal
+            updateModeButtonsUI();
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
