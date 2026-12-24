@@ -3,7 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Khotmil Qur'an - Beranda Mushaf KSU & Grup WhatsApp</title>
+    <title>Khotmil Qur'an - SMKN 1 Purwoasri (Periode 70)</title>
+
+    <!-- Optimasi Koneksi Awal agar Loading Mushaf KSU Lebih Cepat -->
+    <link rel="preconnect" href="https://quran.ksu.edu.sa" crossorigin>
+    <link rel="dns-prefetch" href="https://quran.ksu.edu.sa">
+
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome untuk Ikon -->
@@ -15,46 +20,36 @@
             font-family: 'Inter', sans-serif;
             overflow: hidden;
         }
-        /* Kustomisasi scrollbar halus pada sidebar */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-800 w-screen h-screen relative overflow-hidden select-none">
 
     <!-- 1. TAMPILAN UTAMA (FULL SCREEN): Mushaf Al-Qur'an KSU -->
     <main class="w-screen h-screen relative bg-stone-100">
-        <!-- Fallback Latar Belakang jika koneksi lambat -->
-        <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-stone-100 z-0">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3 shadow-sm">
-                <i class="fas fa-book-quran text-2xl"></i>
-            </div>
+        <!-- Indikator Loading Overlay (Hilang saat iframe selesai dimuat) -->
+        <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-stone-100 z-20 transition-opacity duration-500">
+            <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
             <h1 class="text-base font-bold text-slate-800">Memuat Mushaf Al-Qur'an KSU...</h1>
-            <p class="text-xs text-slate-500 mt-1 max-w-sm">
-                Jika mushaf belum muncul otomatis, silakan klik tombol di bawah ini untuk membuka langsung.
+            <p id="loader-juz-info" class="text-xs text-slate-500 mt-1 max-w-sm">
+                Menghubungkan ke quran.ksu.edu.sa. Mohon tunggu sebentar.
             </p>
-            <a href="https://quran.ksu.edu.sa/m.php#aya=1_1" target="_blank" rel="noopener noreferrer"
+            <a id="fallback-open-link" href="https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=1_1" target="_blank" rel="noopener noreferrer"
                class="mt-4 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow transition">
                 <i class="fas fa-external-link-alt"></i>
-                <span>Buka Mushaf Al-Qur'an KSU</span>
+                <span>Buka Langsung di Tab Baru</span>
             </a>
         </div>
 
         <!-- Iframe Layar Penuh Beranda Ayat Al-Qur'an KSU -->
         <iframe id="quran-frame"
-                src="https://quran.ksu.edu.sa/m.php#aya=1_1"
+                src="https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=1_1"
                 title="Mushaf Al-Qur'an King Saud University"
+                loading="eager"
+                referrerpolicy="no-referrer-when-downgrade"
                 class="w-full h-full border-0 relative z-10 bg-white"
                 allow="autoplay; fullscreen; clipboard-read; clipboard-write">
         </iframe>
@@ -73,11 +68,11 @@
          title="Arahkan kursor atau sentuh tepi kiri untuk membuka menu">
     </div>
 
-    <!-- 3. TAB TEPI KIRI AUTO-HIDE (Tengah layar agar tidak menutupi toolbar Copy, Tafsir, Bookmark KSU) -->
+    <!-- TAB TEPI KIRI AUTO-HIDE -->
     <button id="edge-indicator-btn"
             aria-label="Buka Navigasi Sidebar"
             class="fixed top-1/2 -translate-y-1/2 left-0 z-30 bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-1.5 rounded-r-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 transition-all duration-500 cursor-pointer border-y border-r border-emerald-400/40">
-        <i class="fab fa-whatsapp text-sm"></i>
+        <i class="fas fa-book-quran text-sm"></i>
         <span class="w-1 h-4 rounded-full bg-white/80"></span>
     </button>
 
@@ -86,151 +81,164 @@
          class="fixed inset-0 bg-slate-950/35 backdrop-blur-[1px] z-30 opacity-0 pointer-events-none transition-opacity duration-300">
     </div>
 
-    <!-- 2. SIDEBAR NAVIGASI AUTO-HIDE (Lebar 340px, default tertutup di sisi kiri) -->
+    <!-- 2. SIDEBAR NAVIGASI MANAJEMEN KHOTMIL QUR'AN -->
     <aside id="auto-sidebar"
-           class="fixed top-0 left-0 h-full w-[340px] max-w-[88vw] bg-white shadow-2xl z-40 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col border-r border-slate-200">
+           class="fixed top-0 left-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl z-40 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col border-r border-slate-200">
         
         <!-- Header Sidebar -->
-        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-700 text-white shrink-0">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
-                    <i class="fas fa-book-quran text-lg"></i>
+                <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                    <i class="fas fa-mosque text-base"></i>
                 </div>
                 <div>
-                    <h2 class="font-bold text-sm text-slate-900 leading-tight">Khotmil Qur'an</h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Beranda Mushaf & Grup WA</p>
+                    <h2 class="font-bold text-sm leading-tight">Khotmil Qur'an SMKN 1 Purwoasri</h2>
+                    <p class="text-[11px] text-emerald-100 mt-0.5">Periode 70 • 5 Des - 31 Des 2026</p>
                 </div>
             </div>
             <button id="close-sidebar-btn"
                     aria-label="Tutup Sidebar"
-                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer">
+                    class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
                 <i class="fas fa-times text-xs"></i>
             </button>
         </div>
 
         <!-- Konten Utama Sidebar -->
-        <div class="flex-1 overflow-y-auto p-4 bg-white space-y-4">
+        <div class="flex-1 overflow-y-auto p-4 bg-slate-50 space-y-4">
 
-            <!-- BAGIAN 1: BERANDA AL-QUR'AN KSU -->
-            <div class="space-y-2">
+            <!-- BAGIAN 1: JOIN / GABUNG USER & COMBOBOX GURU -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Beranda Al-Qur'an KSU</span>
-                    <span class="text-[10px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/80">
-                        Mushaf Utama
-                    </span>
-                </div>
-
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2.5">
-                    <div class="flex items-start gap-2.5">
-                        <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-                            <i class="fas fa-mosque text-xs"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-xs font-bold text-slate-800">Mushaf Ayat Al-Qur'an KSU</h3>
-                            <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">
-                                Tampilan layar penuh dilengkapi terjemah, tafsir, audio murottal, dan penanda ayat.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 gap-2 pt-0.5">
-                        <!-- Tombol Utama: Tutup sidebar agar fokus baca mushaf -->
-                        <button id="focus-quran-btn"
-                                class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs font-semibold py-2.5 px-3.5 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
-                            <i class="fas fa-book-open text-emerald-400"></i>
-                            <span>Baca Mushaf Al-Qur'an KSU</span>
-                        </button>
-
-                        <!-- Tombol Sekunder: Buka KSU di Tab Baru -->
-                        <a href="https://quran.ksu.edu.sa/m.php#aya=1_1"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="w-full bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium py-2 px-3.5 rounded-xl border border-slate-200 flex items-center justify-center gap-2 transition-colors">
-                            <i class="fas fa-external-link-alt text-slate-400 text-[11px]"></i>
-                            <span>Buka KSU di Tab Baru</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BAGIAN 2: KOMUNITAS & GRUP WHATSAPP -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Komunitas & Grup WhatsApp</span>
-                    <span class="inline-flex items-center gap-1.5 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">1. Data Guru & Peserta</span>
+                    <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                         Aktif
                     </span>
                 </div>
 
-                <!-- Kartu Hijau Grup WhatsApp Khotmil Qur'an -->
-                <div class="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 text-white shadow-lg shadow-emerald-600/20 relative overflow-hidden">
-                    <i class="fab fa-whatsapp absolute -right-4 -bottom-4 text-8xl text-white/15 pointer-events-none"></i>
-                    
-                    <div class="relative z-10">
-                        <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-lg text-[11px] font-medium mb-2">
-                            <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
-                            Grup WhatsApp Resmi
-                        </div>
-                        
-                        <h3 class="font-bold text-base leading-snug">Grup Khotmil Qur'an</h3>
-                        <p class="text-xs text-emerald-50 mt-1 leading-relaxed">
-                            Buka grup WhatsApp di sisi kiri layar berdampingan dengan mushaf untuk koordinasi juz & tadarus bersama.
-                        </p>
-
-                        <div class="mt-3.5 space-y-2">
-                            <!-- Tombol Utama: Buka Jendela Popup Ramping di Sisi Kiri Layar -->
-                            <button id="open-wa-popup-btn"
-                                    class="w-full bg-white text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-bold text-xs py-2.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer">
-                                <i class="fab fa-whatsapp text-base text-green-600"></i>
-                                <span>Buka Sidebar WhatsApp</span>
-                            </button>
-
-                            <!-- Tombol Kedua: Salin Tautan Undangan -->
-                            <button id="copy-wa-btn"
-                                    class="w-full bg-emerald-800/45 hover:bg-emerald-800/65 text-white text-xs font-medium py-2 px-3.5 rounded-xl flex items-center justify-center gap-2 transition-colors border border-white/15 cursor-pointer">
-                                <i class="far fa-copy"></i>
-                                <span id="copy-wa-text">Salin Tautan Undangan</span>
-                            </button>
-                        </div>
-                    </div>
+                <!-- Form Join/Gabung User Baru -->
+                <div class="flex gap-2">
+                    <input id="input-new-user" type="text" placeholder="Ketik nama untuk gabung..."
+                           class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
+                    <button id="btn-join-user"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer shrink-0">
+                        + Gabung
+                    </button>
                 </div>
 
-                <!-- Tampilan QR Code untuk Pemindaian Cepat via HP -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-2">
-                    <div class="bg-white p-2 rounded-2xl inline-block border border-slate-200 shadow-2xs">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx" 
-                             alt="QR Code Grup WhatsApp Khotmil Qur'an"
-                             onerror="this.src='https://placehold.co/140x140/10b981/ffffff?text=QR+Khotmil+Quran'"
-                             class="w-28 h-28 mx-auto rounded-xl">
-                    </div>
-                    <div>
-                        <p class="text-[11px] font-semibold text-slate-700">Scan QR Code via HP</p>
-                        <p class="text-[10px] text-slate-400">Arahkan kamera ponsel untuk bergabung ke grup</p>
-                    </div>
+                <!-- Combobox Pilih Guru yang Sudah Join -->
+                <div>
+                    <label for="select-user" class="block text-[11px] font-medium text-slate-600 mb-1">
+                        Pilih Guru yang Membaca:
+                    </label>
+                    <select id="select-user"
+                            class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    </select>
+                </div>
+            </div>
+
+            <!-- BAGIAN 2: PILIHAN JUZ 1 - 30 -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">2. Pilih Juz (1 - 30)</span>
+                    <span id="active-juz-badge" class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                        Juz 1 Aktif
+                    </span>
+                </div>
+
+                <div id="juz-grid" class="grid grid-cols-5 gap-1.5">
+                    <!-- Tombol Juz 1-30 di-generate otomatis oleh JavaScript -->
+                </div>
+
+                <!-- Aksi Konfirmasi Selesai Membaca -->
+                <div class="pt-2 border-t border-slate-100 flex gap-2">
+                    <button id="btn-confirm-done"
+                            class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <span>Konfirmasi Selesai Juz <span id="confirm-juz-num">1</span></span>
+                        <span>🕋</span>
+                    </button>
+                    <button id="btn-clear-juz" title="Kosongkan nama pada juz ini"
+                            class="bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs font-semibold px-3 rounded-xl border border-slate-200 transition cursor-pointer">
+                        <i class="fas fa-eraser"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BAGIAN 3: PREVIEW & SALIN LAPORAN KHOTMIL QUR'AN (WHATSAPP) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">3. Laporan Khotmil Qur'an</span>
+                    <span class="text-[10px] text-slate-500 font-medium" id="progress-count">2 / 30 Selesai</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 6.6%"></div>
+                </div>
+
+                <!-- Area Preview Teks WhatsApp -->
+                <textarea id="wa-report-preview" readonly
+                          class="w-full h-56 text-[11px] leading-relaxed font-mono p-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none select-text resize-none"></textarea>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="copy-report-btn"
+                            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i class="far fa-copy"></i>
+                        <span>Salin Laporan</span>
+                    </button>
+                    <button id="open-wa-popup-btn"
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i class="fab fa-whatsapp text-sm"></i>
+                        <span>Buka Grup WA</span>
+                    </button>
                 </div>
             </div>
 
         </div>
 
-        <!-- Bagian Bawah Sidebar: Sakelar Sembunyikan Otomatis -->
-        <div class="p-4 border-t border-slate-200 bg-slate-50/95 shrink-0">
-            <div class="flex items-center justify-between">
+        <!-- Footer Sidebar: Sakelar Sembunyikan Otomatis -->
+        <div class="p-3.5 border-t border-slate-200 bg-white shrink-0 flex items-center justify-between">
+            <div>
                 <span class="text-xs font-medium text-slate-700">Sembunyikan Otomatis</span>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="autohide-switch" class="sr-only peer" checked>
-                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-                </label>
+                <p class="text-[10px] text-slate-400">Sentuh tepi kiri untuk membuka menu</p>
             </div>
-            <p class="text-[11px] text-slate-400 mt-1 leading-snug">
-                Arahkan kursor ke tepi kiri layar untuk memunculkan menu.
-            </p>
+            <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="autohide-switch" class="sr-only peer" checked>
+                <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+            </label>
         </div>
     </aside>
 
-    <!-- Logika JavaScript: Auto-Hide Sidebar, Fokus Mushaf & Jendela WhatsApp Berdampingan -->
+    <!-- Logika JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // Pemetaan awal ayat (surah_ayat) untuk setiap Juz 1 sampai 30 di KSU
+            const juzStartMap = {
+                1: "1_1",   2: "2_142", 3: "2_253", 4: "3_93",  5: "4_24",
+                6: "4_148", 7: "5_82",  8: "6_111", 9: "7_88",  10: "8_41",
+                11: "9_93", 12: "11_6", 13: "12_53",14: "15_1", 15: "17_1",
+                16: "18_75",17: "21_1", 18: "23_1", 19: "25_21",20: "27_56",
+                21: "29_46",22: "33_31",23: "36_28",24: "39_32",25: "41_47",
+                26: "46_1", 27: "51_31",28: "58_1", 29: "67_1", 30: "78_1"
+            };
+
+            const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
+            const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
+            const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
+
+            // Data default sesuai daftar yang dibagikan
+            let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
+            let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {
+                14: 'Yusuf',
+                15: 'Yusuf'
+            };
+            let activeJuz = 1;
+
+            // Elemen DOM
+            const quranFrame = document.getElementById('quran-frame');
+            const iframeLoader = document.getElementById('iframe-loader');
+            const loaderJuzInfo = document.getElementById('loader-juz-info');
+            const fallbackOpenLink = document.getElementById('fallback-open-link');
+
             const sidebar = document.getElementById('auto-sidebar');
             const hoverTrigger = document.getElementById('hover-trigger');
             const edgeIndicatorBtn = document.getElementById('edge-indicator-btn');
@@ -238,30 +246,237 @@
             const backdrop = document.getElementById('sidebar-backdrop');
             const autohideSwitch = document.getElementById('autohide-switch');
 
-            const focusQuranBtn = document.getElementById('focus-quran-btn');
+            const inputNewUser = document.getElementById('input-new-user');
+            const btnJoinUser = document.getElementById('btn-join-user');
+            const selectUser = document.getElementById('select-user');
+            const juzGrid = document.getElementById('juz-grid');
+            const activeJuzBadge = document.getElementById('active-juz-badge');
+            const confirmJuzNum = document.getElementById('confirm-juz-num');
+            const btnConfirmDone = document.getElementById('btn-confirm-done');
+            const btnClearJuz = document.getElementById('btn-clear-juz');
+
+            const progressCount = document.getElementById('progress-count');
+            const progressBar = document.getElementById('progress-bar');
+            const waReportPreview = document.getElementById('wa-report-preview');
+            const copyReportBtn = document.getElementById('copy-report-btn');
             const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
-            const copyWaBtn = document.getElementById('copy-wa-btn');
-            const copyWaText = document.getElementById('copy-wa-text');
 
             const toast = document.getElementById('toast-notification');
             const toastMessage = document.getElementById('toast-message');
 
-            const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
             let hideTimeout = null;
             let edgeHideTimeout = null;
             let isSidebarOpen = false;
             let waPopupWindow = null;
 
-            // Fungsi menampilkan notifikasi Toast
             function showToast(msg) {
                 toastMessage.textContent = msg;
                 toast.classList.remove('-translate-y-24', 'opacity-0');
                 setTimeout(() => {
                     toast.classList.add('-translate-y-24', 'opacity-0');
-                }, 3200);
+                }, 3000);
             }
 
-            // Auto-hide tab tipis di tepi kiri tengah layar setelah 3 detik
+            // Sembunyikan loader saat iframe selesai dimuat
+            quranFrame.addEventListener('load', () => {
+                iframeLoader.classList.add('opacity-0', 'pointer-events-none');
+            });
+
+            // Failsafe: sembunyikan loader setelah 6 detik agar tidak menutupi layar jika event load tertahan
+            setTimeout(() => {
+                iframeLoader.classList.add('opacity-0', 'pointer-events-none');
+            }, 6000);
+
+            function saveState() {
+                localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+                localStorage.setItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
+            }
+
+            function renderUsers() {
+                const currentVal = selectUser.value;
+                selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
+                if (users.includes(currentVal)) {
+                    selectUser.value = currentVal;
+                }
+            }
+
+            function renderJuzGrid() {
+                juzGrid.innerHTML = '';
+                for (let i = 1; i <= 30; i++) {
+                    const isDone = Boolean(juzStatus[i]);
+                    const isActive = i === activeJuz;
+                    const btn = document.createElement('button');
+                    btn.className = `py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                        isActive
+                            ? 'bg-amber-500 text-white border-amber-600 shadow-sm scale-[1.03]'
+                            : isDone
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`;
+                    btn.innerHTML = `<span>${i}</span>${isDone ? '<span class="text-[9px] mt-0.5">🕋</span>' : ''}`;
+                    btn.title = isDone ? `Juz ${i} : ${juzStatus[i]} 🕋` : `Buka Juz ${i}`;
+                    btn.addEventListener('click', () => selectJuz(i));
+                    juzGrid.appendChild(btn);
+                }
+                activeJuzBadge.textContent = `Juz ${activeJuz} Aktif`;
+                confirmJuzNum.textContent = activeJuz;
+            }
+
+            function selectJuz(num) {
+                activeJuz = num;
+                const ayaRef = juzStartMap[num] || '1_1';
+                const targetUrl = `https://quran.ksu.edu.sa/index.php?ui=1&l=en#aya=${ayaRef}`;
+
+                // Tampilkan info loading singkat hanya jika berpindah ke URL berbeda
+                loaderJuzInfo.textContent = `Membuka Juz ${num} (Ayat ${ayaRef.replace('_', ':')})...`;
+                fallbackOpenLink.href = targetUrl;
+
+                // Ganti src iframe ke ayat awal Juz yang dipilih
+                quranFrame.src = targetUrl;
+                renderJuzGrid();
+                showToast(`Membuka Juz ${num} di Mushaf KSU.`);
+            }
+
+            function generateReportText() {
+                let doneCount = 0;
+                const juzLines = [];
+                for (let i = 1; i <= 30; i++) {
+                    const reader = juzStatus[i];
+                    if (reader) {
+                        doneCount++;
+                        juzLines.push(`Juz ${i} : ${reader} 🕋`);
+                    } else {
+                        juzLines.push(`Juz ${i} : `);
+                    }
+                }
+
+                const pct = Math.round((doneCount / 30) * 100);
+                progressCount.textContent = `${doneCount} / 30 Selesai`;
+                progressBar.style.width = `${pct}%`;
+
+                const text = `*KHOTMIL QUR'AN SMK NEGERI 1 PURWOASRI*
+
+Sesibuk apapun jadikan Al Qur'an sebagai kesibukan yg utama 
+
+Periode : 70
+Sabtu, 5 Desember 2026 -  Kamis, 31 Desember 2026
+
+🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠
+
+Wasilah: 
+1. Nabi Muhammad SAW
+2. Syaikh Abdul Qadir Al-Jaelani
+3. Syaikh Ali Muhammad Bahaiddin An-Naqsabandi
+4. Syaikh Abi Hamid Muhammad Al-Ghazali
+5. Syaikh Abi Abdillah Muhammad Ibn Ismail Al-Bukhori
+6. KH. Hasyim As'ari, KH. Wahab Hasbullah, KH. Bisri Syansuri, KH. Hamid Pasuruan, KH. Hamim Djazuli Kediri
+7. Orang tua kita
+
+Wabil Khusus:
+1. Orang tua/Leluhur kita
+2. Bapak ibu guru dan karyawan SMKN 1 Purwoasri yang telah meninggal 
+3. Siswa/i SMKN 1 Purwoasri yang telah meninggal
+4. Siswa/i SMKN 1 Purwoasri yg sedang menempuh pendidikan semoga menjadi orang yg sukses dan berAkhlakul Karimah
+5. Wabil hajat ( hajat ibu/bapak guru dan karyawan )
+
+*Kholas/Selesai :*🕋
+${juzLines.join('\n')}
+
+ Doa : 
+
+🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠
+
+*Buat rekan2 apabila ada yg berhalangan mohon konfirmasi, agar kami  bisa mengganti dengan yg lain*
+ا للهم ا ر حمنا با لقر ا ن  
+*Semoga keluarga mu selalu mendapat Ridho dan Rahmat Allah swt  dan keluarga  selalu*🤗`;
+
+                waReportPreview.value = text;
+            }
+
+            // Event: Tambah / Join User Baru
+            btnJoinUser.addEventListener('click', () => {
+                const name = inputNewUser.value.trim();
+                if (!name) {
+                    showToast('Masukkan nama terlebih dahulu.');
+                    return;
+                }
+                if (!users.includes(name)) {
+                    users.push(name);
+                    saveState();
+                    renderUsers();
+                }
+                selectUser.value = name;
+                inputNewUser.value = '';
+                showToast(`${name} berhasil bergabung!`);
+            });
+
+            inputNewUser.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') btnJoinUser.click();
+            });
+
+            // Event: Konfirmasi Selesai Membaca Juz
+            btnConfirmDone.addEventListener('click', () => {
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                    return;
+                }
+                juzStatus[activeJuz] = reader;
+                saveState();
+                renderJuzGrid();
+                generateReportText();
+                showToast(`Alhamdulillah! Juz ${activeJuz} tercatat selesai oleh ${reader} 🕋`);
+            });
+
+            // Event: Kosongkan Status Juz
+            btnClearJuz.addEventListener('click', () => {
+                if (juzStatus[activeJuz]) {
+                    delete juzStatus[activeJuz];
+                    saveState();
+                    renderJuzGrid();
+                    generateReportText();
+                    showToast(`Status Juz ${activeJuz} dikosongkan.`);
+                }
+            });
+
+            // Event: Salin Laporan WhatsApp
+            copyReportBtn.addEventListener('click', async () => {
+                const text = waReportPreview.value;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast('Laporan Khotmil Qur\'an disalin! Siap ditempel ke WhatsApp.');
+                } catch {
+                    waReportPreview.select();
+                    document.execCommand('copy');
+                    showToast('Laporan Khotmil Qur\'an disalin!');
+                }
+            });
+
+            // Event: Buka Jendela Popup Grup WA
+            openWaPopupBtn.addEventListener('click', () => {
+                const sidebarWidth = Math.min(400, Math.floor(window.screen.availWidth * 0.9));
+                const sidebarHeight = window.screen.availHeight || window.screen.height;
+                const leftPos = window.screen.availLeft || 0;
+                const topPos = window.screen.availTop || 0;
+
+                closeSidebar();
+
+                if (waPopupWindow && !waPopupWindow.closed) {
+                    waPopupWindow.focus();
+                    return;
+                }
+
+                waPopupWindow = window.open(
+                    waGroupUrl,
+                    'KhotmilQuranWhatsAppSidebar',
+                    `width=${sidebarWidth},height=${sidebarHeight},left=${leftPos},top=${topPos},resizable=yes,scrollbars=yes`
+                );
+                if (!waPopupWindow) {
+                    showToast('Popup diblokir browser. Izinkan popup untuk situs ini.');
+                }
+            });
+
+            // Logika Auto-Hide Sidebar
             function scheduleEdgeIndicatorFade() {
                 clearTimeout(edgeHideTimeout);
                 if (isSidebarOpen) return;
@@ -276,18 +491,6 @@
                 }, 3000);
             }
 
-            scheduleEdgeIndicatorFade();
-
-            // Munculkan kembali tab tepi saat pengguna menggerakkan kursor atau menyentuh layar
-            ['mousemove', 'touchstart', 'click'].forEach(evt => {
-                document.addEventListener(evt, () => {
-                    if (!isSidebarOpen) {
-                        scheduleEdgeIndicatorFade();
-                    }
-                }, { passive: true });
-            });
-
-            // Buka Sidebar
             function openSidebar() {
                 clearTimeout(hideTimeout);
                 clearTimeout(edgeHideTimeout);
@@ -297,7 +500,6 @@
                 edgeIndicatorBtn.classList.add('opacity-0', 'pointer-events-none');
             }
 
-            // Tutup Sidebar
             function closeSidebar() {
                 isSidebarOpen = false;
                 sidebar.classList.add('-translate-x-full');
@@ -306,99 +508,29 @@
                 scheduleEdgeIndicatorFade();
             }
 
-            // Trigger hover & klik pada tepi kiri layar
             hoverTrigger.addEventListener('mouseenter', openSidebar);
             hoverTrigger.addEventListener('click', openSidebar);
             edgeIndicatorBtn.addEventListener('click', openSidebar);
             edgeIndicatorBtn.addEventListener('mouseenter', openSidebar);
 
-            // Pertahankan sidebar terbuka selama kursor berada di dalamnya
-            sidebar.addEventListener('mouseenter', () => {
-                clearTimeout(hideTimeout);
-            });
-
-            // Sembunyikan otomatis saat kursor keluar dari sidebar (desktop)
+            sidebar.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
             sidebar.addEventListener('mouseleave', () => {
                 if (autohideSwitch.checked && window.innerWidth >= 768) {
-                    hideTimeout = setTimeout(() => {
-                        closeSidebar();
-                    }, 450);
+                    hideTimeout = setTimeout(closeSidebar, 450);
                 }
             });
 
-            // Tombol tutup, backdrop & tombol fokus baca mushaf
             closeBtn.addEventListener('click', closeSidebar);
             backdrop.addEventListener('click', closeSidebar);
-            focusQuranBtn.addEventListener('click', () => {
-                closeSidebar();
-                showToast('Selamat membaca Mushaf Al-Qur\'an KSU.');
-            });
-
-            // Buka jendela popup WhatsApp ramping menempel di sisi kiri layar (width=380, left=0, top=0)
-            function openWhatsAppSidebarWindow() {
-                const sidebarWidth = Math.min(380, Math.floor(window.screen.availWidth * 0.9));
-                const sidebarHeight = window.screen.availHeight || window.screen.height;
-                const leftPos = window.screen.availLeft || 0;
-                const topPos = window.screen.availTop || 0;
-
-                // Tutup sidebar HTML agar mushaf KSU di sebelah kanan terlihat jelas
-                closeSidebar();
-
-                if (waPopupWindow && !waPopupWindow.closed) {
-                    try {
-                        waPopupWindow.resizeTo(sidebarWidth, sidebarHeight);
-                        waPopupWindow.moveTo(leftPos, topPos);
-                        waPopupWindow.focus();
-                        showToast('Sidebar WhatsApp difokuskan di sisi kiri layar.');
-                        return;
-                    } catch (e) {
-                        // Lanjutkan membuka jendela baru jika akses lintas-domain dibatasi
-                    }
-                }
-
-                waPopupWindow = window.open(
-                    waGroupUrl,
-                    'KhotmilQuranWhatsAppSidebar',
-                    `width=${sidebarWidth},height=${sidebarHeight},left=${leftPos},top=${topPos},resizable=yes,scrollbars=yes,status=no,toolbar=no,menubar=no,location=no`
-                );
-
-                if (waPopupWindow) {
-                    waPopupWindow.focus();
-                    showToast('Sidebar WhatsApp dibuka di sisi kiri layar!');
-                } else {
-                    showToast('Popup diblokir browser. Izinkan popup untuk situs ini.');
-                }
-            }
-
-            openWaPopupBtn.addEventListener('click', openWhatsAppSidebarWindow);
-
-            // Salin tautan undangan grup WhatsApp ke clipboard
-            function copyGroupLink() {
-                const tempInput = document.createElement('input');
-                tempInput.value = waGroupUrl;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                try {
-                    document.execCommand('copy');
-                    if (copyWaText) copyWaText.textContent = 'Tautan Undangan Tersalin!';
-                    showToast('Tautan Grup Khotmil Qur\'an berhasil disalin!');
-                    setTimeout(() => {
-                        if (copyWaText) copyWaText.textContent = 'Salin Tautan Undangan';
-                    }, 2500);
-                } catch (err) {
-                    showToast('Gagal menyalin tautan.');
-                }
-                document.body.removeChild(tempInput);
-            }
-
-            copyWaBtn.addEventListener('click', copyGroupLink);
-
-            // Tutup sidebar dengan tombol Escape
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isSidebarOpen) {
-                    closeSidebar();
-                }
+                if (e.key === 'Escape' && isSidebarOpen) closeSidebar();
             });
+
+            // Inisialisasi Awal
+            renderUsers();
+            renderJuzGrid();
+            generateReportText();
+            scheduleEdgeIndicatorFade();
         });
     </script>
 </body>
