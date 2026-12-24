@@ -389,15 +389,15 @@
                 const activeClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
                 const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
 
-                let url = '';
-if (ksuMode === 'mobile') {
-    // Jika ayaRef tidak ada (misalnya saat klik Hal. Lanjut/Sebelum), pakai ayat awal juz aktif
-    const mobileAya = ayaRef || juzData[activeJuz].aya;
-    url = `https://quran.ksu.edu.sa/m.php#aya=${mobileAya}`;
-} else {
-    const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
-    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
-}
+                if (ksuMode === 'mobile') {
+                    btnModeMobile.className = activeClass;
+                    btnModeDesktop.className = inactiveClass;
+                    modeIndicatorLabel.textContent = 'Mode Mobile (Ringan)';
+                } else {
+                    btnModeDesktop.className = activeClass;
+                    btnModeMobile.className = inactiveClass;
+                    modeIndicatorLabel.textContent = 'Mode Desktop';
+                }
             }
 
             function renderUsers() {
@@ -438,12 +438,14 @@ if (ksuMode === 'mobile') {
                     }
                 }
 
-                const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
-                const baseUrl = ksuMode === 'mobile'
-                    ? 'https://quran.ksu.edu.sa/m.php'
-                    : 'https://quran.ksu.edu.sa/index.php?ui=1&l=en';
-                const separator = ksuMode === 'mobile' ? '?' : '&';
-                const url = `${baseUrl}${separator}p=${currentPage}#p=${currentPage}${ayaParam}`;
+                let url = '';
+                if (ksuMode === 'mobile') {
+                    const mobileAya = ayaRef || juzData[activeJuz].aya;
+                    url = `https://quran.ksu.edu.sa/m.php#aya=${mobileAya}`;
+                } else {
+                    const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
+                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
+                }
 
                 iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
                 loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
@@ -713,6 +715,9 @@ ${juzLines.join('\n')}
 
             // Inisialisasi Awal
             updateModeButtonsUI();
+            if (ksuMode === 'mobile') {
+                quranFrame.src = `https://quran.ksu.edu.sa/m.php#aya=${juzData[activeJuz].aya}`;
+            }
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
