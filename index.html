@@ -64,36 +64,46 @@
 
     <!-- Zona Sensor Hover & Sentuh di Tepi Kiri Layar -->
     <div id="hover-trigger"
-         class="fixed top-0 left-0 w-3.5 h-full z-30 cursor-pointer"
+         class="fixed top-0 right-0 w-3.5 h-full z-30 cursor-pointer"
          title="Arahkan kursor atau sentuh tepi kiri untuk membuka menu">
     </div>
 
     <!-- KONTROL TEPI KIRI AUTO-HIDE/SHOW (Tombol Konfirmasi di Atas + Navigasi Sidebar) -->
     <div id="edge-controls-wrapper"
-         class="fixed top-1/2 -translate-y-1/2 left-0 z-30 flex flex-col items-start gap-2 transition-all duration-500">
+     class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
-        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Muncul otomatis di halaman terakhir Juz yang dibaca) -->
-        <button id="edge-confirm-btn"
-                class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-r-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-r border-amber-300/60 cursor-pointer animate-bounce">
-            <span>🕋</span>
-            <span id="edge-confirm-label">Selesai Juz 1</span>
-        </button>
+    <!-- TOMBOL KONFIRMASI SELESAI JUZ -->
+    <button id="edge-confirm-btn"
+            class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
+        <span>🕋</span>
+        <span id="edge-confirm-label">Selesai Juz 1</span>
+    </button>
 
-        <!-- MINI NAVIGASI HALAMAN (Mengetahui posisi halaman awal & akhir Juz) -->
-        <div id="edge-page-nav"
-             class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-r-xl shadow-lg border-y border-r border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
-            <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
-            <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
-            <div class="flex items-center gap-1 mt-0.5">
-                <button id="edge-prev-page" title="Halaman Sebelumnya"
-                        class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
-                    <i class="fas fa-chevron-left text-[9px]"></i>
-                </button>
-                <button id="edge-next-page" title="Halaman Berikutnya"
-                        class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
-                    <i class="fas fa-chevron-right text-[9px]"></i>
-                </button>
-            </div>
+    <!-- MINI NAVIGASI HALAMAN -->
+    <div id="edge-page-nav"
+         class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-l-xl shadow-lg border-y border-l border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
+        <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
+        <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
+        <div class="flex items-center gap-1 mt-0.5">
+            <button id="edge-prev-page" title="Halaman Sebelumnya"
+                    class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
+                <i class="fas fa-chevron-left text-[9px]"></i>
+            </button>
+            <button id="edge-next-page" title="Halaman Berikutnya"
+                    class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
+                <i class="fas fa-chevron-right text-[9px]"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB TEPI KANAN BUKA SIDEBAR -->
+    <button id="edge-indicator-btn"
+            aria-label="Buka Navigasi Sidebar"
+            class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2 rounded-l-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-l border-emerald-400/40">
+        <i class="fas fa-book-quran text-sm"></i>
+        <span class="w-1 h-4 rounded-full bg-white/80"></span>
+    </button>
+</div>
         </div>
 
         <!-- TAB TEPI KIRI BUKA SIDEBAR -->
@@ -112,7 +122,7 @@
 
     <!-- 2. SIDEBAR NAVIGASI MANAJEMEN KHOTMIL QUR'AN -->
     <aside id="auto-sidebar"
-           class="fixed top-0 left-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl z-40 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col border-r border-slate-200">
+       class="fixed top-0 right-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl z-40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col border-l border-slate-200">
         
         <!-- Header Sidebar -->
         <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-700 text-white shrink-0">
@@ -385,7 +395,7 @@
                     edgeConfirmBtn.classList.remove('hidden');
                     edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
                     // Pastikan kontrol tepi terlihat jelas saat mencapai halaman terakhir Juz
-                    edgeControlsWrapper.classList.remove('opacity-25', '-translate-x-1');
+                    edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
                     edgeControlsWrapper.classList.add('opacity-100');
                 } else {
                     edgeConfirmBtn.classList.add('hidden');
@@ -604,43 +614,41 @@ ${juzLines.join('\n')}
             });
 
             // Auto-Hide Kontrol Tepi Kiri
-            function scheduleEdgeControlsFade() {
-                clearTimeout(edgeHideTimeout);
-                if (isSidebarOpen) return;
-                edgeControlsWrapper.classList.remove('opacity-25', '-translate-x-1');
-                edgeControlsWrapper.classList.add('opacity-100');
+            // Di dalam updatePageIndicators():
+edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
+edgeControlsWrapper.classList.add('opacity-100');
 
-                edgeHideTimeout = setTimeout(() => {
-                    if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
-                        edgeControlsWrapper.classList.add('opacity-25', '-translate-x-1');
-                        edgeControlsWrapper.classList.remove('opacity-100');
-                    }
-                }, 3500);
-            }
+// Fungsi auto-hide kontrol tepi kanan
+function scheduleEdgeControlsFade() {
+    clearTimeout(edgeHideTimeout);
+    if (isSidebarOpen) return;
+    edgeControlsWrapper.classList.remove('opacity-25', 'translate-x-1');
+    edgeControlsWrapper.classList.add('opacity-100');
 
-            ['mousemove', 'touchstart', 'click'].forEach(evt => {
-                document.addEventListener(evt, () => {
-                    if (!isSidebarOpen) scheduleEdgeControlsFade();
-                }, { passive: true });
-            });
+    edgeHideTimeout = setTimeout(() => {
+        if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
+            edgeControlsWrapper.classList.add('opacity-25', 'translate-x-1');
+            edgeControlsWrapper.classList.remove('opacity-100');
+        }
+    }, 3500);
+}
 
-            function openSidebar() {
-                clearTimeout(hideTimeout);
-                clearTimeout(edgeHideTimeout);
-                isSidebarOpen = true;
-                sidebar.classList.remove('-translate-x-full');
-                backdrop.classList.remove('opacity-0', 'pointer-events-none');
-                edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none');
-            }
+function openSidebar() {
+    clearTimeout(hideTimeout);
+    clearTimeout(edgeHideTimeout);
+    isSidebarOpen = true;
+    sidebar.classList.remove('translate-x-full');
+    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+    edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none');
+}
 
-            function closeSidebar() {
-                isSidebarOpen = false;
-                sidebar.classList.add('-translate-x-full');
-                backdrop.classList.add('opacity-0', 'pointer-events-none');
-                edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none');
-                scheduleEdgeControlsFade();
-            }
-
+function closeSidebar() {
+    isSidebarOpen = false;
+    sidebar.classList.add('translate-x-full');
+    backdrop.classList.add('opacity-0', 'pointer-events-none');
+    edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none');
+    scheduleEdgeControlsFade();
+}
             hoverTrigger.addEventListener('mouseenter', openSidebar);
             hoverTrigger.addEventListener('click', openSidebar);
             edgeIndicatorBtn.addEventListener('click', openSidebar);
