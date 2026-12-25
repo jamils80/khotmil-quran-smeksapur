@@ -449,11 +449,12 @@
 
                 const targetAya = ayaRef || juzData[activeJuz].aya;
                 let url = '';
-                if (ksuMode === 'mobile') {
-                    url = `https://quran.ksu.edu.sa/m.php#aya=${targetAya}`;
-                } else {
-                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
-                }
+if (ksuMode === 'mobile') {
+    // Tambahkan ?p=... sebelum #aya=... agar browser mendeteksi URL berbeda dan pasti memuat ulang m.php
+    url = `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${targetAya}`;
+} else {
+    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
+}
 
                 iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
                 loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
