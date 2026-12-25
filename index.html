@@ -304,15 +304,21 @@
                 <textarea id="wa-report-preview" readonly
                           class="w-full h-44 text-[10.5px] leading-relaxed font-mono p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none select-text resize-none"></textarea>
 
-                <div class="grid grid-cols-2 gap-1.5">
+                <div class="grid grid-cols-3 gap-1.5">
                     <button id="copy-report-btn"
-                            class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="far fa-copy"></i>
                         <span>Salin</span>
                     </button>
+                    <button id="paste-report-btn"
+                            title="Tempel laporan dari WhatsApp untuk sinkronisasi otomatis"
+                            class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="far fa-clipboard"></i>
+                        <span>Tempel WA</span>
+                    </button>
                     <button id="open-wa-popup-btn"
-                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer">
-                        <i class="fab fa-whatsapp text-sm"></i>
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i class="fab fa-whatsapp text-xs"></i>
                         <span>Buka WA</span>
                     </button>
                 </div>
@@ -669,6 +675,7 @@
             const waReportPreview = document.getElementById('wa-report-preview');
             const copyReportBtn = document.getElementById('copy-report-btn');
             const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
+            const pasteReportBtn = document.getElementById('paste-report-btn');
 
             const guideModal = document.getElementById('guide-modal');
             const openGuideBtn = document.getElementById('open-guide-btn');
@@ -1081,6 +1088,74 @@ ${juzLines.join('\n')}
                 const text = waReportPreview.value;
                 try { await navigator.clipboard.writeText(text); showToast('Laporan disalin! Siap ditempel ke WhatsApp.'); }
                 catch { waReportPreview.select(); document.execCommand('copy'); showToast('Laporan disalin!'); }
+            });
+
+            function parseAndApplyWaReport(rawText) {
+                if (!rawText || !rawText.trim()) {
+                    showToast('Teks kosong. Salin laporan dari WA terlebih dahulu.');
+                    return;
+                }
+
+                // Mencocokkan pola: "Juz 1 : Nama 🕋" atau "Juz 1: Nama"
+                const regex = /juz\s*(\d{1,2})\s*[:\-]\s*(.*)/gi;
+                let match;
+                let updatedCount = 0;
+                const newUsersAdded = [];
+                const updatesToSheet = [];
+
+                while ((match = regex.exec(rawText)) !== null) {
+                    const juzNum = parseInt(match[1], 10);
+                    if (juzNum < 1 || juzNum > 30) continue;
+
+                    // Bersihkan emoji 🕋 dan spasi berlebih
+                    const readerName = match[2].replace(/🕋/g, '').trim();
+                    if (!readerName) continue;
+
+                    // Hanya perbarui jika nama berbeda atau sebelumnya kosong
+                    if (juzStatus[juzNum] !== readerName) {
+                        juzStatus[juzNum] = readerName;
+                        updatedCount++;
+                        updatesToSheet.push({ juz: juzNum, reader: readerName });
+
+                        // Jika nama guru belum ada di dropdown, tambahkan otomatis
+                        if (!users.includes(readerName)) {
+                            users.push(readerName);
+                            newUsersAdded.push(readerName);
+                        }
+                    }
+                }
+
+                if (updatedCount === 0) {
+                    showToast('Tidak ada data Juz baru yang ditemukan dari teks tersebut.');
+                    return;
+                }
+
+                // Simpan lokal & perbarui tampilan
+                saveState();
+                renderUsers();
+                renderJuzDropdown();
+                generateReportText();
+                updatePageIndicators();
+
+                // Kirim perubahan ke Google Spreadsheet
+                newUsersAdded.forEach(name => sendToSheet({ action: 'addUser', name }));
+                updatesToSheet.forEach(item => sendToSheet({ action: 'setJuz', juz: item.juz, reader: item.reader }));
+
+                showToast(`Berhasil! ${updatedCount} Juz diperbarui dari laporan WA 🕋`);
+            }
+
+            pasteReportBtn.addEventListener('click', async () => {
+                try {
+                    // Baca langsung dari clipboard HP / PC
+                    const text = await navigator.clipboard.readText();
+                    parseAndApplyWaReport(text);
+                } catch (err) {
+                    // Fallback jika browser/WebView APK memblokir akses clipboard otomatis
+                    const manualText = prompt('Tempel (Paste) teks laporan WhatsApp di bawah ini:');
+                    if (manualText) {
+                        parseAndApplyWaReport(manualText);
+                    }
+                }
             });
 
             openWaPopupBtn.addEventListener('click', () => {
