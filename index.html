@@ -468,15 +468,15 @@
                     url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
                 }
 
-                iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-                loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
-                fallbackOpenLink.href = url;
+                //iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
+               // loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
+               // fallbackOpenLink.href = url;
 
                 quranFrame.src = url;
 
-                setTimeout(() => {
-                    iframeLoader.classList.add('opacity-0', 'pointer-events-none');
-                }, 5000);
+                //setTimeout(() => {
+               //     iframeLoader.classList.add('opacity-0', 'pointer-events-none');
+                //}, 5000);
 
                 renderJuzGrid();
                 updatePageIndicators();
