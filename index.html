@@ -17,6 +17,8 @@
     <!-- Google Fonts: Inter & Amiri -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -1208,9 +1210,25 @@ ${juzLines.join('\n')}
                 } else showToast(`Juz ${activeJuz} memang belum berisi nama.`);
             });
 
-            btnClearAllJuz.addEventListener('click', () => {
-                if (Object.keys(juzStatus).length === 0) { showToast('Semua daftar juz sudah kosong.'); return; }
-                if (confirm('Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan?')) {
+            btnClearAllJuz.addEventListener('click', async () => {
+                if (Object.keys(juzStatus).length === 0) {
+                    showToast('Semua daftar juz sudah kosong.');
+                    return;
+                }
+
+                const result = await Swal.fire({
+                    title: 'Reset Semua Laporan?',
+                    text: 'Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Reset Semua',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                });
+
+                if (result.isConfirmed) {
                     juzStatus = {};
                     juzDone = {};
                     selectedMultiJuz.clear();
@@ -1221,7 +1239,13 @@ ${juzLines.join('\n')}
                     renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
-                    showToast('Semua daftar nama pada laporan berhasil dikosongkan!');
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil Direset',
+                        text: 'Semua daftar nama pada laporan berhasil dikosongkan!',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
                 }
             });
 
