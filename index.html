@@ -189,17 +189,26 @@
                     </button>
                 </div>
 
-                <!-- Aksi Konfirmasi Selesai Membaca -->
-                <div class="pt-2 border-t border-slate-100 flex gap-2">
+                <!-- Aksi Konfirmasi Selesai Membaca + 2 Tombol Reset -->
+                <div class="pt-2 border-t border-slate-100 space-y-2">
                     <button id="btn-confirm-done"
-                            class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                         <span>Konfirmasi Selesai Juz <span id="confirm-juz-num">1</span></span>
                         <span>🕋</span>
                     </button>
-                    <button id="btn-clear-juz" title="Kosongkan nama pada juz ini"
-                            class="bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 text-xs font-semibold px-3 rounded-xl border border-slate-200 transition cursor-pointer">
-                        <i class="fas fa-eraser"></i>
-                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-clear-juz" title="Hapus nama pada juz yang sedang aktif saja"
+                                class="bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 text-[11px] font-semibold py-2 px-2.5 rounded-xl border border-slate-200 hover:border-amber-300 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i class="fas fa-eraser"></i>
+                            <span>Reset Juz <span id="reset-juz-num">1</span></span>
+                        </button>
+                        <button id="btn-clear-all-juz" title="Hapus SEMUA daftar nama pada laporan (Juz 1–30)"
+                                class="bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 text-[11px] font-semibold py-2 px-2.5 rounded-xl border border-red-200 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i class="fas fa-trash-alt"></i>
+                            <span>Reset Semua</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -356,8 +365,10 @@
             const juzGrid = document.getElementById('juz-grid');
             const activeJuzBadge = document.getElementById('active-juz-badge');
             const confirmJuzNum = document.getElementById('confirm-juz-num');
+            const resetJuzNum = document.getElementById('reset-juz-num');
             const btnConfirmDone = document.getElementById('btn-confirm-done');
             const btnClearJuz = document.getElementById('btn-clear-juz');
+            const btnClearAllJuz = document.getElementById('btn-clear-all-juz');
 
             const progressCount = document.getElementById('progress-count');
             const progressBar = document.getElementById('progress-bar');
@@ -417,6 +428,7 @@
                 const info = juzData[activeJuz];
                 activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
                 confirmJuzNum.textContent = activeJuz;
+                resetJuzNum.textContent = activeJuz;
                 edgeJuzStatus.textContent = `Juz ${activeJuz}`;
                 edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
                 sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
@@ -449,12 +461,12 @@
 
                 const targetAya = ayaRef || juzData[activeJuz].aya;
                 let url = '';
-if (ksuMode === 'mobile') {
-    // Tambahkan ?p=... sebelum #aya=... agar browser mendeteksi URL berbeda dan pasti memuat ulang m.php
-    url = `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${targetAya}`;
-} else {
-    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
-}
+                if (ksuMode === 'mobile') {
+                    // Tambahkan ?p=... sebelum #aya=... agar browser mendeteksi URL berbeda dan memuat ulang m.php
+                    url = `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${targetAya}`;
+                } else {
+                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
+                }
 
                 iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
                 loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
@@ -621,6 +633,7 @@ ${juzLines.join('\n')}
             sidebarPrevPage.addEventListener('click', () => changePage(-1));
             sidebarNextPage.addEventListener('click', () => changePage(1));
 
+            // Tombol Reset 1: Hapus nama pada juz aktif saja
             btnClearJuz.addEventListener('click', () => {
                 if (juzStatus[activeJuz]) {
                     delete juzStatus[activeJuz];
@@ -629,6 +642,26 @@ ${juzLines.join('\n')}
                     generateReportText();
                     updatePageIndicators();
                     showToast(`Status Juz ${activeJuz} dikosongkan.`);
+                } else {
+                    showToast(`Juz ${activeJuz} memang belum berisi nama.`);
+                }
+            });
+
+            // Tombol Reset 2: Hapus semua daftar nama pada laporan (Juz 1-30)
+            btnClearAllJuz.addEventListener('click', () => {
+                if (Object.keys(juzStatus).length === 0) {
+                    showToast('Semua daftar juz sudah kosong.');
+                    return;
+                }
+
+                const yakin = confirm('Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan? Tindakan ini cocok untuk memulai periode baru.');
+                if (yakin) {
+                    juzStatus = {};
+                    saveState();
+                    renderJuzGrid();
+                    generateReportText();
+                    updatePageIndicators();
+                    showToast('Semua daftar nama pada laporan berhasil dikosongkan!');
                 }
             });
 
