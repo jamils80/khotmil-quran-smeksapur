@@ -327,6 +327,7 @@
             };
 
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
+            let pendingConfirmJuz = null; // Menyimpan nomor Juz sebelumnya untuk konfirmasi di Mode Mobile
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
 
@@ -439,23 +440,29 @@ function updatePageIndicators() {
         sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
     }
 
-    // Mode Desktop: muncul di halaman terakhir juz
-    // Mode Mobile: selalu muncul selama juz aktif belum selesai
-    const isJuzDone = Boolean(juzStatus[activeJuz]);
-    const showConfirmBtn = ksuMode === 'mobile'
-        ? !isJuzDone
-        : (currentPage >= info.end && !isJuzDone);
-
-    if (showConfirmBtn) {
-        edgeConfirmBtn.classList.remove('hidden');
-        edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-        edgeControlsWrapper.classList.add('opacity-100');
+    if (ksuMode === 'mobile') {
+        // Muncul hanya jika ada Juz sebelumnya yang belum selesai
+        if (pendingConfirmJuz && !juzStatus[pendingConfirmJuz]) {
+            edgeConfirmBtn.classList.remove('hidden');
+            edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
+            edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+            edgeControlsWrapper.classList.add('opacity-100');
+        } else {
+            edgeConfirmBtn.classList.add('hidden');
+        }
     } else {
-        edgeConfirmBtn.classList.add('hidden');
+        // Mode Desktop: tetap muncul di halaman terakhir Juz aktif
+        const isLastPageOfJuz = currentPage >= info.end;
+        if (isLastPageOfJuz && !juzStatus[activeJuz]) {
+            edgeConfirmBtn.classList.remove('hidden');
+            edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
+            edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+            edgeControlsWrapper.classList.add('opacity-100');
+        } else {
+            edgeConfirmBtn.classList.add('hidden');
+        }
     }
 }
-
             function navigateKsuToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
@@ -502,14 +509,22 @@ function updatePageIndicators() {
 
 function changePage(delta) {
     if (ksuMode === 'mobile') {
-        // Di Mode Mobile, lompat per Juz karena m.php hanya membaca #aya=SURAH_AYAT
         const targetJuz = Math.max(1, Math.min(30, activeJuz + delta));
         if (targetJuz === activeJuz) return;
+
+        // Jika klik MAJU (ke awal juz berikutnya) & juz sebelumnya belum selesai
+        if (delta > 0 && !juzStatus[activeJuz]) {
+            pendingConfirmJuz = activeJuz;
+        } else {
+            pendingConfirmJuz = null;
+        }
+
         selectJuz(targetJuz);
         return;
     }
 
-    // Di Mode Desktop, tetap berpindah per halaman (1-604)
+    // Mode Desktop tetap berpindah per halaman
+    pendingConfirmJuz = null;
     const targetPage = currentPage + delta;
     if (targetPage < 1 || targetPage > 604) return;
     navigateKsuToPage(targetPage);
@@ -647,7 +662,27 @@ ${juzLines.join('\n')}
             });
 
             btnConfirmDone.addEventListener('click', confirmFinishCurrentJuz);
-            edgeConfirmBtn.addEventListener('click', confirmFinishCurrentJuz);
+            edgeConfirmBtn.addEventListener('click', () => {
+    const reader = selectUser.value;
+    if (!reader) {
+        showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+        openSidebar();
+        return;
+    }
+
+    // Jika di Mode Mobile & ada pendingConfirmJuz, tandai Juz sebelumnya
+    const targetJuz = (ksuMode === 'mobile' && pendingConfirmJuz)
+        ? pendingConfirmJuz
+        : activeJuz;
+
+    juzStatus[targetJuz] = reader;
+    pendingConfirmJuz = null; // Sembunyikan tombol setelah dikonfirmasi
+    saveState();
+    renderJuzGrid();
+    generateReportText();
+    updatePageIndicators();
+    showToast(`Alhamdulillah! Juz ${targetJuz} selesai oleh ${reader} 🕋`);
+});
 
             edgePrevPage.addEventListener('click', () => changePage(-1));
             edgeNextPage.addEventListener('click', () => changePage(1));
