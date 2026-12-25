@@ -970,6 +970,40 @@
                 }
             }
 
+// Auto-retry untuk iframe KSU (mengatasi "The connection was reset.")
+            let ksuRetryTimer = null;
+            let ksuRetryCount = 0;
+            const KSU_MAX_RETRY = 3;
+
+            function loadKsuWithRetry(baseUrl) {
+                clearTimeout(ksuRetryTimer);
+                ksuRetryCount = 0;
+
+                const tryLoad = () => {
+                    const sep = baseUrl.includes('?') ? '&' : '?';
+                    const urlWithCacheBust = ksuRetryCount === 0
+                        ? baseUrl
+                        : `${baseUrl}${sep}retry=${Date.now()}`;
+                    quranFrame.src = urlWithCacheBust;
+
+                    clearTimeout(ksuRetryTimer);
+                    if (ksuRetryCount < KSU_MAX_RETRY) {
+                        ksuRetryTimer = setTimeout(() => {
+                            ksuRetryCount++;
+                            showToast(`Koneksi KSU lambat, mencoba ulang (${ksuRetryCount}/${KSU_MAX_RETRY})...`);
+                            tryLoad();
+                        }, 6000); // tunggu 6 detik sebelum auto-refresh iframe
+                    }
+                };
+
+                tryLoad();
+            }
+
+            quranFrame.addEventListener('load', () => {
+                // Hentikan timer jika iframe berhasil merespons
+                clearTimeout(ksuRetryTimer);
+            });
+            
             async function navigateToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
