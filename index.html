@@ -424,30 +424,37 @@
                 }
             }
 
-            function updatePageIndicators() {
-                const info = juzData[activeJuz];
-                activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
-                confirmJuzNum.textContent = activeJuz;
-                resetJuzNum.textContent = activeJuz;
-                edgeJuzStatus.textContent = `Juz ${activeJuz}`;
-                if (ksuMode === 'mobile') {
-                    edgePageStatus.textContent = `Juz ${activeJuz}/30`;
-                    sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
-                } else {
-                    edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
-                    sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
-                }
+function updatePageIndicators() {
+    const info = juzData[activeJuz];
+    activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
+    confirmJuzNum.textContent = activeJuz;
+    resetJuzNum.textContent = activeJuz;
+    edgeJuzStatus.textContent = `Juz ${activeJuz}`;
 
-                const isLastPageOfJuz = currentPage >= info.end;
-                if (isLastPageOfJuz) {
-                    edgeConfirmBtn.classList.remove('hidden');
-                    edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-                    edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-                    edgeControlsWrapper.classList.add('opacity-100');
-                } else {
-                    edgeConfirmBtn.classList.add('hidden');
-                }
-            }
+    if (ksuMode === 'mobile') {
+        edgePageStatus.textContent = `Juz ${activeJuz}/30`;
+        sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
+    } else {
+        edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
+        sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+    }
+
+    // Mode Desktop: muncul di halaman terakhir juz
+    // Mode Mobile: selalu muncul selama juz aktif belum selesai
+    const isJuzDone = Boolean(juzStatus[activeJuz]);
+    const showConfirmBtn = ksuMode === 'mobile'
+        ? !isJuzDone
+        : (currentPage >= info.end && !isJuzDone);
+
+    if (showConfirmBtn) {
+        edgeConfirmBtn.classList.remove('hidden');
+        edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
+        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+        edgeControlsWrapper.classList.add('opacity-100');
+    } else {
+        edgeConfirmBtn.classList.add('hidden');
+    }
+}
 
             function navigateKsuToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
