@@ -217,6 +217,9 @@
                         <i class="fas fa-mobile-alt mr-1"></i> Mobile (Ringan)
                     </button>
                 </div>
+                <p class="text-[10px] text-slate-400 leading-snug">
+                    Gunakan tombol <strong>Pilih Juz</strong> atau <strong>‹ / ›</strong> agar posisi halaman tetap terjaga saat berganti mode.
+                </p>
             </div>
 
             <!-- BAGIAN 3: PREVIEW & SALIN LAPORAN KHOTMIL QUR'AN (WHATSAPP) -->
@@ -304,6 +307,8 @@
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
             const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode';
+            const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
+            const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
@@ -312,8 +317,8 @@
                 15: 'Yusuf'
             };
 
-            let activeJuz = 1;
-            let currentPage = 1;
+            let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
+            let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
 
             // Elemen DOM
@@ -438,21 +443,23 @@
                     }
                 }
 
-                const cacheBuster = Date.now(); // Paksa browser memuat ulang iframe
-let url = '';
-if (ksuMode === 'mobile') {
-    const mobileAya = ayaRef || juzData[activeJuz].aya;
-    url = `https://quran.ksu.edu.sa/m.php#aya=${mobileAya}`;
-} else {
-    const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
-    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
-}
+                // Simpan posisi aktif agar tetap terjaga saat pindah mode atau refresh
+                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage}...`;
-fallbackOpenLink.href = url;
+                const targetAya = ayaRef || juzData[activeJuz].aya;
+                let url = '';
+                if (ksuMode === 'mobile') {
+                    url = `https://quran.ksu.edu.sa/m.php#aya=${targetAya}`;
+                } else {
+                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
+                }
 
-quranFrame.src = url;
+                iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
+                loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
+                fallbackOpenLink.href = url;
+
+                quranFrame.src = url;
 
                 setTimeout(() => {
                     iframeLoader.classList.add('opacity-0', 'pointer-events-none');
@@ -572,7 +579,7 @@ ${juzLines.join('\n')}
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
                 navigateKsuToPage(currentPage, juzData[activeJuz].aya);
-                showToast('Beralih ke Mode Desktop.');
+                showToast(`Beralih ke Mode Desktop (Juz ${activeJuz}).`);
             });
 
             btnModeMobile.addEventListener('click', () => {
@@ -581,7 +588,7 @@ ${juzLines.join('\n')}
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
                 navigateKsuToPage(currentPage, juzData[activeJuz].aya);
-                showToast('Beralih ke Mode Mobile (Ringan).');
+                showToast(`Beralih ke Mode Mobile (Juz ${activeJuz}).`);
             });
 
             // Event Listeners Lainnya
@@ -716,13 +723,11 @@ ${juzLines.join('\n')}
 
             // Inisialisasi Awal
             updateModeButtonsUI();
-            if (ksuMode === 'mobile') {
-                quranFrame.src = `https://quran.ksu.edu.sa/m.php#aya=${juzData[activeJuz].aya}`;
-            }
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
             generateReportText();
+            navigateKsuToPage(currentPage, juzData[activeJuz].aya);
             scheduleEdgeControlsFade();
         });
     </script>
