@@ -430,8 +430,13 @@
                 confirmJuzNum.textContent = activeJuz;
                 resetJuzNum.textContent = activeJuz;
                 edgeJuzStatus.textContent = `Juz ${activeJuz}`;
-                edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
-                sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+                if (ksuMode === 'mobile') {
+                    edgePageStatus.textContent = `Juz ${activeJuz}/30`;
+                    sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
+                } else {
+                    edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
+                    sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+                }
 
                 const isLastPageOfJuz = currentPage >= info.end;
                 if (isLastPageOfJuz) {
