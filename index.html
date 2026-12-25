@@ -440,24 +440,19 @@
 
                 const cacheBuster = Date.now(); // Paksa browser memuat ulang iframe
 let url = '';
-
 if (ksuMode === 'mobile') {
     const mobileAya = ayaRef || juzData[activeJuz].aya;
-    url = `https://quran.ksu.edu.sa/m.php?v=${cacheBuster}#aya=${mobileAya}`;
+    url = `https://quran.ksu.edu.sa/m.php#aya=${mobileAya}`;
 } else {
     const ayaParam = ayaRef ? `&aya=${ayaRef}` : '';
-    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}&v=${cacheBuster}#p=${currentPage}${ayaParam}`;
+    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}${ayaParam}`;
 }
 
 iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
+loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage}...`;
 fallbackOpenLink.href = url;
 
-// Kosongkan sebentar lalu isi URL baru agar iframe pasti berpindah
-quranFrame.src = 'about:blank';
-setTimeout(() => {
-    quranFrame.src = url;
-}, 50);
+quranFrame.src = url;
 
                 setTimeout(() => {
                     iframeLoader.classList.add('opacity-0', 'pointer-events-none');
