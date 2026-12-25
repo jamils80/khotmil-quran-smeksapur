@@ -232,8 +232,8 @@
                 </div>
             </div>
 
-            <!-- PENGATURAN MODE TAMPILAN MUSHAF KSU (DESKTOP / MOBILE) -->
-            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+            <!-- PENGATURAN MODE TAMPILAN MUSHAF KSU (DESKTOP / MOBILE + HAFS / TAJWID) -->
+            <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tampilan Mushaf KSU</span>
                     <span id="mode-indicator-label" class="text-[10px] font-medium text-slate-500">Mode Desktop</span>
@@ -246,8 +246,25 @@
                         <i class="fas fa-mobile-alt mr-1"></i> Mobile (Ringan)
                     </button>
                 </div>
+
+                <!-- Pilihan Jenis Mushaf: Hafs Normal / Hafs - Tajweed -->
+                <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Jenis Mushaf</span>
+                        <span id="moshaf-indicator-label" class="text-[10px] font-medium text-emerald-700">Hafs Normal</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-moshaf-hafs" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition">
+                            Hafs Normal
+                        </button>
+                        <button id="btn-moshaf-tajweed" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition">
+                            Hafs - Tajweed
+                        </button>
+                    </div>
+                </div>
+
                 <p class="text-[10px] text-slate-400 leading-snug">
-                    Gunakan tombol <strong>Pilih Juz</strong> atau <strong>‹ / ›</strong> agar posisi halaman tetap terjaga saat berganti mode.
+                    Pilihan <strong>Hafs - Tajweed</strong> akan tetap dipertahankan saat pindah halaman di Mode Desktop maupun Mobile.
                 </p>
             </div>
 
@@ -352,12 +369,13 @@
 
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                         <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-desktop"></i> 3. Mode Tampilan Desktop & Mobile (Ringan)
+                            <i class="fas fa-desktop"></i> 3. Mode Tampilan Desktop, Mobile & Tajwid
                         </h4>
                         <p>Atur tampilan mushaf di bagian <b>Tampilan Mushaf KSU</b>:</p>
                         <ul class="list-disc pl-4 space-y-1">
                             <li><b>Desktop:</b> Tampilan lengkap KSU dengan nomor halaman dan terjemahan/tafsir di samping.</li>
                             <li><b>Mobile (Ringan):</b> Tampilan ayat lebih besar dan ringan, cocok untuk HP atau layar sempit.</li>
+                            <li><b>Hafs - Tajweed:</b> Mengaktifkan mushaf berwarna tajwid dan otomatis dipertahankan saat pindah halaman.</li>
                         </ul>
                     </div>
 
@@ -438,7 +456,7 @@
                             <i class="fas fa-palette"></i> B. Keterangan Warna Tajwid (Hafs - Tajweed)
                         </h4>
                         <p class="text-[11px] text-slate-500 bg-emerald-50 border border-emerald-200 p-2 rounded-xl">
-                            Berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di menu <b>Main Menu / Options</b> pada mushaf KSU.
+                            Berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di bagian <b>Tampilan Mushaf KSU</b> di sidebar.
                         </p>
 
                         <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
@@ -547,6 +565,7 @@
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
             const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode';
+            const STORAGE_MOSHAF_KEY = 'khotmil_smeksapur_moshaf';
             const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
@@ -557,14 +576,12 @@
             let pageStartAya = JSON.parse(localStorage.getItem(STORAGE_PAGE_AYA_MAP_KEY)) || {
                 1: "1_1", 2: "2_1", 3: "2_6"
             };
-            // Pastikan seluruh halaman awal Juz 1–30 selalu tersedia sebagai cadangan instan
             for (let j = 1; j <= 30; j++) {
                 if (!pageStartAya[juzData[j].start]) {
                     pageStartAya[juzData[j].start] = juzData[j].aya;
                 }
             }
 
-            // Unduh pemetaan lengkap 604 halaman 1x saja lalu simpan permanen di localStorage
             async function ensurePageAyaMapLoaded() {
                 if (pageStartAya[604] && Object.keys(pageStartAya).length >= 604) return;
                 try {
@@ -593,6 +610,7 @@
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
+            let ksuMoshaf = localStorage.getItem(STORAGE_MOSHAF_KEY) || 'hafs'; // 'hafs' atau 'tajweed'
             let pendingConfirmJuz = null;
             let savedBookmark = JSON.parse(localStorage.getItem(STORAGE_BOOKMARK_KEY)) || null;
 
@@ -622,6 +640,10 @@
             const btnModeDesktop = document.getElementById('btn-mode-desktop');
             const btnModeMobile = document.getElementById('btn-mode-mobile');
             const modeIndicatorLabel = document.getElementById('mode-indicator-label');
+
+            const btnMoshafHafs = document.getElementById('btn-moshaf-hafs');
+            const btnMoshafTajweed = document.getElementById('btn-moshaf-tajweed');
+            const moshafIndicatorLabel = document.getElementById('moshaf-indicator-label');
 
             const closeBtn = document.getElementById('close-sidebar-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -724,6 +746,21 @@
                 }
             }
 
+            function updateMoshafButtonsUI() {
+                const activeClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
+                const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
+
+                if (ksuMoshaf === 'tajweed') {
+                    btnMoshafTajweed.className = activeClass;
+                    btnMoshafHafs.className = inactiveClass;
+                    moshafIndicatorLabel.textContent = 'Hafs - Tajweed';
+                } else {
+                    btnMoshafHafs.className = activeClass;
+                    btnMoshafTajweed.className = inactiveClass;
+                    moshafIndicatorLabel.textContent = 'Hafs Normal';
+                }
+            }
+
             function renderUsers() {
                 const currentVal = selectUser.value;
                 selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
@@ -783,41 +820,43 @@
                 updateBookmarkUI();
             }
 
-async function navigateKsuToPage(pageNum, ayaRef = null) {
-    const clampedPage = Math.max(1, Math.min(604, pageNum));
-    currentPage = clampedPage;
+            async function navigateKsuToPage(pageNum, ayaRef = null) {
+                const clampedPage = Math.max(1, Math.min(604, pageNum));
+                currentPage = clampedPage;
 
-    for (let j = 1; j <= 30; j++) {
-        if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
-            activeJuz = j;
-            break;
-        }
-    }
+                for (let j = 1; j <= 30; j++) {
+                    if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
+                        activeJuz = j;
+                        break;
+                    }
+                }
 
-    localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
-    localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
+                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-    // Pastikan pemetaan 604 halaman sudah tersedia jika di Mode Mobile
-    if (ksuMode === 'mobile' && !ayaRef && !pageStartAya[currentPage]) {
-        showToast('Memuat data halaman mushaf...');
-        await ensurePageAyaMapLoaded();
-    }
+                if (ksuMode === 'mobile' && !ayaRef && !pageStartAya[currentPage]) {
+                    showToast('Memuat data halaman mushaf...');
+                    await ensurePageAyaMapLoaded();
+                }
 
-    const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
-    let url = '';
+                const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
+                const mosshafParam = ksuMoshaf === 'tajweed' ? '&mosshaf=tajweed' : '';
+                let url = '';
 
-    if (ksuMode === 'mobile') {
-        // Tambahkan ?v=${currentPage} agar browser memaksa iframe berpindah halaman
-        url = `https://quran.ksu.edu.sa/m.php?v=${currentPage}#aya=${mappedAya}`;
-    } else {
-        url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${mappedAya}`;
-    }
+                if (ksuMode === 'mobile') {
+                    // Tambahkan ?v=${currentPage} agar browser memaksa iframe berpindah halaman + pertahankan mosshaf=tajweed
+                    url = `https://quran.ksu.edu.sa/m.php?v=${currentPage}${mosshafParam}#aya=${mappedAya}`;
+                } else {
+                    // Mode Desktop: pertahankan mosshaf=tajweed saat pindah halaman
+                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}${mosshafParam}#p=${currentPage}&aya=${mappedAya}`;
+                }
 
-    quranFrame.src = url;
+                quranFrame.src = url;
 
-    renderJuzGrid();
-    updatePageIndicators();
-}
+                renderJuzGrid();
+                updatePageIndicators();
+            }
+
             function selectJuz(num) {
                 pendingConfirmJuz = null;
                 const info = juzData[num];
@@ -957,12 +996,32 @@ ${juzLines.join('\n')}
                 showToast(`Beralih ke Mode Mobile (Juz ${activeJuz} • Hal ${currentPage}).`);
             });
 
+            // Event: Ganti Jenis Mushaf (Hafs Normal / Hafs - Tajweed)
+            btnMoshafHafs.addEventListener('click', () => {
+                if (ksuMoshaf === 'hafs') return;
+                ksuMoshaf = 'hafs';
+                localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
+                updateMoshafButtonsUI();
+                navigateKsuToPage(currentPage);
+                showToast('Beralih ke Mushaf Hafs Normal.');
+            });
+
+            btnMoshafTajweed.addEventListener('click', () => {
+                if (ksuMoshaf === 'tajweed') return;
+                ksuMoshaf = 'tajweed';
+                localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
+                updateMoshafButtonsUI();
+                navigateKsuToPage(currentPage);
+                showToast('Beralih ke Mushaf Hafs - Tajweed.');
+            });
+
             // Event: Simpan & Lanjutkan Bookmark (disimpan lokal di perangkat)
             edgeBookmarkBtn.addEventListener('click', () => {
                 savedBookmark = {
                     juz: activeJuz,
                     page: currentPage,
                     mode: ksuMode,
+                    moshaf: ksuMoshaf,
                     aya: pageStartAya[currentPage] || juzData[activeJuz].aya
                 };
                 localStorage.setItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
@@ -977,6 +1036,12 @@ ${juzLines.join('\n')}
                     ksuMode = savedBookmark.mode;
                     localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                     updateModeButtonsUI();
+                }
+
+                if (savedBookmark.moshaf && ksuMoshaf !== savedBookmark.moshaf) {
+                    ksuMoshaf = savedBookmark.moshaf;
+                    localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
+                    updateMoshafButtonsUI();
                 }
 
                 pendingConfirmJuz = null;
@@ -1204,6 +1269,7 @@ ${juzLines.join('\n')}
 
             // Inisialisasi Awal
             updateModeButtonsUI();
+            updateMoshafButtonsUI();
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
