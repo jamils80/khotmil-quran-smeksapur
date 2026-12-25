@@ -783,35 +783,41 @@
                 updateBookmarkUI();
             }
 
-            function navigateKsuToPage(pageNum, ayaRef = null) {
-                const clampedPage = Math.max(1, Math.min(604, pageNum));
-                currentPage = clampedPage;
+async function navigateKsuToPage(pageNum, ayaRef = null) {
+    const clampedPage = Math.max(1, Math.min(604, pageNum));
+    currentPage = clampedPage;
 
-                for (let j = 1; j <= 30; j++) {
-                    if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
-                        activeJuz = j;
-                        break;
-                    }
-                }
+    for (let j = 1; j <= 30; j++) {
+        if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
+            activeJuz = j;
+            break;
+        }
+    }
 
-                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
-                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
+    localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+    localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-                const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
-                let url = '';
-                if (ksuMode === 'mobile') {
-                    // Mode Mobile (m.php) membaca #aya=SURAH_AYAT sesuai halaman tujuan
-                    url = `https://quran.ksu.edu.sa/m.php#aya=${mappedAya}`;
-                } else {
-                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${mappedAya}`;
-                }
+    // Pastikan pemetaan 604 halaman sudah tersedia jika di Mode Mobile
+    if (ksuMode === 'mobile' && !ayaRef && !pageStartAya[currentPage]) {
+        showToast('Memuat data halaman mushaf...');
+        await ensurePageAyaMapLoaded();
+    }
 
-                quranFrame.src = url;
+    const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
+    let url = '';
 
-                renderJuzGrid();
-                updatePageIndicators();
-            }
+    if (ksuMode === 'mobile') {
+        // Tambahkan ?v=${currentPage} agar browser memaksa iframe berpindah halaman
+        url = `https://quran.ksu.edu.sa/m.php?v=${currentPage}#aya=${mappedAya}`;
+    } else {
+        url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${mappedAya}`;
+    }
 
+    quranFrame.src = url;
+
+    renderJuzGrid();
+    updatePageIndicators();
+}
             function selectJuz(num) {
                 pendingConfirmJuz = null;
                 const info = juzData[num];
