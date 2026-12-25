@@ -79,10 +79,10 @@
             <span id="edge-confirm-label">Selesai Juz 1</span>
         </button>
 
-        <!-- TOMBOL PANDUAN & TAJWID (Di atas Navigasi Halaman, ikut auto-hide/show) -->
+        <!-- TOMBOL PANDUAN & BACAAN (Di atas Navigasi Halaman, ikut auto-hide/show) -->
         <button id="edge-guide-btn"
-                title="Panduan Penggunaan & Warna Tajwid"
-                aria-label="Panduan Penggunaan & Warna Tajwid"
+                title="Panduan Aplikasi & Bacaan"
+                aria-label="Panduan Aplikasi & Bacaan"
                 class="bg-slate-800/90 hover:bg-emerald-700 text-white py-2 px-2.5 rounded-l-xl shadow-lg border-y border-l border-slate-600/80 flex flex-col items-center gap-0.5 text-[9px] font-semibold cursor-pointer transition">
             <i class="fas fa-circle-question text-xs text-amber-300"></i>
             <span>Panduan</span>
@@ -136,8 +136,8 @@
             </div>
             <div class="flex items-center gap-1.5">
                 <button id="open-guide-btn"
-                        aria-label="Panduan Penggunaan & Tajwid"
-                        title="Panduan Penggunaan & Warna Tajwid"
+                        aria-label="Panduan Aplikasi & Bacaan"
+                        title="Panduan Aplikasi & Bacaan"
                         class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
                     <i class="fas fa-circle-question text-sm"></i>
                 </button>
@@ -293,7 +293,7 @@
         </div>
     </aside>
 
-    <!-- MODAL PANDUAN PENGGUNAAN & WARNA TAJWID -->
+    <!-- MODAL PANDUAN APLIKASI & BACAAN -->
     <div id="guide-modal"
          class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
@@ -302,7 +302,7 @@
                 <div class="flex items-center gap-2.5">
                     <i class="fas fa-book-open text-base"></i>
                     <div>
-                        <h3 class="font-bold text-sm leading-tight">Panduan Aplikasi & Warna Tajwid</h3>
+                        <h3 class="font-bold text-sm leading-tight">Panduan Aplikasi & Bacaan</h3>
                         <p class="text-[10px] text-emerald-100">Khotmil Qur'an SMKN 1 Purwoasri</p>
                     </div>
                 </div>
@@ -320,7 +320,7 @@
                 </button>
                 <button id="tab-guide-tajweed"
                         class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer transition">
-                    <i class="fas fa-palette mr-1"></i> Warna Tajwid
+                    <i class="fas fa-book-reader mr-1"></i> Panduan Baca
                 </button>
             </div>
 
@@ -381,59 +381,117 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: PANDUAN WARNA TAJWID (HAFS - TAJWEED) -->
-                <div id="content-guide-tajweed" class="hidden space-y-2.5">
-                    <p class="text-[11px] text-slate-500 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
-                        Keterangan warna berikut berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di menu <b>Main Menu / Options</b> pada mushaf KSU.
-                    </p>
+                <!-- TAB 2: PANDUAN BACA (HAMZAH WASHAL & WARNA TAJWID) -->
+                <div id="content-guide-tajweed" class="hidden space-y-3">
 
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-red-600 shrink-0 mt-0.5 border border-red-800"></span>
-                        <div>
-                            <p class="font-bold text-red-700">Merah Terang (Mad Wajib & Mad Lazim)</p>
-                            <p class="text-[11px] text-slate-600">Bacaan panjang <b>4–5 harakat</b> (Mad Wajib Muttashil) atau <b>6 harakat</b> (Mad Lazim).</p>
+                    <!-- BAGIAN A: HAMZAH WASHAL (ALIF TANPA HARAKAT) -->
+                    <div class="space-y-2">
+                        <h4 class="font-bold text-emerald-800 text-xs flex items-center gap-1.5 border-b border-emerald-200 pb-1">
+                            <i class="fas fa-spell-check"></i> A. Cara Baca Hamzah Washal (ٱ / Alif Tanpa Harakat)
+                        </h4>
+                        <p class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 p-2.5 rounded-xl leading-relaxed">
+                            Pada Mushaf Madinah (KSU), huruf <b>ٱ</b> (Alif bertanda kepala <i>Shad</i> kecil tanpa harakat) adalah <b>Hamzah Washal</b>. Jika dibaca <b>sambung (washal)</b> dari kata sebelumnya, huruf ini <b>tidak dibaca</b>. Namun jika dibaca dari <b>awal ayat/kalimat (ibtida')</b>, cara bacanya mengikuti aturan berikut:
+                        </p>
+
+                        <!-- 1. Dibaca Fathah (A) -->
+                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                            <p class="font-bold text-emerald-700">1. Dibaca Fathah (A) — Bertemu Alif Lam (ال)</p>
+                            <p class="text-[11px] text-slate-600">
+                                Jika berada di awal kata yang menggunakan <b>ال</b> (Alif Lam), selalu dibaca <b>A</b>.
+                                <br>Contoh (QS. Al-Mu'minun: 2): <span class="font-mono font-bold text-slate-900">ٱلَّذِينَ</span> → dibaca <b>Alladzīna</b> (<i>bukan U/I</i>).
+                                <br>Contoh lain: <span class="font-mono font-bold text-slate-900">ٱلْحَمْدُ</span> → dibaca <b>Al-ḥamdu</b>.
+                            </p>
+                        </div>
+
+                        <!-- 2. Dibaca Kasrah (I) -->
+                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                            <p class="font-bold text-sky-700">2. Dibaca Kasrah (I) — Huruf Ke-3 Berharakat Fathah / Kasrah</p>
+                            <p class="text-[11px] text-slate-600">
+                                Pada kata kerja (<i>fi'il</i>), hitung dari Hamzah Washal sebagai huruf ke-1. Jika <b>huruf ke-3 berharakat Fathah atau Kasrah</b>, maka dibaca <b>I</b>.
+                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱهْدِنَا</span> (huruf ke-3 <i>dal</i> kasrah) → dibaca <b>Ihdinā</b>.
+                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱذْهَبْ</span> (huruf ke-3 <i>ha</i> fathah) → dibaca <b>Idzhab</b>.
+                                <br><i>Berlaku juga untuk kata benda tertentu (ism) seperti: <span class="font-mono font-bold">ٱبْنُ</span> (Ibnu), <span class="font-mono font-bold">ٱسْمُ</span> (Ismu), <span class="font-mono font-bold">ٱمْرَأَةٌ</span> (Imra'atun).</i>
+                            </p>
+                        </div>
+
+                        <!-- 3. Dibaca Dhammah (U) -->
+                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
+                            <p class="font-bold text-purple-700">3. Dibaca Dhammah (U) — Huruf Ke-3 Berharakat Dhammah</p>
+                            <p class="text-[11px] text-slate-600">
+                                Pada kata kerja (<i>fi'il</i>), jika <b>huruf ke-3 berharakat Dhammah asli</b>, maka Hamzah Washal dibaca <b>U</b>.
+                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱدْعُ</span> (huruf ke-3 <i>'ain</i> dhammah) → dibaca <b>Ud'u</b>.
+                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱتْلُ</span> (huruf ke-3 <i>lam</i> dhammah) → dibaca <b>Utlu</b>.
+                            </p>
+                        </div>
+
+                        <!-- 4. Saat Dibaca Sambung (Washal) -->
+                        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                            <p class="font-bold text-slate-700">4. Tidak Dibaca — Saat Disambung (Washal)</p>
+                            <p class="text-[11px] text-slate-600">
+                                Jika Anda tidak berhenti dan langsung menyambung dari kata sebelumnya, Hamzah Washal <b>dilebur/dilompati</b>.
+                                <br>Contoh: <span class="font-mono font-bold text-slate-900">وَقَالُوا ٱلْحَمْدُ</span> → dibaca <b>Waqālul-ḥamdu</b> (bukan <i>Waqālū al-ḥamdu</i>).
+                            </p>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-orange-500 shrink-0 mt-0.5 border border-orange-700"></span>
-                        <div>
-                            <p class="font-bold text-orange-700">Oranye / Merah Muda (Mad Jaiz & Mad Aridh)</p>
-                            <p class="text-[11px] text-slate-600">Bacaan panjang yang boleh dibaca <b>2, 4, atau 5–6 harakat</b> (Mad Jaiz Munfashil / Mad Aridh Lissukun).</p>
+                    <!-- BAGIAN B: PANDUAN WARNA TAJWID (HAFS - TAJWEED) -->
+                    <div class="space-y-2 pt-2 border-t border-slate-200">
+                        <h4 class="font-bold text-emerald-800 text-xs flex items-center gap-1.5 border-b border-emerald-200 pb-1">
+                            <i class="fas fa-palette"></i> B. Keterangan Warna Tajwid (Hafs - Tajweed)
+                        </h4>
+                        <p class="text-[11px] text-slate-500 bg-emerald-50 border border-emerald-200 p-2 rounded-xl">
+                            Berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di menu <b>Main Menu / Options</b> pada mushaf KSU.
+                        </p>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-red-600 shrink-0 mt-0.5 border border-red-800"></span>
+                            <div>
+                                <p class="font-bold text-red-700">Merah Terang (Mad Wajib & Mad Lazim)</p>
+                                <p class="text-[11px] text-slate-600">Bacaan panjang <b>4–5 harakat</b> (Mad Wajib Muttashil) atau <b>6 harakat</b> (Mad Lazim).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-orange-500 shrink-0 mt-0.5 border border-orange-700"></span>
+                            <div>
+                                <p class="font-bold text-orange-700">Oranye / Merah Muda (Mad Jaiz & Mad Aridh)</p>
+                                <p class="text-[11px] text-slate-600">Bacaan panjang yang boleh dibaca <b>2, 4, atau 5–6 harakat</b>.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-green-600 shrink-0 mt-0.5 border border-green-800"></span>
+                            <div>
+                                <p class="font-bold text-green-700">Hijau (Ghunnah, Ikhfa', Idgham Bighunnah)</p>
+                                <p class="text-[11px] text-slate-600">Bacaan <b>dengung</b> sekitar <b>2–3 harakat</b>.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-sky-600 shrink-0 mt-0.5 border border-sky-800"></span>
+                            <div>
+                                <p class="font-bold text-sky-700">Biru (Qalqalah)</p>
+                                <p class="text-[11px] text-slate-600">Huruf yang dibaca <b>memantul</b> saat sukun/waqaf: <b>ق ط ب ج د</b>.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-slate-400 shrink-0 mt-0.5 border border-slate-600"></span>
+                            <div>
+                                <p class="font-bold text-slate-600">Abu-abu (Tidak Dilafalkan / Melebur)</p>
+                                <p class="text-[11px] text-slate-600">Huruf yang <b>ditulis tetapi tidak dibaca</b> (Hamzah Washal di tengah kalimat, Alif Lam Syamsiyyah, dsb.).</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                            <span class="w-4 h-4 rounded-full bg-slate-900 shrink-0 mt-0.5"></span>
+                            <div>
+                                <p class="font-bold text-slate-800">Hitam (Bacaan Normal)</p>
+                                <p class="text-[11px] text-slate-600">Huruf dan harakat yang dibaca normal tanpa hukum tajwid khusus.</p>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-green-600 shrink-0 mt-0.5 border border-green-800"></span>
-                        <div>
-                            <p class="font-bold text-green-700">Hijau (Ghunnah, Ikhfa', Idgham Bighunnah)</p>
-                            <p class="text-[11px] text-slate-600">Bacaan <b>dengung</b> yang ditahan sekitar <b>2–3 harakat</b> (contoh: <b>مِنْ ثَمَرَٰتٍ</b> atau <b>مِنْ شَهِيدٍ</b>).</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-sky-600 shrink-0 mt-0.5 border border-sky-800"></span>
-                        <div>
-                            <p class="font-bold text-sky-700">Biru (Qalqalah)</p>
-                            <p class="text-[11px] text-slate-600">Huruf yang dibaca <b>memantul</b> ketika sukun atau waqaf: <b>ق ط ب ج د</b> (contoh: <b>شَهِيدٍ</b> saat waqaf).</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-slate-400 shrink-0 mt-0.5 border border-slate-600"></span>
-                        <div>
-                            <p class="font-bold text-slate-600">Abu-abu (Huruf Tidak Dilafalkan / Idgham Bilaghunnah)</p>
-                            <p class="text-[11px] text-slate-600">Huruf yang <b>ditulis tetapi tidak dibaca</b> (seperti Hamzah Washal di tengah kalimat, Alif Lam Syamsiyyah, atau huruf yang melebur).</p>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                        <span class="w-5 h-5 rounded-full bg-slate-900 shrink-0 mt-0.5"></span>
-                        <div>
-                            <p class="font-bold text-slate-800">Hitam (Bacaan Normal)</p>
-                            <p class="text-[11px] text-slate-600">Huruf dan harakat yang dibaca normal tanpa hukum tajwid khusus.</p>
-                        </div>
-                    </div>
                 </div>
 
             </div>
@@ -929,7 +987,7 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Logika Modal Panduan & Tajwid
+            // Logika Modal Panduan Aplikasi & Bacaan
             function openGuideModal() {
                 guideModal.classList.remove('hidden');
                 guideModal.classList.add('flex');
