@@ -105,6 +105,15 @@
             </div>
         </div>
 
+        <!-- TOMBOL SIMPAN / BOOKMARK BACAAN (Di bawah navigasi nomor, ikut auto-hide/show) -->
+        <button id="edge-bookmark-btn"
+                title="Simpan posisi halaman baca saat ini"
+                aria-label="Simpan posisi halaman baca"
+                class="bg-slate-800/90 hover:bg-sky-600 text-white py-2 px-2.5 rounded-l-xl shadow-lg border-y border-l border-slate-600/80 flex flex-col items-center gap-0.5 text-[9px] font-semibold cursor-pointer transition">
+            <i id="edge-bookmark-icon" class="far fa-bookmark text-xs text-sky-300"></i>
+            <span id="edge-bookmark-label">Simpan</span>
+        </button>
+
         <!-- TAB TEPI KANAN BUKA SIDEBAR -->
         <button id="edge-indicator-btn"
                 aria-label="Buka Navigasi Sidebar"
@@ -205,6 +214,16 @@
                         Lanjut ›
                     </button>
                 </div>
+
+                <!-- Penanda Bookmark / Lanjutkan Bacaan Terakhir -->
+                <button id="btn-resume-bookmark"
+                        class="hidden w-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold py-2 px-3 rounded-xl flex items-center justify-between transition cursor-pointer">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fas fa-bookmark text-sky-600"></i>
+                        <span id="resume-bookmark-text">Lanjut Juz 1 (Hal 1)</span>
+                    </span>
+                    <span class="text-[10px] bg-sky-600 text-white px-2 py-0.5 rounded-md">Buka</span>
+                </button>
 
                 <!-- Aksi Konfirmasi Selesai Membaca + 2 Tombol Reset -->
                 <div class="pt-2 border-t border-slate-100 space-y-2">
@@ -343,7 +362,7 @@
                         <ul class="list-disc pl-4 space-y-1">
                             <li>Klik angka <b>1–30</b> di menu sidebar untuk langsung membuka awal Juz tersebut.</li>
                             <li>Gunakan panel navigasi kecil di <b>tepi kanan layar</b> (<b>‹ / ›</b>): pada <b>Mode Desktop</b> berpindah per halaman (1–604), sedangkan pada <b>Mode Mobile</b> berpindah per Juz (1–30).</li>
-                            <li>Posisi Juz dan halaman terakhir akan <b>tersimpan otomatis</b>.</li>
+                            <li>Gunakan tombol <b>Simpan</b> di bawah navigasi nomor untuk menandai halaman baca yang belum selesai, lalu lanjutkan lewat tombol <b>Lanjut</b> di dalam sidebar.</li>
                         </ul>
                     </div>
 
@@ -548,6 +567,7 @@
             const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode';
             const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
+            const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
@@ -560,6 +580,7 @@
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
             let pendingConfirmJuz = null; // Menyimpan nomor Juz sebelumnya untuk konfirmasi di Mode Mobile
+            let savedBookmark = JSON.parse(localStorage.getItem(STORAGE_BOOKMARK_KEY)) || null;
 
             // Elemen DOM
             const quranFrame = document.getElementById('quran-frame');
@@ -577,10 +598,15 @@
             const edgePageStatus = document.getElementById('edge-page-status');
             const edgePrevPage = document.getElementById('edge-prev-page');
             const edgeNextPage = document.getElementById('edge-next-page');
+            const edgeBookmarkBtn = document.getElementById('edge-bookmark-btn');
+            const edgeBookmarkIcon = document.getElementById('edge-bookmark-icon');
+            const edgeBookmarkLabel = document.getElementById('edge-bookmark-label');
 
             const sidebarPrevPage = document.getElementById('sidebar-prev-page');
             const sidebarNextPage = document.getElementById('sidebar-next-page');
             const sidebarPageInfo = document.getElementById('sidebar-page-info');
+            const btnResumeBookmark = document.getElementById('btn-resume-bookmark');
+            const resumeBookmarkText = document.getElementById('resume-bookmark-text');
 
             const btnModeDesktop = document.getElementById('btn-mode-desktop');
             const btnModeMobile = document.getElementById('btn-mode-mobile');
@@ -664,6 +690,24 @@
                 }
             }
 
+            function updateBookmarkUI() {
+                if (savedBookmark) {
+                    const isCurrentBookmarked = savedBookmark.page === currentPage && savedBookmark.juz === activeJuz;
+                    edgeBookmarkIcon.className = isCurrentBookmarked
+                        ? 'fas fa-bookmark text-xs text-amber-300'
+                        : 'far fa-bookmark text-xs text-sky-300';
+                    edgeBookmarkLabel.textContent = isCurrentBookmarked ? 'Tersimpan' : 'Simpan';
+
+                    btnResumeBookmark.classList.remove('hidden');
+                    const modeText = savedBookmark.mode === 'mobile' ? 'Mobile' : 'Desktop';
+                    resumeBookmarkText.textContent = `Lanjut Juz ${savedBookmark.juz} (Hal ${savedBookmark.page} • ${modeText})`;
+                } else {
+                    edgeBookmarkIcon.className = 'far fa-bookmark text-xs text-sky-300';
+                    edgeBookmarkLabel.textContent = 'Simpan';
+                    btnResumeBookmark.classList.add('hidden');
+                }
+            }
+
             function updatePageIndicators() {
                 const info = juzData[activeJuz];
                 activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
@@ -699,6 +743,8 @@
                         edgeConfirmBtn.classList.add('hidden');
                     }
                 }
+
+                updateBookmarkUI();
             }
 
             function navigateKsuToPage(pageNum, ayaRef = null) {
@@ -870,6 +916,35 @@ ${juzLines.join('\n')}
                 updateModeButtonsUI();
                 navigateKsuToPage(currentPage, juzData[activeJuz].aya);
                 showToast(`Beralih ke Mode Mobile (Juz ${activeJuz}).`);
+            });
+
+            // Event: Simpan & Lanjutkan Bookmark
+            edgeBookmarkBtn.addEventListener('click', () => {
+                savedBookmark = {
+                    juz: activeJuz,
+                    page: currentPage,
+                    mode: ksuMode,
+                    aya: juzData[activeJuz].aya
+                };
+                localStorage.setItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
+                updateBookmarkUI();
+                showToast(`Posisi baca disimpan: Juz ${activeJuz} (Hal ${currentPage}).`);
+            });
+
+            btnResumeBookmark.addEventListener('click', () => {
+                if (!savedBookmark) return;
+
+                if (ksuMode !== savedBookmark.mode) {
+                    ksuMode = savedBookmark.mode;
+                    localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
+                    updateModeButtonsUI();
+                }
+
+                pendingConfirmJuz = null;
+                navigateKsuToPage(savedBookmark.page, savedBookmark.aya);
+                updateBookmarkUI();
+                closeSidebar();
+                showToast(`Melanjutkan bacaan: Juz ${savedBookmark.juz} (Hal ${savedBookmark.page}).`);
             });
 
             // Event Listeners Lainnya
@@ -1089,6 +1164,7 @@ ${juzLines.join('\n')}
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
+            updateBookmarkUI();
             generateReportText();
             navigateKsuToPage(currentPage, juzData[activeJuz].aya);
             scheduleEdgeControlsFade();
