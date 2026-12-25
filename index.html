@@ -14,7 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome untuk Ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Inter & Amiri -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     <style>
@@ -28,8 +28,8 @@
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
         .font-arab {
-        font-family: 'Amiri', 'Traditional Arabic', serif;
-}
+            font-family: 'Amiri', 'Traditional Arabic', serif;
+        }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-800 w-screen h-screen relative overflow-hidden select-none">
@@ -211,7 +211,7 @@
                     </button>
                 </div>
 
-                <!-- Tombol Aksi Cepat (Simpan, Doa, Panduan) seperti gaya menu KSU -->
+                <!-- Tombol Aksi Cepat (Simpan, Doa, Panduan) -->
                 <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
                     <button id="btn-sidebar-bookmark"
                             class="py-2 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
@@ -241,7 +241,7 @@
                 </button>
             </div>
 
-            <!-- B. DATA GURU & KONFIRMASI SELESAI JUZ -->
+            <!-- B. DATA GURU, AMBIL MULTI-JUZ & KONFIRMASI SELESAI JUZ -->
             <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
@@ -266,6 +266,30 @@
                 <select id="select-user"
                         class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
                 </select>
+
+                <!-- PANEL MULTI-PILIH JUZ (AMBIL JUZ TANPA EMOJI KA'BAH) -->
+                <details class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                    <summary class="text-[11px] font-bold text-emerald-700 cursor-pointer flex items-center justify-between select-none">
+                        <span><i class="fas fa-tasks mr-1"></i> Pilih Banyak Juz (Ambil Juz)</span>
+                        <span id="multi-juz-count" class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">0 dipilih</span>
+                    </summary>
+
+                    <div class="mt-2 space-y-2">
+                        <p class="text-[10px] text-slate-500 leading-tight">
+                            Centang 1 atau lebih juz untuk memberi label nama guru aktif di laporan (<b>belum selesai / tanpa 🕋</b>).
+                        </p>
+
+                        <!-- Grid Checkbox Juz 1 - 30 -->
+                        <div id="multi-juz-grid" class="grid grid-cols-5 gap-1 max-h-40 overflow-y-auto p-1 bg-white rounded-md border border-slate-200">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </div>
+
+                        <button id="btn-apply-multi-juz"
+                                class="w-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg transition cursor-pointer">
+                            <i class="fas fa-tag mr-1"></i> Pasang Nama ke Juz Terpilih
+                        </button>
+                    </div>
+                </details>
 
                 <!-- Tombol Konfirmasi Selesai Juz -->
                 <button id="btn-confirm-done"
@@ -384,6 +408,7 @@
                         <ul class="list-disc pl-4 space-y-1">
                             <li>Pilih Juz <b>1–30</b> dari daftar dropdown di sidebar untuk langsung membuka awal Juz tersebut.</li>
                             <li>Di HP, cukup <b>geser jari (swipe)</b> kiri/kanan untuk pindah halaman. Di PC/Laptop bisa gunakan tombol <b>← / →</b> di keyboard atau tombol <b>Sebelum / Lanjut</b> di sidebar.</li>
+                            <li>Gunakan menu <b>Pilih Banyak Juz (Ambil Juz)</b> untuk mencentang 1 atau lebih juz dan menandainya dengan nama Anda (belum selesai / tanpa emoji 🕋).</li>
                             <li>Gunakan tombol <b>Simpan</b> di sidebar untuk menandai halaman baca yang belum selesai.</li>
                         </ul>
                     </div>
@@ -541,6 +566,7 @@
 
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
+            const STORAGE_JUZ_DONE_KEY = 'khotmil_smeksapur_juz_done_v70';
             const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode_v3';
             const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
@@ -619,6 +645,16 @@
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
             let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {};
+            let juzDone = JSON.parse(localStorage.getItem(STORAGE_JUZ_DONE_KEY)) || {};
+            let selectedMultiJuz = new Set();
+
+            // Sinkronisasi awal untuk data lama yang sudah ada tapi belum punya flag juzDone
+            Object.keys(juzStatus).forEach(k => {
+                if (typeof juzDone[k] === 'undefined' && juzStatus[k]) {
+                    juzDone[k] = true;
+                }
+            });
+
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let viewMode = localStorage.getItem(STORAGE_MODE_KEY) || 'split';
@@ -663,6 +699,9 @@
             const inputNewUser = document.getElementById('input-new-user');
             const btnJoinUser = document.getElementById('btn-join-user');
             const selectUser = document.getElementById('select-user');
+            const multiJuzGrid = document.getElementById('multi-juz-grid');
+            const multiJuzCount = document.getElementById('multi-juz-count');
+            const btnApplyMultiJuz = document.getElementById('btn-apply-multi-juz');
             const syncStatusBadge = document.getElementById('sync-status-badge');
             const confirmJuzNum = document.getElementById('confirm-juz-num');
             const resetJuzNum = document.getElementById('reset-juz-num');
@@ -707,6 +746,7 @@
             function saveState() {
                 localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
                 localStorage.setItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
+                localStorage.setItem(STORAGE_JUZ_DONE_KEY, JSON.stringify(juzDone));
             }
 
             async function loadDataFromSheet() {
@@ -715,10 +755,18 @@
                     const res = await fetch(SCRIPT_URL);
                     const data = await res.json();
                     if (data.users && data.users.length) users = data.users;
-                    if (data.juzStatus) juzStatus = data.juzStatus;
+                    if (data.juzStatus) {
+                        juzStatus = data.juzStatus;
+                        Object.keys(juzStatus).forEach(k => {
+                            if (typeof juzDone[k] === 'undefined' && juzStatus[k]) {
+                                juzDone[k] = true;
+                            }
+                        });
+                    }
                     saveState();
                     renderUsers();
                     renderJuzDropdown();
+                    renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
                     syncStatusBadge.textContent = 'Tersinkron';
@@ -796,13 +844,62 @@
                 for (let i = 1; i <= 30; i++) {
                     const info = juzData[i];
                     const reader = juzStatus[i];
+                    const isDone = Boolean(juzDone[i]);
                     const label = reader
-                        ? `Juz ${i} (Hal ${info.start}–${info.end}) • ${reader} 🕋`
+                        ? `Juz ${i} (Hal ${info.start}–${info.end}) • ${reader}${isDone ? ' 🕋' : ''}`
                         : `Juz ${i} (Hal ${info.start}–${info.end})`;
                     html += `<option value="${i}" ${i === activeJuz ? 'selected' : ''}>${label}</option>`;
                 }
                 selectJuz.innerHTML = html;
                 selectJuz.value = String(activeJuz);
+            }
+
+            function renderMultiJuzGrid() {
+                if (!multiJuzGrid) return;
+                multiJuzGrid.innerHTML = '';
+
+                for (let i = 1; i <= 30; i++) {
+                    const isChecked = selectedMultiJuz.has(i);
+                    const hasReader = Boolean(juzStatus[i]);
+                    const isDone = Boolean(juzDone[i]);
+
+                    const label = document.createElement('label');
+                    label.className = `flex items-center justify-center gap-0.5 py-1.5 rounded border text-[11px] font-bold cursor-pointer transition ${
+                        isChecked
+                            ? 'bg-sky-600 text-white border-sky-700'
+                            : isDone
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                : hasReader
+                                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`;
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.value = i;
+                    checkbox.checked = isChecked;
+                    checkbox.className = 'sr-only';
+
+                    checkbox.addEventListener('change', () => {
+                        if (checkbox.checked) selectedMultiJuz.add(i);
+                        else selectedMultiJuz.delete(i);
+                        multiJuzCount.textContent = `${selectedMultiJuz.size} dipilih`;
+                        renderMultiJuzGrid();
+                    });
+
+                    label.appendChild(checkbox);
+                    const span = document.createElement('span');
+                    span.textContent = isDone ? `${i}🕋` : `${i}`;
+                    label.appendChild(span);
+
+                    if (hasReader) {
+                        label.title = `Juz ${i}: ${juzStatus[i]}${isDone ? ' (Selesai)' : ' (Belum selesai)'}`;
+                    }
+
+                    multiJuzGrid.appendChild(label);
+                }
+
+                multiJuzCount.textContent = `${selectedMultiJuz.size} dipilih`;
             }
 
             function updateBookmarkUI() {
@@ -827,8 +924,8 @@
                 sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
                 selectJuz.value = String(activeJuz);
 
-                const isJustEnteredNextJuz = pendingConfirmJuz && pendingConfirmJuz === (activeJuz - 1) && !juzStatus[pendingConfirmJuz];
-                const isLastPageOfJuz = currentPage >= info.end && !juzStatus[activeJuz];
+                const isJustEnteredNextJuz = pendingConfirmJuz && pendingConfirmJuz === (activeJuz - 1) && !juzDone[pendingConfirmJuz];
+                const isLastPageOfJuz = currentPage >= info.end && !juzDone[activeJuz];
 
                 if (isJustEnteredNextJuz) {
                     edgeConfirmBtn.classList.remove('hidden');
@@ -906,7 +1003,7 @@
                 if (targetPage < 1 || targetPage > 604) return;
                 const prevJuz = activeJuz;
                 navigateToPage(targetPage);
-                if (delta > 0 && activeJuz > prevJuz && !juzStatus[prevJuz]) pendingConfirmJuz = prevJuz;
+                if (delta > 0 && activeJuz > prevJuz && !juzDone[prevJuz]) pendingConfirmJuz = prevJuz;
                 else if (delta < 0 || activeJuz === prevJuz) {
                     if (currentPage < juzData[activeJuz].end) pendingConfirmJuz = null;
                 }
@@ -931,8 +1028,16 @@
                 let doneCount = 0;
                 const juzLines = [];
                 for (let i = 1; i <= 30; i++) {
-                    if (juzStatus[i]) { doneCount++; juzLines.push(`Juz ${i} : ${juzStatus[i]} 🕋`); }
-                    else juzLines.push(`Juz ${i} : `);
+                    if (juzStatus[i]) {
+                        if (juzDone[i]) {
+                            doneCount++;
+                            juzLines.push(`Juz ${i} : ${juzStatus[i]} 🕋`);
+                        } else {
+                            juzLines.push(`Juz ${i} : ${juzStatus[i]}`);
+                        }
+                    } else {
+                        juzLines.push(`Juz ${i} : `);
+                    }
                 }
                 progressCount.textContent = `${doneCount} / 30 Selesai`;
                 progressBar.style.width = `${Math.round((doneCount / 30) * 100)}%`;
@@ -1036,15 +1141,46 @@ ${juzLines.join('\n')}
             });
             inputNewUser.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnJoinUser.click(); });
 
-            // Konfirmasi Selesai Juz
+            // Pasang Nama Multi-Juz (Belum Selesai / Tanpa Emoji Ka'bah)
+            btnApplyMultiJuz.addEventListener('click', () => {
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                    return;
+                }
+                if (selectedMultiJuz.size === 0) {
+                    showToast('Centang minimal 1 juz terlebih dahulu.');
+                    return;
+                }
+
+                const listJuz = Array.from(selectedMultiJuz).sort((a, b) => a - b);
+                listJuz.forEach(j => {
+                    juzStatus[j] = reader;
+                    juzDone[j] = false; // Belum selesai -> TANPA emoji 🕋
+                    sendToSheet({ action: 'setJuz', juz: j, reader: reader });
+                });
+
+                selectedMultiJuz.clear();
+                saveState();
+                renderJuzDropdown();
+                renderMultiJuzGrid();
+                generateReportText();
+                updatePageIndicators();
+
+                showToast(`Juz ${listJuz.join(', ')} dilabeli ${reader} (belum selesai).`);
+            });
+
+            // Konfirmasi Selesai Juz (Dengan Emoji Ka'bah)
             function confirmJuz(targetJuz) {
                 const reader = selectUser.value;
                 if (!reader) { showToast('Pilih atau tambahkan nama guru terlebih dahulu.'); openSidebar(); return; }
                 juzStatus[targetJuz] = reader;
+                juzDone[targetJuz] = true; // Selesai -> DENGAN emoji 🕋
                 pendingConfirmJuz = null;
                 saveState();
                 sendToSheet({ action: 'setJuz', juz: targetJuz, reader });
                 renderJuzDropdown();
+                renderMultiJuzGrid();
                 generateReportText();
                 updatePageIndicators();
                 showToast(`Alhamdulillah! Juz ${targetJuz} selesai oleh ${reader} 🕋`);
@@ -1061,9 +1197,11 @@ ${juzLines.join('\n')}
             btnClearJuz.addEventListener('click', () => {
                 if (juzStatus[activeJuz]) {
                     delete juzStatus[activeJuz];
+                    delete juzDone[activeJuz];
                     saveState();
                     sendToSheet({ action: 'setJuz', juz: activeJuz, reader: '' });
                     renderJuzDropdown();
+                    renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
                     showToast(`Status Juz ${activeJuz} dikosongkan.`);
@@ -1074,10 +1212,13 @@ ${juzLines.join('\n')}
                 if (Object.keys(juzStatus).length === 0) { showToast('Semua daftar juz sudah kosong.'); return; }
                 if (confirm('Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan?')) {
                     juzStatus = {};
+                    juzDone = {};
+                    selectedMultiJuz.clear();
                     pendingConfirmJuz = null;
                     saveState();
                     sendToSheet({ action: 'resetAll' });
                     renderJuzDropdown();
+                    renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
                     showToast('Semua daftar nama pada laporan berhasil dikosongkan!');
@@ -1107,17 +1248,18 @@ ${juzLines.join('\n')}
                     const juzNum = parseInt(match[1], 10);
                     if (juzNum < 1 || juzNum > 30) continue;
 
-                    // Bersihkan emoji 🕋 dan spasi berlebih
-                    const readerName = match[2].replace(/🕋/g, '').trim();
+                    const rawVal = match[2];
+                    const hasKaaba = rawVal.includes('🕋');
+                    const readerName = rawVal.replace(/🕋/g, '').trim();
                     if (!readerName) continue;
 
-                    // Hanya perbarui jika nama berbeda atau sebelumnya kosong
-                    if (juzStatus[juzNum] !== readerName) {
+                    // Hanya perbarui jika nama atau status selesai berbeda
+                    if (juzStatus[juzNum] !== readerName || Boolean(juzDone[juzNum]) !== hasKaaba) {
                         juzStatus[juzNum] = readerName;
+                        juzDone[juzNum] = hasKaaba;
                         updatedCount++;
                         updatesToSheet.push({ juz: juzNum, reader: readerName });
 
-                        // Jika nama guru belum ada di dropdown, tambahkan otomatis
                         if (!users.includes(readerName)) {
                             users.push(readerName);
                             newUsersAdded.push(readerName);
@@ -1130,27 +1272,24 @@ ${juzLines.join('\n')}
                     return;
                 }
 
-                // Simpan lokal & perbarui tampilan
                 saveState();
                 renderUsers();
                 renderJuzDropdown();
+                renderMultiJuzGrid();
                 generateReportText();
                 updatePageIndicators();
 
-                // Kirim perubahan ke Google Spreadsheet
                 newUsersAdded.forEach(name => sendToSheet({ action: 'addUser', name }));
                 updatesToSheet.forEach(item => sendToSheet({ action: 'setJuz', juz: item.juz, reader: item.reader }));
 
-                showToast(`Berhasil! ${updatedCount} Juz diperbarui dari laporan WA 🕋`);
+                showToast(`Berhasil! ${updatedCount} Juz diperbarui dari laporan WA.`);
             }
 
             pasteReportBtn.addEventListener('click', async () => {
                 try {
-                    // Baca langsung dari clipboard HP / PC
                     const text = await navigator.clipboard.readText();
                     parseAndApplyWaReport(text);
                 } catch (err) {
-                    // Fallback jika browser/WebView APK memblokir akses clipboard otomatis
                     const manualText = prompt('Tempel (Paste) teks laporan WhatsApp di bawah ini:');
                     if (manualText) {
                         parseAndApplyWaReport(manualText);
@@ -1202,7 +1341,7 @@ ${juzLines.join('\n')}
                 edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
                 edgeControlsWrapper.classList.add('opacity-100');
                 edgeHideTimeout = setTimeout(() => {
-                    const keepVisible = (pendingConfirmJuz && pendingConfirmJuz === activeJuz - 1) || (currentPage >= juzData[activeJuz].end && !juzStatus[activeJuz]);
+                    const keepVisible = (pendingConfirmJuz && pendingConfirmJuz === activeJuz - 1) || (currentPage >= juzData[activeJuz].end && !juzDone[activeJuz]);
                     if (!isSidebarOpen && !keepVisible) {
                         edgeControlsWrapper.classList.add('opacity-60', 'translate-x-1');
                         edgeControlsWrapper.classList.remove('opacity-100');
@@ -1254,6 +1393,7 @@ ${juzLines.join('\n')}
             applyViewModeUI();
             renderUsers();
             renderJuzDropdown();
+            renderMultiJuzGrid();
             updatePageIndicators();
             updateBookmarkUI();
             generateReportText();
