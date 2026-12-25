@@ -550,7 +550,42 @@
             const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
+            const STORAGE_PAGE_AYA_MAP_KEY = 'khotmil_page_aya_map_v1';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
+
+            // Cache pemetaan Halaman -> Surah_Ayat pertama (khusus untuk navigasi Mode Mobile m.php#aya=...)
+            let pageStartAya = JSON.parse(localStorage.getItem(STORAGE_PAGE_AYA_MAP_KEY)) || {
+                1: "1_1", 2: "2_1", 3: "2_6"
+            };
+            // Pastikan seluruh halaman awal Juz 1–30 selalu tersedia sebagai cadangan instan
+            for (let j = 1; j <= 30; j++) {
+                if (!pageStartAya[juzData[j].start]) {
+                    pageStartAya[juzData[j].start] = juzData[j].aya;
+                }
+            }
+
+            // Unduh pemetaan lengkap 604 halaman 1x saja lalu simpan permanen di localStorage
+            async function ensurePageAyaMapLoaded() {
+                if (pageStartAya[604] && Object.keys(pageStartAya).length >= 604) return;
+                try {
+                    const res = await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
+                    const json = await res.json();
+                    const map = {};
+                    if (json && json.data && Array.isArray(json.data.surahs)) {
+                        json.data.surahs.forEach(surah => {
+                            surah.ayahs.forEach(ayah => {
+                                if (!map[ayah.page]) {
+                                    map[ayah.page] = `${surah.number}_${ayah.numberInSurah}`;
+                                }
+                            });
+                        });
+                        pageStartAya = map;
+                        localStorage.setItem(STORAGE_PAGE_AYA_MAP_KEY, JSON.stringify(pageStartAya));
+                    }
+                } catch (err) {
+                    console.log('Gagal memuat pemetaan halaman otomatis, memakai cadangan lokal.');
+                }
+            }
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
             let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {};
@@ -748,37 +783,34 @@
                 updateBookmarkUI();
             }
 
-function navigateKsuToPage(pageNum, ayaRef = null) {
-    const clampedPage = Math.max(1, Math.min(604, pageNum));
-    currentPage = clampedPage;
+            function navigateKsuToPage(pageNum, ayaRef = null) {
+                const clampedPage = Math.max(1, Math.min(604, pageNum));
+                currentPage = clampedPage;
 
-    for (let j = 1; j <= 30; j++) {
-        if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
-            activeJuz = j;
-            break;
-        }
-    }
+                for (let j = 1; j <= 30; j++) {
+                    if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
+                        activeJuz = j;
+                        break;
+                    }
+                }
 
-    localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
-    localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
+                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-    let url = '';
-    if (ksuMode === 'mobile') {
-        // Jika membuka awal Juz (ayaRef diisi), pakai #aya=.
-        // Jika pindah halaman dengan tombol ‹ / › (ayaRef kosong), gunakan ?p= saja
-        url = ayaRef
-            ? `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${ayaRef}`
-            : `https://quran.ksu.edu.sa/m.php?p=${currentPage}`;
-    } else {
-        const targetAya = ayaRef || juzData[activeJuz].aya;
-        url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
-    }
+                const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
+                let url = '';
+                if (ksuMode === 'mobile') {
+                    // Mode Mobile (m.php) membaca #aya=SURAH_AYAT sesuai halaman tujuan
+                    url = `https://quran.ksu.edu.sa/m.php#aya=${mappedAya}`;
+                } else {
+                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${mappedAya}`;
+                }
 
-    quranFrame.src = url;
+                quranFrame.src = url;
 
-    renderJuzGrid();
-    updatePageIndicators();
-}
+                renderJuzGrid();
+                updatePageIndicators();
+            }
 
             function selectJuz(num) {
                 pendingConfirmJuz = null;
@@ -905,8 +937,8 @@ ${juzLines.join('\n')}
                 pendingConfirmJuz = null;
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
-                navigateKsuToPage(currentPage, juzData[activeJuz].aya);
-                showToast(`Beralih ke Mode Desktop (Juz ${activeJuz}).`);
+                navigateKsuToPage(currentPage);
+                showToast(`Beralih ke Mode Desktop (Juz ${activeJuz} • Hal ${currentPage}).`);
             });
 
             btnModeMobile.addEventListener('click', () => {
@@ -915,8 +947,8 @@ ${juzLines.join('\n')}
                 pendingConfirmJuz = null;
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
-                navigateKsuToPage(currentPage, juzData[activeJuz].aya);
-                showToast(`Beralih ke Mode Mobile (Juz ${activeJuz}).`);
+                navigateKsuToPage(currentPage);
+                showToast(`Beralih ke Mode Mobile (Juz ${activeJuz} • Hal ${currentPage}).`);
             });
 
             // Event: Simpan & Lanjutkan Bookmark (disimpan lokal di perangkat)
@@ -925,7 +957,7 @@ ${juzLines.join('\n')}
                     juz: activeJuz,
                     page: currentPage,
                     mode: ksuMode,
-                    aya: juzData[activeJuz].aya
+                    aya: pageStartAya[currentPage] || juzData[activeJuz].aya
                 };
                 localStorage.setItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
                 updateBookmarkUI();
@@ -1164,15 +1196,16 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Inisialisasi Awal (Hanya memuat iframe KSU 1 kali langsung ke halaman terakhir + Sinkronisasi Google Sheet)
+            // Inisialisasi Awal
             updateModeButtonsUI();
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
             updateBookmarkUI();
             generateReportText();
-            navigateKsuToPage(currentPage, juzData[activeJuz].aya);
+            navigateKsuToPage(currentPage);
             scheduleEdgeControlsFade();
+            ensurePageAyaMapLoaded();
             loadDataFromSheet();
         });
     </script>
