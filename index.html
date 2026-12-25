@@ -1314,7 +1314,21 @@ ${juzLines.join('\n')}
                     const text = await navigator.clipboard.readText();
                     parseAndApplyWaReport(text);
                 } catch (err) {
-                    const manualText = prompt('Tempel (Paste) teks laporan WhatsApp di bawah ini:');
+                    const { value: manualText } = await Swal.fire({
+                        title: 'Tempel Laporan WhatsApp',
+                        input: 'textarea',
+                        inputLabel: 'Salin laporan dari WA lalu tempel di kolom bawah ini:',
+                        inputPlaceholder: 'Paste teks laporan Khotmil Qur\'an di sini...',
+                        inputAttributes: {
+                            'aria-label': 'Tempel teks laporan WhatsApp'
+                        },
+                        showCancelButton: true,
+                        confirmButtonColor: '#059669',
+                        cancelButtonColor: '#64748b',
+                        confirmButtonText: 'Proses Laporan',
+                        cancelButtonText: 'Batal'
+                    });
+
                     if (manualText) {
                         parseAndApplyWaReport(manualText);
                     }
