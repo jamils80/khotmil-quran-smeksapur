@@ -55,22 +55,14 @@
             </div>
 
             <!-- Wadah Gambar Mushaf Tajwid -->
-            <div class="w-full min-h-full flex justify-center items-start pt-10 pb-8 px-1 sm:px-3">
+            <div class="w-full min-h-full flex justify-center items-start pt-20 pb-6 px-1 sm:px-3">
                 <img id="tajweed-img"
                      src=""
                      alt="Halaman Mushaf Tajwid"
                      class="w-full max-w-4xl h-auto block rounded-lg shadow-md bg-white border border-amber-900/15"
                      draggable="false">
             </div>
-
-            <!-- Indikator Mini Atas (Hanya tampil di Mode Gambar Tajwid) -->
-            <div class="fixed top-2.5 left-1/2 -translate-x-1/2 z-20 bg-slate-900/75 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[11px] font-medium flex items-center gap-2 pointer-events-none">
-                <span class="text-amber-300 font-bold" id="tajweed-top-juz">Juz 1</span>
-                <span class="text-slate-400">•</span>
-                <span id="tajweed-top-page">Hal 1</span>
-                <span class="text-slate-400 hidden sm:inline">•</span>
-                <span class="text-emerald-300 hidden sm:inline">Hafs - Tajweed</span>
-            </div>
+ 
         </div>
 
         <!-- B. MODE IFRAME KSU (DESKTOP / MOBILE) -->
@@ -579,8 +571,6 @@
             const tajweedLoading = document.getElementById('tajweed-loading');
             const tajweedError = document.getElementById('tajweed-error');
             const btnRetryTajweed = document.getElementById('btn-retry-tajweed');
-            const tajweedTopJuz = document.getElementById('tajweed-top-juz');
-            const tajweedTopPage = document.getElementById('tajweed-top-page');
             const quranFrame = document.getElementById('quran-frame');
 
             const sidebar = document.getElementById('auto-sidebar');
@@ -749,8 +739,6 @@
                 confirmJuzNum.textContent = activeJuz;
                 resetJuzNum.textContent = activeJuz;
                 edgeJuzStatus.textContent = `Juz ${activeJuz}`;
-                tajweedTopJuz.textContent = `Juz ${activeJuz}`;
-                tajweedTopPage.textContent = `Hal ${currentPage}/${info.end}`;
 
                 activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
                 edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
