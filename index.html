@@ -488,11 +488,20 @@
                 showToast(`Membuka Juz ${num} (Halaman ${info.start}–${info.end}).`);
             }
 
-            function changePage(delta) {
-                const targetPage = currentPage + delta;
-                if (targetPage < 1 || targetPage > 604) return;
-                navigateKsuToPage(targetPage);
-            }
+function changePage(delta) {
+    if (ksuMode === 'mobile') {
+        // Di Mode Mobile, lompat per Juz karena m.php hanya membaca #aya=SURAH_AYAT
+        const targetJuz = Math.max(1, Math.min(30, activeJuz + delta));
+        if (targetJuz === activeJuz) return;
+        selectJuz(targetJuz);
+        return;
+    }
+
+    // Di Mode Desktop, tetap berpindah per halaman (1-604)
+    const targetPage = currentPage + delta;
+    if (targetPage < 1 || targetPage > 604) return;
+    navigateKsuToPage(targetPage);
+}
 
             function renderJuzGrid() {
                 juzGrid.innerHTML = '';
