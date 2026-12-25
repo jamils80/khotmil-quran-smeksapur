@@ -30,7 +30,7 @@
 
     <!-- 1. TAMPILAN UTAMA (FULL SCREEN): Mushaf Al-Qur'an KSU -->
     <main class="w-screen h-screen relative bg-stone-100">
-        <!-- Indikator Loading Overlay -->
+        <!-- Indikator Loading Overlay (Hanya tampil saat pertama kali dibuka) -->
         <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-stone-100 z-20 transition-opacity duration-500">
             <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
             <h1 class="text-base font-bold text-slate-800">Memuat Mushaf Al-Qur'an KSU...</h1>
@@ -68,28 +68,37 @@
          title="Arahkan kursor atau sentuh tepi kanan untuk membuka menu">
     </div>
 
-    <!-- KONTROL TEPI KANAN AUTO-HIDE/SHOW (Tombol Konfirmasi di Atas + Navigasi Sidebar) -->
+    <!-- KONTROL TEPI KANAN AUTO-HIDE/SHOW -->
     <div id="edge-controls-wrapper"
          class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
-        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Muncul otomatis di halaman terakhir Juz yang dibaca) -->
+        <!-- TOMBOL KONFIRMASI SELESAI JUZ -->
         <button id="edge-confirm-btn"
                 class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
             <span>🕋</span>
             <span id="edge-confirm-label">Selesai Juz 1</span>
         </button>
 
-        <!-- MINI NAVIGASI HALAMAN -->
+        <!-- TOMBOL PANDUAN & TAJWID (Di atas Navigasi Halaman, ikut auto-hide/show) -->
+        <button id="edge-guide-btn"
+                title="Panduan Penggunaan & Warna Tajwid"
+                aria-label="Panduan Penggunaan & Warna Tajwid"
+                class="bg-slate-800/90 hover:bg-emerald-700 text-white py-2 px-2.5 rounded-l-xl shadow-lg border-y border-l border-slate-600/80 flex flex-col items-center gap-0.5 text-[9px] font-semibold cursor-pointer transition">
+            <i class="fas fa-circle-question text-xs text-amber-300"></i>
+            <span>Panduan</span>
+        </button>
+
+        <!-- MINI NAVIGASI HALAMAN / JUZ -->
         <div id="edge-page-nav"
              class="bg-slate-900/90 backdrop-blur-sm text-white py-1.5 px-2 rounded-l-xl shadow-lg border-y border-l border-slate-700/80 flex flex-col items-center gap-1 text-[10px]">
             <span id="edge-juz-status" class="font-bold text-amber-300 whitespace-nowrap">Juz 1</span>
             <span id="edge-page-status" class="text-slate-200 whitespace-nowrap">Hal 1/21</span>
             <div class="flex items-center gap-1 mt-0.5">
-                <button id="edge-prev-page" title="Halaman Sebelumnya"
+                <button id="edge-prev-page" title="Sebelumnya"
                         class="w-6 h-6 rounded-md bg-slate-700 hover:bg-slate-600 flex items-center justify-center cursor-pointer transition">
                     <i class="fas fa-chevron-left text-[9px]"></i>
                 </button>
-                <button id="edge-next-page" title="Halaman Berikutnya"
+                <button id="edge-next-page" title="Berikutnya"
                         class="w-6 h-6 rounded-md bg-emerald-600 hover:bg-emerald-500 flex items-center justify-center cursor-pointer transition">
                     <i class="fas fa-chevron-right text-[9px]"></i>
                 </button>
@@ -125,11 +134,19 @@
                     <p class="text-[11px] text-emerald-100 mt-0.5">Periode 70 • 5 Des - 31 Des 2026</p>
                 </div>
             </div>
-            <button id="close-sidebar-btn"
-                    aria-label="Tutup Sidebar"
-                    class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
-                <i class="fas fa-times text-xs"></i>
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button id="open-guide-btn"
+                        aria-label="Panduan Penggunaan & Tajwid"
+                        title="Panduan Penggunaan & Warna Tajwid"
+                        class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fas fa-circle-question text-sm"></i>
+                </button>
+                <button id="close-sidebar-btn"
+                        aria-label="Tutup Sidebar"
+                        class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Konten Utama Sidebar -->
@@ -178,14 +195,14 @@
                     <!-- Tombol Juz 1-30 di-generate otomatis oleh JavaScript -->
                 </div>
 
-                <!-- Navigasi Halaman Cepat di Sidebar -->
+                <!-- Navigasi Halaman / Juz Cepat di Sidebar -->
                 <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
                     <button id="sidebar-prev-page" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 cursor-pointer font-semibold">
-                        ‹ Hal. Sebelum
+                        ‹ Sebelum
                     </button>
                     <span id="sidebar-page-info" class="font-bold text-slate-700 text-[11px]">Hal 1 / 21</span>
                     <button id="sidebar-next-page" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer font-semibold">
-                        Hal. Lanjut ›
+                        Lanjut ›
                     </button>
                 </div>
 
@@ -276,6 +293,161 @@
         </div>
     </aside>
 
+    <!-- MODAL PANDUAN PENGGUNAAN & WARNA TAJWID -->
+    <div id="guide-modal"
+         class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <!-- Header Modal -->
+            <div class="p-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-book-open text-base"></i>
+                    <div>
+                        <h3 class="font-bold text-sm leading-tight">Panduan Aplikasi & Warna Tajwid</h3>
+                        <p class="text-[10px] text-emerald-100">Khotmil Qur'an SMKN 1 Purwoasri</p>
+                    </div>
+                </div>
+                <button id="close-guide-btn"
+                        class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer transition">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 gap-1 shrink-0">
+                <button id="tab-guide-app"
+                        class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer transition">
+                    <i class="fas fa-circle-info mr-1"></i> Penggunaan Aplikasi
+                </button>
+                <button id="tab-guide-tajweed"
+                        class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer transition">
+                    <i class="fas fa-palette mr-1"></i> Warna Tajwid
+                </button>
+            </div>
+
+            <!-- Isi Modal -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs text-slate-700 leading-relaxed select-text">
+
+                <!-- TAB 1: PANDUAN PENGGUNAAN APLIKASI -->
+                <div id="content-guide-app" class="space-y-3">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-user-plus"></i> 1. Bergabung & Memilih Nama Guru
+                        </h4>
+                        <p>Buka sidebar kanan, ketik nama Anda pada kolom <b>"Ketik nama untuk gabung..."</b>, lalu klik <b>+ Gabung</b>. Setelah itu pilih nama Anda pada dropdown <b>Pilih Guru yang Membaca</b>.</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-book-quran"></i> 2. Memilih Juz & Berpindah Halaman
+                        </h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Klik angka <b>1–30</b> di menu sidebar untuk langsung membuka awal Juz tersebut.</li>
+                            <li>Gunakan panel navigasi kecil di <b>tepi kanan layar</b> (<b>‹ / ›</b>): pada <b>Mode Desktop</b> berpindah per halaman (1–604), sedangkan pada <b>Mode Mobile</b> berpindah per Juz (1–30).</li>
+                            <li>Posisi Juz dan halaman terakhir akan <b>tersimpan otomatis</b>.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-desktop"></i> 3. Mode Tampilan Desktop & Mobile (Ringan)
+                        </h4>
+                        <p>Atur tampilan mushaf di bagian <b>Tampilan Mushaf KSU</b>:</p>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Desktop:</b> Tampilan lengkap KSU dengan nomor halaman dan terjemahan/tafsir di samping.</li>
+                            <li><b>Mobile (Ringan):</b> Tampilan ayat lebih besar dan ringan, cocok untuk HP atau layar sempit.</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-check-circle"></i> 4. Konfirmasi Selesai Juz
+                        </h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Mode Desktop:</b> Tombol <b>Selesai Juz X 🕋</b> muncul otomatis di tepi kanan saat tiba di halaman terakhir Juz.</li>
+                            <li><b>Mode Mobile:</b> Tombol <b>Selesai Juz sebelumnya 🕋</b> muncul di tepi kanan setelah Anda menekan tombol <b>›</b> menuju awal Juz berikutnya.</li>
+                            <li>Anda juga bisa menekan <b>Konfirmasi Selesai Juz</b> langsung dari dalam sidebar kapan saja (termasuk untuk Juz 30).</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-rotate-left"></i> 5. Reset & Laporan WhatsApp
+                        </h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Reset Juz X:</b> Menghapus nama hanya pada 1 Juz yang sedang aktif.</li>
+                            <li><b>Reset Semua:</b> Mengosongkan seluruh daftar Juz 1–30 untuk memulai periode baru.</li>
+                            <li>Klik <b>Salin Laporan</b> lalu klik <b>Buka Grup WA</b> untuk menempelkan laporan progres Khotmil Qur'an.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PANDUAN WARNA TAJWID (HAFS - TAJWEED) -->
+                <div id="content-guide-tajweed" class="hidden space-y-2.5">
+                    <p class="text-[11px] text-slate-500 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+                        Keterangan warna berikut berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di menu <b>Main Menu / Options</b> pada mushaf KSU.
+                    </p>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-red-600 shrink-0 mt-0.5 border border-red-800"></span>
+                        <div>
+                            <p class="font-bold text-red-700">Merah Terang (Mad Wajib & Mad Lazim)</p>
+                            <p class="text-[11px] text-slate-600">Bacaan panjang <b>4–5 harakat</b> (Mad Wajib Muttashil) atau <b>6 harakat</b> (Mad Lazim).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-orange-500 shrink-0 mt-0.5 border border-orange-700"></span>
+                        <div>
+                            <p class="font-bold text-orange-700">Oranye / Merah Muda (Mad Jaiz & Mad Aridh)</p>
+                            <p class="text-[11px] text-slate-600">Bacaan panjang yang boleh dibaca <b>2, 4, atau 5–6 harakat</b> (Mad Jaiz Munfashil / Mad Aridh Lissukun).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-green-600 shrink-0 mt-0.5 border border-green-800"></span>
+                        <div>
+                            <p class="font-bold text-green-700">Hijau (Ghunnah, Ikhfa', Idgham Bighunnah)</p>
+                            <p class="text-[11px] text-slate-600">Bacaan <b>dengung</b> yang ditahan sekitar <b>2–3 harakat</b> (contoh: <b>مِنْ ثَمَرَٰتٍ</b> atau <b>مِنْ شَهِيدٍ</b>).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-sky-600 shrink-0 mt-0.5 border border-sky-800"></span>
+                        <div>
+                            <p class="font-bold text-sky-700">Biru (Qalqalah)</p>
+                            <p class="text-[11px] text-slate-600">Huruf yang dibaca <b>memantul</b> ketika sukun atau waqaf: <b>ق ط ب ج د</b> (contoh: <b>شَهِيدٍ</b> saat waqaf).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-slate-400 shrink-0 mt-0.5 border border-slate-600"></span>
+                        <div>
+                            <p class="font-bold text-slate-600">Abu-abu (Huruf Tidak Dilafalkan / Idgham Bilaghunnah)</p>
+                            <p class="text-[11px] text-slate-600">Huruf yang <b>ditulis tetapi tidak dibaca</b> (seperti Hamzah Washal di tengah kalimat, Alif Lam Syamsiyyah, atau huruf yang melebur).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 shrink-0 mt-0.5"></span>
+                        <div>
+                            <p class="font-bold text-slate-800">Hitam (Bacaan Normal)</p>
+                            <p class="text-[11px] text-slate-600">Huruf dan harakat yang dibaca normal tanpa hukum tajwid khusus.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
+                <button id="ok-guide-btn"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-xl cursor-pointer transition">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Logika JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -327,20 +499,20 @@
             };
 
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
-            let pendingConfirmJuz = null; // Menyimpan nomor Juz sebelumnya untuk konfirmasi di Mode Mobile
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
+            let pendingConfirmJuz = null; // Menyimpan nomor Juz sebelumnya untuk konfirmasi di Mode Mobile
 
             // Elemen DOM
             const quranFrame = document.getElementById('quran-frame');
             const iframeLoader = document.getElementById('iframe-loader');
-            const loaderJuzInfo = document.getElementById('loader-juz-info');
             const fallbackOpenLink = document.getElementById('fallback-open-link');
 
             const sidebar = document.getElementById('auto-sidebar');
             const hoverTrigger = document.getElementById('hover-trigger');
             const edgeControlsWrapper = document.getElementById('edge-controls-wrapper');
             const edgeIndicatorBtn = document.getElementById('edge-indicator-btn');
+            const edgeGuideBtn = document.getElementById('edge-guide-btn');
             const edgeConfirmBtn = document.getElementById('edge-confirm-btn');
             const edgeConfirmLabel = document.getElementById('edge-confirm-label');
             const edgeJuzStatus = document.getElementById('edge-juz-status');
@@ -376,6 +548,15 @@
             const waReportPreview = document.getElementById('wa-report-preview');
             const copyReportBtn = document.getElementById('copy-report-btn');
             const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
+
+            const guideModal = document.getElementById('guide-modal');
+            const openGuideBtn = document.getElementById('open-guide-btn');
+            const closeGuideBtn = document.getElementById('close-guide-btn');
+            const okGuideBtn = document.getElementById('ok-guide-btn');
+            const tabGuideApp = document.getElementById('tab-guide-app');
+            const tabGuideTajweed = document.getElementById('tab-guide-tajweed');
+            const contentGuideApp = document.getElementById('content-guide-app');
+            const contentGuideTajweed = document.getElementById('content-guide-tajweed');
 
             const toast = document.getElementById('toast-notification');
             const toastMessage = document.getElementById('toast-message');
@@ -425,44 +606,43 @@
                 }
             }
 
-function updatePageIndicators() {
-    const info = juzData[activeJuz];
-    activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
-    confirmJuzNum.textContent = activeJuz;
-    resetJuzNum.textContent = activeJuz;
-    edgeJuzStatus.textContent = `Juz ${activeJuz}`;
+            function updatePageIndicators() {
+                const info = juzData[activeJuz];
+                activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
+                confirmJuzNum.textContent = activeJuz;
+                resetJuzNum.textContent = activeJuz;
+                edgeJuzStatus.textContent = `Juz ${activeJuz}`;
 
-    if (ksuMode === 'mobile') {
-        edgePageStatus.textContent = `Juz ${activeJuz}/30`;
-        sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
-    } else {
-        edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
-        sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
-    }
+                if (ksuMode === 'mobile') {
+                    edgePageStatus.textContent = `Juz ${activeJuz}/30`;
+                    sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
+                } else {
+                    edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
+                    sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+                }
 
-    if (ksuMode === 'mobile') {
-        // Muncul hanya jika ada Juz sebelumnya yang belum selesai
-        if (pendingConfirmJuz && !juzStatus[pendingConfirmJuz]) {
-            edgeConfirmBtn.classList.remove('hidden');
-            edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
-            edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-            edgeControlsWrapper.classList.add('opacity-100');
-        } else {
-            edgeConfirmBtn.classList.add('hidden');
-        }
-    } else {
-        // Mode Desktop: tetap muncul di halaman terakhir Juz aktif
-        const isLastPageOfJuz = currentPage >= info.end;
-        if (isLastPageOfJuz && !juzStatus[activeJuz]) {
-            edgeConfirmBtn.classList.remove('hidden');
-            edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-            edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-            edgeControlsWrapper.classList.add('opacity-100');
-        } else {
-            edgeConfirmBtn.classList.add('hidden');
-        }
-    }
-}
+                if (ksuMode === 'mobile') {
+                    if (pendingConfirmJuz && !juzStatus[pendingConfirmJuz]) {
+                        edgeConfirmBtn.classList.remove('hidden');
+                        edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
+                        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+                        edgeControlsWrapper.classList.add('opacity-100');
+                    } else {
+                        edgeConfirmBtn.classList.add('hidden');
+                    }
+                } else {
+                    const isLastPageOfJuz = currentPage >= info.end;
+                    if (isLastPageOfJuz && !juzStatus[activeJuz]) {
+                        edgeConfirmBtn.classList.remove('hidden');
+                        edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
+                        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+                        edgeControlsWrapper.classList.add('opacity-100');
+                    } else {
+                        edgeConfirmBtn.classList.add('hidden');
+                    }
+                }
+            }
+
             function navigateKsuToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
@@ -474,28 +654,19 @@ function updatePageIndicators() {
                     }
                 }
 
-                // Simpan posisi aktif agar tetap terjaga saat pindah mode atau refresh
                 localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
                 localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
                 const targetAya = ayaRef || juzData[activeJuz].aya;
                 let url = '';
                 if (ksuMode === 'mobile') {
-                    // Tambahkan ?p=... sebelum #aya=... agar browser mendeteksi URL berbeda dan memuat ulang m.php
                     url = `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${targetAya}`;
                 } else {
                     url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
                 }
 
-                //iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-               // loaderJuzInfo.textContent = `Membuka Juz ${activeJuz} (${ksuMode === 'mobile' ? 'Mobile' : 'Desktop'}) — Halaman ${currentPage} dari ${juzData[activeJuz].end}...`;
-               // fallbackOpenLink.href = url;
-
+                fallbackOpenLink.href = url;
                 quranFrame.src = url;
-
-                //setTimeout(() => {
-               //     iframeLoader.classList.add('opacity-0', 'pointer-events-none');
-                //}, 5000);
 
                 renderJuzGrid();
                 updatePageIndicators();
@@ -507,28 +678,26 @@ function updatePageIndicators() {
                 showToast(`Membuka Juz ${num} (Halaman ${info.start}–${info.end}).`);
             }
 
-function changePage(delta) {
-    if (ksuMode === 'mobile') {
-        const targetJuz = Math.max(1, Math.min(30, activeJuz + delta));
-        if (targetJuz === activeJuz) return;
+            function changePage(delta) {
+                if (ksuMode === 'mobile') {
+                    const targetJuz = Math.max(1, Math.min(30, activeJuz + delta));
+                    if (targetJuz === activeJuz) return;
 
-        // Jika klik MAJU (ke awal juz berikutnya) & juz sebelumnya belum selesai
-        if (delta > 0 && !juzStatus[activeJuz]) {
-            pendingConfirmJuz = activeJuz;
-        } else {
-            pendingConfirmJuz = null;
-        }
+                    if (delta > 0 && !juzStatus[activeJuz]) {
+                        pendingConfirmJuz = activeJuz;
+                    } else {
+                        pendingConfirmJuz = null;
+                    }
 
-        selectJuz(targetJuz);
-        return;
-    }
+                    selectJuz(targetJuz);
+                    return;
+                }
 
-    // Mode Desktop tetap berpindah per halaman
-    pendingConfirmJuz = null;
-    const targetPage = currentPage + delta;
-    if (targetPage < 1 || targetPage > 604) return;
-    navigateKsuToPage(targetPage);
-}
+                pendingConfirmJuz = null;
+                const targetPage = currentPage + delta;
+                if (targetPage < 1 || targetPage > 604) return;
+                navigateKsuToPage(targetPage);
+            }
 
             function renderJuzGrid() {
                 juzGrid.innerHTML = '';
@@ -545,7 +714,10 @@ function changePage(delta) {
                     }`;
                     btn.innerHTML = `<span>${i}</span>${isDone ? '<span class="text-[9px] mt-0.5">🕋</span>' : ''}`;
                     btn.title = isDone ? `Juz ${i} (Hal ${juzData[i].start}-${juzData[i].end}) : ${juzStatus[i]} 🕋` : `Buka Juz ${i} (Hal ${juzData[i].start}-${juzData[i].end})`;
-                    btn.addEventListener('click', () => selectJuz(i));
+                    btn.addEventListener('click', () => {
+                        pendingConfirmJuz = null;
+                        selectJuz(i);
+                    });
                     juzGrid.appendChild(btn);
                 }
             }
@@ -561,7 +733,7 @@ function changePage(delta) {
                 saveState();
                 renderJuzGrid();
                 generateReportText();
-                edgeConfirmBtn.classList.add('hidden');
+                updatePageIndicators();
                 showToast(`Alhamdulillah! Juz ${activeJuz} selesai oleh ${reader} 🕋`);
             }
 
@@ -625,6 +797,7 @@ ${juzLines.join('\n')}
             btnModeDesktop.addEventListener('click', () => {
                 if (ksuMode === 'desktop') return;
                 ksuMode = 'desktop';
+                pendingConfirmJuz = null;
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
                 navigateKsuToPage(currentPage, juzData[activeJuz].aya);
@@ -634,6 +807,7 @@ ${juzLines.join('\n')}
             btnModeMobile.addEventListener('click', () => {
                 if (ksuMode === 'mobile') return;
                 ksuMode = 'mobile';
+                pendingConfirmJuz = null;
                 localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
                 updateModeButtonsUI();
                 navigateKsuToPage(currentPage, juzData[activeJuz].aya);
@@ -662,27 +836,26 @@ ${juzLines.join('\n')}
             });
 
             btnConfirmDone.addEventListener('click', confirmFinishCurrentJuz);
+
             edgeConfirmBtn.addEventListener('click', () => {
-    const reader = selectUser.value;
-    if (!reader) {
-        showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
-        openSidebar();
-        return;
-    }
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                    openSidebar();
+                    return;
+                }
+                const targetJuz = (ksuMode === 'mobile' && pendingConfirmJuz)
+                    ? pendingConfirmJuz
+                    : activeJuz;
 
-    // Jika di Mode Mobile & ada pendingConfirmJuz, tandai Juz sebelumnya
-    const targetJuz = (ksuMode === 'mobile' && pendingConfirmJuz)
-        ? pendingConfirmJuz
-        : activeJuz;
-
-    juzStatus[targetJuz] = reader;
-    pendingConfirmJuz = null; // Sembunyikan tombol setelah dikonfirmasi
-    saveState();
-    renderJuzGrid();
-    generateReportText();
-    updatePageIndicators();
-    showToast(`Alhamdulillah! Juz ${targetJuz} selesai oleh ${reader} 🕋`);
-});
+                juzStatus[targetJuz] = reader;
+                pendingConfirmJuz = null;
+                saveState();
+                renderJuzGrid();
+                generateReportText();
+                updatePageIndicators();
+                showToast(`Alhamdulillah! Juz ${targetJuz} selesai oleh ${reader} 🕋`);
+            });
 
             edgePrevPage.addEventListener('click', () => changePage(-1));
             edgeNextPage.addEventListener('click', () => changePage(1));
@@ -709,10 +882,10 @@ ${juzLines.join('\n')}
                     showToast('Semua daftar juz sudah kosong.');
                     return;
                 }
-
                 const yakin = confirm('Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan? Tindakan ini cocok untuk memulai periode baru.');
                 if (yakin) {
                     juzStatus = {};
+                    pendingConfirmJuz = null;
                     saveState();
                     renderJuzGrid();
                     generateReportText();
@@ -756,6 +929,44 @@ ${juzLines.join('\n')}
                 }
             });
 
+            // Logika Modal Panduan & Tajwid
+            function openGuideModal() {
+                guideModal.classList.remove('hidden');
+                guideModal.classList.add('flex');
+            }
+
+            function closeGuideModal() {
+                guideModal.classList.add('hidden');
+                guideModal.classList.remove('flex');
+            }
+
+            function switchGuideTab(tab) {
+                const activeTabClass = 'py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer transition';
+                const inactiveTabClass = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer transition';
+
+                if (tab === 'tajweed') {
+                    tabGuideTajweed.className = activeTabClass;
+                    tabGuideApp.className = inactiveTabClass;
+                    contentGuideTajweed.classList.remove('hidden');
+                    contentGuideApp.classList.add('hidden');
+                } else {
+                    tabGuideApp.className = activeTabClass;
+                    tabGuideTajweed.className = inactiveTabClass;
+                    contentGuideApp.classList.remove('hidden');
+                    contentGuideTajweed.classList.add('hidden');
+                }
+            }
+
+            openGuideBtn.addEventListener('click', openGuideModal);
+            edgeGuideBtn.addEventListener('click', openGuideModal);
+            closeGuideBtn.addEventListener('click', closeGuideModal);
+            okGuideBtn.addEventListener('click', closeGuideModal);
+            guideModal.addEventListener('click', (e) => {
+                if (e.target === guideModal) closeGuideModal();
+            });
+            tabGuideApp.addEventListener('click', () => switchGuideTab('app'));
+            tabGuideTajweed.addEventListener('click', () => switchGuideTab('tajweed'));
+
             // Auto-Hide Kontrol Tepi Kanan
             function scheduleEdgeControlsFade() {
                 clearTimeout(edgeHideTimeout);
@@ -764,7 +975,8 @@ ${juzLines.join('\n')}
                 edgeControlsWrapper.classList.add('opacity-100');
 
                 edgeHideTimeout = setTimeout(() => {
-                    if (!isSidebarOpen && currentPage < juzData[activeJuz].end) {
+                    const keepVisible = (ksuMode === 'mobile' && pendingConfirmJuz) || (ksuMode === 'desktop' && currentPage >= juzData[activeJuz].end && !juzStatus[activeJuz]);
+                    if (!isSidebarOpen && !keepVisible) {
                         edgeControlsWrapper.classList.add('opacity-60', 'translate-x-1');
                         edgeControlsWrapper.classList.remove('opacity-100');
                     }
@@ -808,7 +1020,10 @@ ${juzLines.join('\n')}
             closeBtn.addEventListener('click', closeSidebar);
             backdrop.addEventListener('click', closeSidebar);
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isSidebarOpen) closeSidebar();
+                if (e.key === 'Escape') {
+                    if (!guideModal.classList.contains('hidden')) closeGuideModal();
+                    else if (isSidebarOpen) closeSidebar();
+                }
             });
 
             // Inisialisasi Awal
