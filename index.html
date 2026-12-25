@@ -740,45 +740,41 @@ async function sendToSheet(payload) {
                 }
             }
 
-            function updatePageIndicators() {
-                const info = juzData[activeJuz];
-                activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
-                confirmJuzNum.textContent = activeJuz;
-                resetJuzNum.textContent = activeJuz;
-                edgeJuzStatus.textContent = `Juz ${activeJuz}`;
+function updatePageIndicators() {
+    const info = juzData[activeJuz];
+    confirmJuzNum.textContent = activeJuz;
+    resetJuzNum.textContent = activeJuz;
+    edgeJuzStatus.textContent = `Juz ${activeJuz}`;
 
-                if (ksuMode === 'mobile') {
-                    edgePageStatus.textContent = `Juz ${activeJuz}/30`;
-                    sidebarPageInfo.textContent = `Juz ${activeJuz} / 30`;
-                } else {
-                    edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
-                    sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
-                }
+    // Seragam untuk Mode Desktop maupun Mobile
+    activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
+    edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
+    sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
 
-                if (ksuMode === 'mobile') {
-                    if (pendingConfirmJuz && !juzStatus[pendingConfirmJuz]) {
-                        edgeConfirmBtn.classList.remove('hidden');
-                        edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
-                        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-                        edgeControlsWrapper.classList.add('opacity-100');
-                    } else {
-                        edgeConfirmBtn.classList.add('hidden');
-                    }
-                } else {
-                    const isLastPageOfJuz = currentPage >= info.end;
-                    if (isLastPageOfJuz && !juzStatus[activeJuz]) {
-                        edgeConfirmBtn.classList.remove('hidden');
-                        edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-                        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-                        edgeControlsWrapper.classList.add('opacity-100');
-                    } else {
-                        edgeConfirmBtn.classList.add('hidden');
-                    }
-                }
+    // Tombol Selesai muncul di halaman terakhir Juz aktif
+    // ATAU saat baru saja berpindah maju ke awal Juz berikutnya
+    const isJustEnteredNextJuz = pendingConfirmJuz &&
+                                 pendingConfirmJuz === (activeJuz - 1) &&
+                                 !juzStatus[pendingConfirmJuz];
+    const isLastPageOfJuz = currentPage >= info.end && !juzStatus[activeJuz];
 
-                updateBookmarkUI();
-            }
+    if (isJustEnteredNextJuz) {
+        edgeConfirmBtn.classList.remove('hidden');
+        edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
+        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+        edgeControlsWrapper.classList.add('opacity-100');
+    } else if (isLastPageOfJuz) {
+        edgeConfirmBtn.classList.remove('hidden');
+        edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
+        edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+        edgeControlsWrapper.classList.add('opacity-100');
+    } else {
+        pendingConfirmJuz = null;
+        edgeConfirmBtn.classList.add('hidden');
+    }
 
+    updateBookmarkUI();
+}
             function navigateKsuToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
