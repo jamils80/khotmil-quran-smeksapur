@@ -63,7 +63,7 @@
             <span id="edge-confirm-label">Selesai Juz 1</span>
         </button>
 
-        <!-- TOMBOL PANDUAN & BACAAN (Di atas Navigasi Halaman, ikut auto-hide/show) -->
+        <!-- TOMBOL PANDUAN & BACAAN -->
         <button id="edge-guide-btn"
                 title="Panduan Aplikasi & Bacaan"
                 aria-label="Panduan Aplikasi & Bacaan"
@@ -89,7 +89,7 @@
             </div>
         </div>
 
-        <!-- TOMBOL SIMPAN / BOOKMARK BACAAN (Di bawah navigasi nomor, ikut auto-hide/show) -->
+        <!-- TOMBOL SIMPAN / BOOKMARK BACAAN -->
         <button id="edge-bookmark-btn"
                 title="Simpan posisi halaman baca saat ini"
                 aria-label="Simpan posisi halaman baca"
@@ -149,7 +149,7 @@
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">1. Data Guru & Peserta</span>
-                    <span class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span id="sync-status-badge" class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
                         Aktif
                     </span>
                 </div>
@@ -255,12 +255,12 @@
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">3. Laporan Khotmil Qur'an</span>
-                    <span class="text-[10px] text-slate-500 font-medium" id="progress-count">2 / 30 Selesai</span>
+                    <span class="text-[10px] text-slate-500 font-medium" id="progress-count">0 / 30 Selesai</span>
                 </div>
 
                 <!-- Progress Bar -->
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 6.6%"></div>
+                    <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
 
                 <!-- Area Preview Teks WhatsApp -->
@@ -507,6 +507,9 @@
     <!-- Logika JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            // URL Google Apps Script (Sinkronisasi Google Spreadsheet)
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzCbpeUTFnP9bDaRehykDwES_cCv4rRl4bB3-RMGzLEGDGxbUrGmvlOsH40h4U7XbJh/exec';
+
             // Pemetaan Lengkap Mushaf Madinah (604 Halaman): Halaman Awal, Akhir, & Ayat Pembuka tiap Juz
             const juzData = {
                 1:  { start: 1,   end: 21,  aya: "1_1" },
@@ -548,44 +551,9 @@
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
-            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzCbpeUTFnP9bDaRehykDwES_cCv4rRl4bB3-RMGzLEGDGxbUrGmvlOsH40h4U7XbJh/exec';
-
-// Ambil data terbaru dari Google Spreadsheet
-async function loadDataFromSheet() {
-    try {
-        const res = await fetch(SCRIPT_URL);
-        const data = await res.json();
-        if (data.users && data.users.length) users = data.users;
-        if (data.juzStatus) juzStatus = data.juzStatus;
-        saveState(); // Tetap simpan cadangan lokal
-        renderUsers();
-        renderJuzGrid();
-        generateReportText();
-        updatePageIndicators();
-    } catch (err) {
-        console.log('Gagal sinkronisasi sheet, memakai data lokal.');
-    }
-}
-
-// Kirim perubahan ke Google Spreadsheet
-async function sendToSheet(payload) {
-    try {
-        await fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-        });
-    } catch (err) {
-        showToast('Gagal menyimpan ke Google Sheet.');
-    }
-}
 
             let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || ['Yusuf'];
-            let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {
-                14: 'Yusuf',
-                15: 'Yusuf'
-            };
+            let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {};
 
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
@@ -627,6 +595,7 @@ async function sendToSheet(payload) {
             const inputNewUser = document.getElementById('input-new-user');
             const btnJoinUser = document.getElementById('btn-join-user');
             const selectUser = document.getElementById('select-user');
+            const syncStatusBadge = document.getElementById('sync-status-badge');
             const juzGrid = document.getElementById('juz-grid');
             const activeJuzBadge = document.getElementById('active-juz-badge');
             const confirmJuzNum = document.getElementById('confirm-juz-num');
@@ -669,6 +638,40 @@ async function sendToSheet(payload) {
             function saveState() {
                 localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
                 localStorage.setItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
+            }
+
+            // 1. Ambil data terbaru dari Google Spreadsheet
+            async function loadDataFromSheet() {
+                try {
+                    syncStatusBadge.textContent = 'Menyinkronkan...';
+                    const res = await fetch(SCRIPT_URL);
+                    const data = await res.json();
+                    if (data.users && data.users.length) users = data.users;
+                    if (data.juzStatus) juzStatus = data.juzStatus;
+                    saveState();
+                    renderUsers();
+                    renderJuzGrid();
+                    generateReportText();
+                    updatePageIndicators();
+                    syncStatusBadge.textContent = 'Tersinkron';
+                } catch (err) {
+                    syncStatusBadge.textContent = 'Mode Lokal';
+                    console.log('Gagal sinkronisasi sheet, memakai data lokal.');
+                }
+            }
+
+            // 2. Kirim perubahan ke Google Spreadsheet
+            async function sendToSheet(payload) {
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (err) {
+                    showToast('Gagal menyimpan ke Google Sheet.');
+                }
             }
 
             function updateModeButtonsUI() {
@@ -718,13 +721,10 @@ async function sendToSheet(payload) {
                 resetJuzNum.textContent = activeJuz;
                 edgeJuzStatus.textContent = `Juz ${activeJuz}`;
 
-                // Seragam untuk Mode Desktop maupun Mobile
                 activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
                 edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
                 sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
 
-                // Tombol Selesai muncul di halaman terakhir Juz aktif
-                // ATAU saat baru saja berpindah maju ke awal Juz berikutnya
                 const isJustEnteredNextJuz = pendingConfirmJuz &&
                                              pendingConfirmJuz === (activeJuz - 1) &&
                                              !juzStatus[pendingConfirmJuz];
@@ -831,6 +831,7 @@ async function sendToSheet(payload) {
                 juzStatus[activeJuz] = reader;
                 pendingConfirmJuz = null;
                 saveState();
+                sendToSheet({ action: 'setJuz', juz: activeJuz, reader });
                 renderJuzGrid();
                 generateReportText();
                 updatePageIndicators();
@@ -914,7 +915,7 @@ ${juzLines.join('\n')}
                 showToast(`Beralih ke Mode Mobile (Juz ${activeJuz}).`);
             });
 
-            // Event: Simpan & Lanjutkan Bookmark
+            // Event: Simpan & Lanjutkan Bookmark (disimpan lokal di perangkat)
             edgeBookmarkBtn.addEventListener('click', () => {
                 savedBookmark = {
                     juz: activeJuz,
@@ -943,7 +944,7 @@ ${juzLines.join('\n')}
                 showToast(`Melanjutkan bacaan: Juz ${savedBookmark.juz} (Hal ${savedBookmark.page}).`);
             });
 
-            // Event Listeners Lainnya
+            // Event: Tambah Guru Baru (+ Gabung)
             btnJoinUser.addEventListener('click', () => {
                 const name = inputNewUser.value.trim();
                 if (!name) {
@@ -954,6 +955,7 @@ ${juzLines.join('\n')}
                     users.push(name);
                     saveState();
                     renderUsers();
+                    sendToSheet({ action: 'addUser', name });
                 }
                 selectUser.value = name;
                 inputNewUser.value = '';
@@ -980,6 +982,7 @@ ${juzLines.join('\n')}
                 juzStatus[targetJuz] = reader;
                 pendingConfirmJuz = null;
                 saveState();
+                sendToSheet({ action: 'setJuz', juz: targetJuz, reader });
                 renderJuzGrid();
                 generateReportText();
                 updatePageIndicators();
@@ -996,6 +999,7 @@ ${juzLines.join('\n')}
                 if (juzStatus[activeJuz]) {
                     delete juzStatus[activeJuz];
                     saveState();
+                    sendToSheet({ action: 'setJuz', juz: activeJuz, reader: '' });
                     renderJuzGrid();
                     generateReportText();
                     updatePageIndicators();
@@ -1016,6 +1020,7 @@ ${juzLines.join('\n')}
                     juzStatus = {};
                     pendingConfirmJuz = null;
                     saveState();
+                    sendToSheet({ action: 'resetAll' });
                     renderJuzGrid();
                     generateReportText();
                     updatePageIndicators();
@@ -1155,7 +1160,7 @@ ${juzLines.join('\n')}
                 }
             });
 
-            // Inisialisasi Awal (Hanya memuat iframe KSU 1 kali langsung ke halaman terakhir)
+            // Inisialisasi Awal (Hanya memuat iframe KSU 1 kali langsung ke halaman terakhir + Sinkronisasi Google Sheet)
             updateModeButtonsUI();
             renderUsers();
             renderJuzGrid();
@@ -1164,6 +1169,7 @@ ${juzLines.join('\n')}
             generateReportText();
             navigateKsuToPage(currentPage, juzData[activeJuz].aya);
             scheduleEdgeControlsFade();
+            loadDataFromSheet();
         });
     </script>
 </body>
