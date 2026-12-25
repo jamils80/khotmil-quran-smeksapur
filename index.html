@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Khotmil Qur'an - SMKN 1 Purwoasri (Periode 70)</title>
 
-    <!-- Optimasi Koneksi Awal agar Loading Mushaf KSU Lebih Cepat -->
+    <!-- Optimasi Koneksi Awal -->
     <link rel="preconnect" href="https://quran.ksu.edu.sa" crossorigin>
     <link rel="dns-prefetch" href="https://quran.ksu.edu.sa">
 
@@ -28,20 +28,64 @@
 </head>
 <body class="bg-slate-900 text-slate-800 w-screen h-screen relative overflow-hidden select-none">
 
-    <!-- 1. TAMPILAN UTAMA (FULL SCREEN): Mushaf Al-Qur'an KSU (Tanpa Overlay & Tanpa Double Loading) -->
-    <main class="w-screen h-screen relative bg-white">
+    <!-- 1. TAMPILAN UTAMA (FULL SCREEN) -->
+    <main class="w-screen h-screen relative bg-white overflow-hidden">
+
+        <!-- A. MODE GAMBAR TAJWID LANGSUNG (CEPAT, PERMANEN TAJWID & BISA SWIPE) -->
+        <div id="tajweed-viewer"
+             class="w-full h-full hidden flex-col items-center justify-center bg-[#f4f1ea] relative overflow-y-auto overflow-x-hidden touch-pan-y">
+
+            <!-- Loading Spinner -->
+            <div id="tajweed-loading"
+                 class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f4f1ea]/80 backdrop-blur-[1px]">
+                <i class="fas fa-circle-notch fa-spin text-emerald-600 text-2xl mb-2"></i>
+                <span class="text-xs font-medium text-slate-600">Memuat halaman...</span>
+            </div>
+
+            <!-- Pesan Error jika gambar gagal dimuat -->
+            <div id="tajweed-error"
+                 class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#f4f1ea] p-6 text-center">
+                <i class="fas fa-wifi text-amber-500 text-3xl mb-3"></i>
+                <p class="text-sm font-bold text-slate-700">Gagal memuat gambar halaman</p>
+                <p class="text-xs text-slate-500 mt-1 mb-4">Koneksi ke server KSU terputus sementara.</p>
+                <button id="btn-retry-tajweed"
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer transition">
+                    <i class="fas fa-rotate-right mr-1"></i> Coba Lagi
+                </button>
+            </div>
+
+            <!-- Wadah Gambar Mushaf Tajwid -->
+            <div class="w-full h-full flex items-center justify-center p-2 sm:p-4">
+                <img id="tajweed-img"
+                     src=""
+                     alt="Halaman Mushaf Tajwid"
+                     class="max-h-full max-w-full object-contain rounded-lg shadow-md bg-white border border-amber-900/15"
+                     draggable="false">
+            </div>
+
+            <!-- Indikator Mini Atas (Hanya tampil di Mode Gambar Tajwid) -->
+            <div class="fixed top-2.5 left-1/2 -translate-x-1/2 z-20 bg-slate-900/75 backdrop-blur-xs text-white px-3 py-1 rounded-full text-[11px] font-medium flex items-center gap-2 pointer-events-none">
+                <span class="text-amber-300 font-bold" id="tajweed-top-juz">Juz 1</span>
+                <span class="text-slate-400">•</span>
+                <span id="tajweed-top-page">Hal 1</span>
+                <span class="text-slate-400 hidden sm:inline">•</span>
+                <span class="text-emerald-300 hidden sm:inline">Hafs - Tajweed</span>
+            </div>
+        </div>
+
+        <!-- B. MODE IFRAME KSU (DESKTOP / MOBILE) -->
         <iframe id="quran-frame"
                 src="about:blank"
                 title="Mushaf Al-Qur'an King Saud University"
                 referrerpolicy="no-referrer-when-downgrade"
-                class="w-full h-full border-0 relative z-10 bg-white"
+                class="w-full h-full border-0 relative z-10 bg-white hidden"
                 allow="autoplay; fullscreen; clipboard-read; clipboard-write">
         </iframe>
     </main>
 
     <!-- Notifikasi Toast Melayang -->
     <div id="toast-notification"
-         class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700/80 flex items-center gap-2.5 transition-all duration-300 -translate-y-24 opacity-0 pointer-events-none">
+         class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700/80 flex items-center gap-2.5 transition-all duration-300 -translate-y-24 opacity-0 pointer-events-none">
         <i class="fas fa-check-circle text-emerald-400 text-sm"></i>
         <span id="toast-message">Berhasil!</span>
     </div>
@@ -232,39 +276,28 @@
                 </div>
             </div>
 
-            <!-- PENGATURAN MODE TAMPILAN MUSHAF KSU (DESKTOP / MOBILE + HAFS / TAJWID) -->
+            <!-- PENGATURAN MODE TAMPILAN MUSHAF -->
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tampilan Mushaf KSU</span>
-                    <span id="mode-indicator-label" class="text-[10px] font-medium text-slate-500">Mode Desktop</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Tampilan Mushaf</span>
+                    <span id="mode-indicator-label" class="text-[10px] font-medium text-emerald-700">Tajwid (Gambar)</span>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <button id="btn-mode-tajweed" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-palette"></i>
+                        <span>Hafs - Tajweed (Cepat & Bisa Swipe)</span>
+                    </button>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-mode-desktop" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition">
-                        <i class="fas fa-desktop mr-1"></i> Desktop
+                    <button id="btn-mode-desktop" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition">
+                        <i class="fas fa-desktop mr-1"></i> Desktop (KSU)
                     </button>
                     <button id="btn-mode-mobile" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition">
-                        <i class="fas fa-mobile-alt mr-1"></i> Mobile (Ringan)
+                        <i class="fas fa-mobile-alt mr-1"></i> Mobile (KSU)
                     </button>
                 </div>
-
-                <!-- Pilihan Jenis Mushaf: Hafs Normal / Hafs - Tajweed -->
-                <div class="pt-2 border-t border-slate-100 space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Jenis Mushaf</span>
-                        <span id="moshaf-indicator-label" class="text-[10px] font-medium text-emerald-700">Hafs Normal</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-moshaf-hafs" class="py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition">
-                            Hafs Normal
-                        </button>
-                        <button id="btn-moshaf-tajweed" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition">
-                            Hafs - Tajweed
-                        </button>
-                    </div>
-                </div>
-
                 <p class="text-[10px] text-slate-400 leading-snug">
-                    Pilihan <strong>Hafs - Tajweed</strong> akan tetap dipertahankan saat pindah halaman di Mode Desktop maupun Mobile.
+                    Gunakan <strong>Hafs - Tajweed</strong> agar warna tajwid selalu aktif saat pindah halaman & mendukung geser jari (<em>swipe</em>) di HP. Gunakan mode <strong>KSU</strong> jika butuh audio/terjemahan.
                 </p>
             </div>
 
@@ -362,20 +395,18 @@
                         </h4>
                         <ul class="list-disc pl-4 space-y-1">
                             <li>Klik angka <b>1–30</b> di menu sidebar untuk langsung membuka awal Juz tersebut.</li>
-                            <li>Gunakan panel navigasi kecil di <b>tepi kanan layar</b> (<b>‹ / ›</b>) untuk berpindah per halaman (1–604) baik di <b>Mode Desktop</b> maupun <b>Mode Mobile</b>.</li>
-                            <li>Gunakan tombol <b>Simpan</b> di bawah navigasi nomor untuk menandai halaman baca yang belum selesai, lalu lanjutkan lewat tombol <b>Lanjut</b> di dalam sidebar.</li>
+                            <li>Di mode <b>Hafs - Tajweed (Gambar)</b>, Anda bisa langsung <b>geser jari (swipe)</b> kiri/kanan di HP atau menekan tombol <b>‹ / ›</b> di tepi kanan.</li>
+                            <li>Gunakan tombol <b>Simpan</b> di bawah navigasi nomor untuk menandai halaman baca yang belum selesai.</li>
                         </ul>
                     </div>
 
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                         <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-desktop"></i> 3. Mode Tampilan Desktop, Mobile & Tajwid
+                            <i class="fas fa-palette"></i> 3. Mode Tampilan Mushaf
                         </h4>
-                        <p>Atur tampilan mushaf di bagian <b>Tampilan Mushaf KSU</b>:</p>
                         <ul class="list-disc pl-4 space-y-1">
-                            <li><b>Desktop:</b> Tampilan lengkap KSU dengan nomor halaman dan terjemahan/tafsir di samping.</li>
-                            <li><b>Mobile (Ringan):</b> Tampilan ayat lebih besar dan ringan, cocok untuk HP atau layar sempit.</li>
-                            <li><b>Hafs - Tajweed:</b> Mengaktifkan mushaf berwarna tajwid dan otomatis dipertahankan saat pindah halaman.</li>
+                            <li><b>Hafs - Tajweed (Cepat & Bisa Swipe):</b> Mode paling ringan dan cepat dengan warna tajwid permanen di seluruh 604 halaman.</li>
+                            <li><b>Desktop (KSU) / Mobile (KSU):</b> Tampilan penuh KSU lengkap dengan audio murottal dan terjemahan/tafsir.</li>
                         </ul>
                     </div>
 
@@ -384,80 +415,18 @@
                             <i class="fas fa-check-circle"></i> 4. Konfirmasi Selesai Juz
                         </h4>
                         <ul class="list-disc pl-4 space-y-1">
-                            <li>Tombol <b>Selesai Juz X 🕋</b> muncul otomatis di tepi kanan saat tiba di <b>halaman terakhir Juz</b> atau saat berpindah maju ke <b>awal Juz berikutnya</b> lewat tombol <b>›</b>.</li>
+                            <li>Tombol <b>Selesai Juz X 🕋</b> muncul otomatis di tepi kanan saat tiba di <b>halaman terakhir Juz</b> atau saat berpindah maju ke <b>awal Juz berikutnya</b>.</li>
                             <li>Anda juga bisa menekan <b>Konfirmasi Selesai Juz</b> langsung dari dalam sidebar kapan saja (termasuk untuk Juz 30).</li>
-                        </ul>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-rotate-left"></i> 5. Reset & Laporan WhatsApp
-                        </h4>
-                        <ul class="list-disc pl-4 space-y-1">
-                            <li><b>Reset Juz X:</b> Menghapus nama hanya pada 1 Juz yang sedang aktif.</li>
-                            <li><b>Reset Semua:</b> Mengosongkan seluruh daftar Juz 1–30 untuk memulai periode baru.</li>
-                            <li>Klik <b>Salin Laporan</b> lalu klik <b>Buka Grup WA</b> untuk menempelkan laporan progres Khotmil Qur'an.</li>
                         </ul>
                     </div>
                 </div>
 
                 <!-- TAB 2: PANDUAN BACA (HAMZAH WASHAL & WARNA TAJWID) -->
                 <div id="content-guide-tajweed" class="hidden space-y-3">
-
-                    <!-- BAGIAN A: HAMZAH WASHAL (ALIF TANPA HARAKAT) -->
                     <div class="space-y-2">
                         <h4 class="font-bold text-emerald-800 text-xs flex items-center gap-1.5 border-b border-emerald-200 pb-1">
-                            <i class="fas fa-spell-check"></i> A. Cara Baca Hamzah Washal (ٱ / Alif Tanpa Harakat)
+                            <i class="fas fa-palette"></i> Keterangan Warna Tajwid (Hafs - Tajweed)
                         </h4>
-                        <p class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 p-2.5 rounded-xl leading-relaxed">
-                            Pada Mushaf Madinah (KSU), huruf <b>ٱ</b> (Alif bertanda kepala <i>Shad</i> kecil tanpa harakat) adalah <b>Hamzah Washal</b>. Jika dibaca <b>sambung (washal)</b> dari kata sebelumnya, huruf ini <b>tidak dibaca</b>. Namun jika dibaca dari <b>awal ayat/kalimat (ibtida')</b>, cara bacanya mengikuti aturan berikut:
-                        </p>
-
-                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                            <p class="font-bold text-emerald-700">1. Dibaca Fathah (A) — Bertemu Alif Lam (ال)</p>
-                            <p class="text-[11px] text-slate-600">
-                                Jika berada di awal kata yang menggunakan <b>ال</b> (Alif Lam), selalu dibaca <b>A</b>.
-                                <br>Contoh (QS. Al-Mu'minun: 2): <span class="font-mono font-bold text-slate-900">ٱلَّذِينَ</span> → dibaca <b>Alladzīna</b> (<i>bukan U/I</i>).
-                                <br>Contoh lain: <span class="font-mono font-bold text-slate-900">ٱلْحَمْدُ</span> → dibaca <b>Al-ḥamdu</b>.
-                            </p>
-                        </div>
-
-                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                            <p class="font-bold text-sky-700">2. Dibaca Kasrah (I) — Huruf Ke-3 Berharakat Fathah / Kasrah</p>
-                            <p class="text-[11px] text-slate-600">
-                                Pada kata kerja (<i>fi'il</i>), hitung dari Hamzah Washal sebagai huruf ke-1. Jika <b>huruf ke-3 berharakat Fathah atau Kasrah</b>, maka dibaca <b>I</b>.
-                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱهْدِنَا</span> (huruf ke-3 <i>dal</i> kasrah) → dibaca <b>Ihdinā</b>.
-                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱذْهَبْ</span> (huruf ke-3 <i>ha</i> fathah) → dibaca <b>Idzhab</b>.
-                                <br><i>Berlaku juga untuk kata benda tertentu (ism) seperti: <span class="font-mono font-bold">ٱبْنُ</span> (Ibnu), <span class="font-mono font-bold">ٱسْمُ</span> (Ismu), <span class="font-mono font-bold">ٱمْرَأَةٌ</span> (Imra'atun).</i>
-                            </p>
-                        </div>
-
-                        <div class="p-2.5 rounded-xl border border-slate-200 bg-white space-y-1">
-                            <p class="font-bold text-purple-700">3. Dibaca Dhammah (U) — Huruf Ke-3 Berharakat Dhammah</p>
-                            <p class="text-[11px] text-slate-600">
-                                Pada kata kerja (<i>fi'il</i>), jika <b>huruf ke-3 berharakat Dhammah asli</b>, maka Hamzah Washal dibaca <b>U</b>.
-                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱدْعُ</span> (huruf ke-3 <i>'ain</i> dhammah) → dibaca <b>Ud'u</b>.
-                                <br>Contoh: <span class="font-mono font-bold text-slate-900">ٱتْلُ</span> (huruf ke-3 <i>lam</i> dhammah) → dibaca <b>Utlu</b>.
-                            </p>
-                        </div>
-
-                        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-                            <p class="font-bold text-slate-700">4. Tidak Dibaca — Saat Disambung (Washal)</p>
-                            <p class="text-[11px] text-slate-600">
-                                Jika Anda tidak berhenti dan langsung menyambung dari kata sebelumnya, Hamzah Washal <b>dilebur/dilompati</b>.
-                                <br>Contoh: <span class="font-mono font-bold text-slate-900">وَقَالُوا ٱلْحَمْدُ</span> → dibaca <b>Waqālul-ḥamdu</b> (bukan <i>Waqālū al-ḥamdu</i>).
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- BAGIAN B: PANDUAN WARNA TAJWID (HAFS - TAJWEED) -->
-                    <div class="space-y-2 pt-2 border-t border-slate-200">
-                        <h4 class="font-bold text-emerald-800 text-xs flex items-center gap-1.5 border-b border-emerald-200 pb-1">
-                            <i class="fas fa-palette"></i> B. Keterangan Warna Tajwid (Hafs - Tajweed)
-                        </h4>
-                        <p class="text-[11px] text-slate-500 bg-emerald-50 border border-emerald-200 p-2 rounded-xl">
-                            Berlaku saat Anda memilih mode baca <b>Hafs - Tajweed</b> di bagian <b>Tampilan Mushaf KSU</b> di sidebar.
-                        </p>
 
                         <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
                             <span class="w-4 h-4 rounded-full bg-red-600 shrink-0 mt-0.5 border border-red-800"></span>
@@ -498,16 +467,7 @@
                                 <p class="text-[11px] text-slate-600">Huruf yang <b>ditulis tetapi tidak dibaca</b> (Hamzah Washal di tengah kalimat, Alif Lam Syamsiyyah, dsb.).</p>
                             </div>
                         </div>
-
-                        <div class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-200 bg-white">
-                            <span class="w-4 h-4 rounded-full bg-slate-900 shrink-0 mt-0.5"></span>
-                            <div>
-                                <p class="font-bold text-slate-800">Hitam (Bacaan Normal)</p>
-                                <p class="text-[11px] text-slate-600">Huruf dan harakat yang dibaca normal tanpa hukum tajwid khusus.</p>
-                            </div>
-                        </div>
                     </div>
-
                 </div>
 
             </div>
@@ -564,15 +524,14 @@
 
             const STORAGE_USERS_KEY = 'khotmil_smeksapur_users_v70';
             const STORAGE_JUZ_KEY = 'khotmil_smeksapur_juz_v70';
-            const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode';
-            const STORAGE_MOSHAF_KEY = 'khotmil_smeksapur_moshaf';
+            const STORAGE_MODE_KEY = 'khotmil_smeksapur_mode_v2';
             const STORAGE_ACTIVE_JUZ_KEY = 'khotmil_smeksapur_active_juz';
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
             const STORAGE_PAGE_AYA_MAP_KEY = 'khotmil_page_aya_map_v1';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
-            // Cache pemetaan Halaman -> Surah_Ayat pertama (khusus untuk navigasi Mode Mobile m.php#aya=...)
+            // Cache pemetaan Halaman -> Surah_Ayat pertama (untuk Mode Mobile KSU m.php)
             let pageStartAya = JSON.parse(localStorage.getItem(STORAGE_PAGE_AYA_MAP_KEY)) || {
                 1: "1_1", 2: "2_1", 3: "2_6"
             };
@@ -600,7 +559,7 @@
                         localStorage.setItem(STORAGE_PAGE_AYA_MAP_KEY, JSON.stringify(pageStartAya));
                     }
                 } catch (err) {
-                    console.log('Gagal memuat pemetaan halaman otomatis, memakai cadangan lokal.');
+                    console.log('Gagal memuat pemetaan halaman otomatis.');
                 }
             }
 
@@ -609,13 +568,21 @@
 
             let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
-            let ksuMode = localStorage.getItem(STORAGE_MODE_KEY) || 'desktop'; // 'desktop' atau 'mobile'
-            let ksuMoshaf = localStorage.getItem(STORAGE_MOSHAF_KEY) || 'hafs'; // 'hafs' atau 'tajweed'
+            // Default mode: 'tajweed' (Gambar Tajwid Langsung)
+            let viewMode = localStorage.getItem(STORAGE_MODE_KEY) || 'tajweed'; // 'tajweed', 'desktop', 'mobile'
             let pendingConfirmJuz = null;
             let savedBookmark = JSON.parse(localStorage.getItem(STORAGE_BOOKMARK_KEY)) || null;
 
             // Elemen DOM
+            const tajweedViewer = document.getElementById('tajweed-viewer');
+            const tajweedImg = document.getElementById('tajweed-img');
+            const tajweedLoading = document.getElementById('tajweed-loading');
+            const tajweedError = document.getElementById('tajweed-error');
+            const btnRetryTajweed = document.getElementById('btn-retry-tajweed');
+            const tajweedTopJuz = document.getElementById('tajweed-top-juz');
+            const tajweedTopPage = document.getElementById('tajweed-top-page');
             const quranFrame = document.getElementById('quran-frame');
+
             const sidebar = document.getElementById('auto-sidebar');
             const hoverTrigger = document.getElementById('hover-trigger');
             const edgeControlsWrapper = document.getElementById('edge-controls-wrapper');
@@ -637,13 +604,10 @@
             const btnResumeBookmark = document.getElementById('btn-resume-bookmark');
             const resumeBookmarkText = document.getElementById('resume-bookmark-text');
 
+            const btnModeTajweed = document.getElementById('btn-mode-tajweed');
             const btnModeDesktop = document.getElementById('btn-mode-desktop');
             const btnModeMobile = document.getElementById('btn-mode-mobile');
             const modeIndicatorLabel = document.getElementById('mode-indicator-label');
-
-            const btnMoshafHafs = document.getElementById('btn-moshaf-hafs');
-            const btnMoshafTajweed = document.getElementById('btn-moshaf-tajweed');
-            const moshafIndicatorLabel = document.getElementById('moshaf-indicator-label');
 
             const closeBtn = document.getElementById('close-sidebar-btn');
             const backdrop = document.getElementById('sidebar-backdrop');
@@ -689,7 +653,7 @@
                 toast.classList.remove('-translate-y-24', 'opacity-0');
                 setTimeout(() => {
                     toast.classList.add('-translate-y-24', 'opacity-0');
-                }, 3200);
+                }, 3000);
             }
 
             function saveState() {
@@ -732,32 +696,25 @@
             }
 
             function updateModeButtonsUI() {
-                const activeClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
-                const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
+                const activeFull = 'py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer transition flex items-center justify-center gap-1.5 shadow-xs';
+                const inactiveFull = 'py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition flex items-center justify-center gap-1.5';
+                const activeHalf = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
+                const inactiveHalf = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
 
-                if (ksuMode === 'mobile') {
-                    btnModeMobile.className = activeClass;
-                    btnModeDesktop.className = inactiveClass;
-                    modeIndicatorLabel.textContent = 'Mode Mobile (Ringan)';
+                btnModeTajweed.className = viewMode === 'tajweed' ? activeFull : inactiveFull;
+                btnModeDesktop.className = viewMode === 'desktop' ? activeHalf : inactiveHalf;
+                btnModeMobile.className = viewMode === 'mobile' ? activeHalf : inactiveHalf;
+
+                if (viewMode === 'tajweed') {
+                    modeIndicatorLabel.textContent = 'Tajwid (Gambar)';
+                    tajweedViewer.classList.remove('hidden');
+                    tajweedViewer.classList.add('flex');
+                    quranFrame.classList.add('hidden');
                 } else {
-                    btnModeDesktop.className = activeClass;
-                    btnModeMobile.className = inactiveClass;
-                    modeIndicatorLabel.textContent = 'Mode Desktop';
-                }
-            }
-
-            function updateMoshafButtonsUI() {
-                const activeClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 text-white cursor-pointer transition';
-                const inactiveClass = 'py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
-
-                if (ksuMoshaf === 'tajweed') {
-                    btnMoshafTajweed.className = activeClass;
-                    btnMoshafHafs.className = inactiveClass;
-                    moshafIndicatorLabel.textContent = 'Hafs - Tajweed';
-                } else {
-                    btnMoshafHafs.className = activeClass;
-                    btnMoshafTajweed.className = inactiveClass;
-                    moshafIndicatorLabel.textContent = 'Hafs Normal';
+                    modeIndicatorLabel.textContent = viewMode === 'mobile' ? 'Mobile (KSU)' : 'Desktop (KSU)';
+                    tajweedViewer.classList.add('hidden');
+                    tajweedViewer.classList.remove('flex');
+                    quranFrame.classList.remove('hidden');
                 }
             }
 
@@ -778,8 +735,8 @@
                     edgeBookmarkLabel.textContent = isCurrentBookmarked ? 'Tersimpan' : 'Simpan';
 
                     btnResumeBookmark.classList.remove('hidden');
-                    const modeText = savedBookmark.mode === 'mobile' ? 'Mobile' : 'Desktop';
-                    resumeBookmarkText.textContent = `Lanjut Juz ${savedBookmark.juz} (Hal ${savedBookmark.page} • ${modeText})`;
+                    const modeLabel = savedBookmark.mode === 'tajweed' ? 'Tajwid' : (savedBookmark.mode === 'mobile' ? 'Mobile' : 'Desktop');
+                    resumeBookmarkText.textContent = `Lanjut Juz ${savedBookmark.juz} (Hal ${savedBookmark.page} • ${modeLabel})`;
                 } else {
                     edgeBookmarkIcon.className = 'far fa-bookmark text-xs text-sky-300';
                     edgeBookmarkLabel.textContent = 'Simpan';
@@ -792,6 +749,8 @@
                 confirmJuzNum.textContent = activeJuz;
                 resetJuzNum.textContent = activeJuz;
                 edgeJuzStatus.textContent = `Juz ${activeJuz}`;
+                tajweedTopJuz.textContent = `Juz ${activeJuz}`;
+                tajweedTopPage.textContent = `Hal ${currentPage}/${info.end}`;
 
                 activeJuzBadge.textContent = `Juz ${activeJuz} (Hal ${info.start}–${info.end})`;
                 edgePageStatus.textContent = `Hal ${currentPage}/${info.end}`;
@@ -820,7 +779,36 @@
                 updateBookmarkUI();
             }
 
-            async function navigateKsuToPage(pageNum, ayaRef = null) {
+            // Event Load / Error Gambar Tajwid
+            tajweedImg.addEventListener('load', () => {
+                tajweedLoading.classList.add('hidden');
+                tajweedError.classList.add('hidden');
+            });
+
+            tajweedImg.addEventListener('error', () => {
+                tajweedLoading.classList.add('hidden');
+                tajweedError.classList.remove('hidden');
+            });
+
+            btnRetryTajweed.addEventListener('click', () => {
+                tajweedError.classList.add('hidden');
+                tajweedLoading.classList.remove('hidden');
+                tajweedImg.src = `https://quran.ksu.edu.sa/tajweed_png/${currentPage}.png?t=${Date.now()}`;
+            });
+
+            // Preload 1 halaman sebelum & sesudah agar geser halaman terasa instan
+            function preloadAdjacentPages(pageNum) {
+                if (pageNum + 1 <= 604) {
+                    const nextImg = new Image();
+                    nextImg.src = `https://quran.ksu.edu.sa/tajweed_png/${pageNum + 1}.png`;
+                }
+                if (pageNum - 1 >= 1) {
+                    const prevImg = new Image();
+                    prevImg.src = `https://quran.ksu.edu.sa/tajweed_png/${pageNum - 1}.png`;
+                }
+            }
+
+            async function navigateToPage(pageNum, ayaRef = null) {
                 const clampedPage = Math.max(1, Math.min(604, pageNum));
                 currentPage = clampedPage;
 
@@ -834,24 +822,23 @@
                 localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
                 localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-                if (ksuMode === 'mobile' && !ayaRef && !pageStartAya[currentPage]) {
-                    showToast('Memuat data halaman mushaf...');
-                    await ensurePageAyaMapLoaded();
-                }
-
-                const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
-                const mosshafParam = ksuMoshaf === 'tajweed' ? '&mosshaf=tajweed' : '';
-                let url = '';
-
-                if (ksuMode === 'mobile') {
-                    // Tambahkan ?v=${currentPage} agar browser memaksa iframe berpindah halaman + pertahankan mosshaf=tajweed
-                    url = `https://quran.ksu.edu.sa/m.php?v=${currentPage}${mosshafParam}#aya=${mappedAya}`;
+                if (viewMode === 'tajweed') {
+                    tajweedError.classList.add('hidden');
+                    tajweedLoading.classList.remove('hidden');
+                    tajweedImg.src = `https://quran.ksu.edu.sa/tajweed_png/${currentPage}.png`;
+                    tajweedViewer.scrollTop = 0;
+                    preloadAdjacentPages(currentPage);
+                } else if (viewMode === 'mobile') {
+                    if (!ayaRef && !pageStartAya[currentPage]) {
+                        showToast('Memuat data halaman mushaf...');
+                        await ensurePageAyaMapLoaded();
+                    }
+                    const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
+                    quranFrame.src = `https://quran.ksu.edu.sa/m.php?v=${currentPage}#aya=${mappedAya}`;
                 } else {
-                    // Mode Desktop: pertahankan mosshaf=tajweed saat pindah halaman
-                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}${mosshafParam}#p=${currentPage}&aya=${mappedAya}`;
+                    const mappedAya = ayaRef || pageStartAya[currentPage] || juzData[activeJuz].aya;
+                    quranFrame.src = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${mappedAya}`;
                 }
-
-                quranFrame.src = url;
 
                 renderJuzGrid();
                 updatePageIndicators();
@@ -860,7 +847,7 @@
             function selectJuz(num) {
                 pendingConfirmJuz = null;
                 const info = juzData[num];
-                navigateKsuToPage(info.start, info.aya);
+                navigateToPage(info.start, info.aya);
                 showToast(`Membuka Juz ${num} (Halaman ${info.start}–${info.end}).`);
             }
 
@@ -869,7 +856,7 @@
                 if (targetPage < 1 || targetPage > 604) return;
 
                 const prevJuz = activeJuz;
-                navigateKsuToPage(targetPage);
+                navigateToPage(targetPage);
 
                 if (delta > 0 && activeJuz > prevJuz && !juzStatus[prevJuz]) {
                     pendingConfirmJuz = prevJuz;
@@ -881,6 +868,33 @@
 
                 updatePageIndicators();
             }
+
+            // Fitur Geser Jari (Swipe) Kiri/Kanan di Mode Gambar Tajwid
+            let touchStartX = 0;
+            let touchStartY = 0;
+            tajweedViewer.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            tajweedViewer.addEventListener('touchend', (e) => {
+                if (viewMode !== 'tajweed' || isSidebarOpen) return;
+                const touchEndX = e.changedTouches[0].clientX;
+                const touchEndY = e.changedTouches[0].clientY;
+                const diffX = touchEndX - touchStartX;
+                const diffY = touchEndY - touchStartY;
+
+                // Hanya anggap swipe jika geseran horizontal > 60px dan lebih dominan dari vertikal
+                if (Math.abs(diffX) > 60 && Math.abs(diffX) > Math.abs(diffY) * 1.5) {
+                    if (diffX < 0) {
+                        changePage(1);  // Geser ke kiri -> Halaman berikutnya
+                    } else {
+                        changePage(-1); // Geser ke kanan -> Halaman sebelumnya
+                    }
+                }
+            }, { passive: true });
 
             function renderJuzGrid() {
                 juzGrid.innerHTML = '';
@@ -975,53 +989,28 @@ ${juzLines.join('\n')}
                 waReportPreview.value = text;
             }
 
-            // Event: Ganti Mode Desktop / Mobile
-            btnModeDesktop.addEventListener('click', () => {
-                if (ksuMode === 'desktop') return;
-                ksuMode = 'desktop';
+            // Event: Ganti Mode Tampilan
+            function switchViewMode(newMode) {
+                if (viewMode === newMode) return;
+                viewMode = newMode;
                 pendingConfirmJuz = null;
-                localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
+                localStorage.setItem(STORAGE_MODE_KEY, viewMode);
                 updateModeButtonsUI();
-                navigateKsuToPage(currentPage);
-                showToast(`Beralih ke Mode Desktop (Juz ${activeJuz} • Hal ${currentPage}).`);
-            });
+                navigateToPage(currentPage);
+                const label = newMode === 'tajweed' ? 'Hafs - Tajweed (Gambar)' : (newMode === 'mobile' ? 'Mobile (KSU)' : 'Desktop (KSU)');
+                showToast(`Beralih ke ${label} (Hal ${currentPage}).`);
+            }
 
-            btnModeMobile.addEventListener('click', () => {
-                if (ksuMode === 'mobile') return;
-                ksuMode = 'mobile';
-                pendingConfirmJuz = null;
-                localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
-                updateModeButtonsUI();
-                navigateKsuToPage(currentPage);
-                showToast(`Beralih ke Mode Mobile (Juz ${activeJuz} • Hal ${currentPage}).`);
-            });
+            btnModeTajweed.addEventListener('click', () => switchViewMode('tajweed'));
+            btnModeDesktop.addEventListener('click', () => switchViewMode('desktop'));
+            btnModeMobile.addEventListener('click', () => switchViewMode('mobile'));
 
-            // Event: Ganti Jenis Mushaf (Hafs Normal / Hafs - Tajweed)
-            btnMoshafHafs.addEventListener('click', () => {
-                if (ksuMoshaf === 'hafs') return;
-                ksuMoshaf = 'hafs';
-                localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
-                updateMoshafButtonsUI();
-                navigateKsuToPage(currentPage);
-                showToast('Beralih ke Mushaf Hafs Normal.');
-            });
-
-            btnMoshafTajweed.addEventListener('click', () => {
-                if (ksuMoshaf === 'tajweed') return;
-                ksuMoshaf = 'tajweed';
-                localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
-                updateMoshafButtonsUI();
-                navigateKsuToPage(currentPage);
-                showToast('Beralih ke Mushaf Hafs - Tajweed.');
-            });
-
-            // Event: Simpan & Lanjutkan Bookmark (disimpan lokal di perangkat)
+            // Event: Simpan & Lanjutkan Bookmark
             edgeBookmarkBtn.addEventListener('click', () => {
                 savedBookmark = {
                     juz: activeJuz,
                     page: currentPage,
-                    mode: ksuMode,
-                    moshaf: ksuMoshaf,
+                    mode: viewMode,
                     aya: pageStartAya[currentPage] || juzData[activeJuz].aya
                 };
                 localStorage.setItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
@@ -1031,21 +1020,13 @@ ${juzLines.join('\n')}
 
             btnResumeBookmark.addEventListener('click', () => {
                 if (!savedBookmark) return;
-
-                if (ksuMode !== savedBookmark.mode) {
-                    ksuMode = savedBookmark.mode;
-                    localStorage.setItem(STORAGE_MODE_KEY, ksuMode);
+                if (viewMode !== savedBookmark.mode) {
+                    viewMode = savedBookmark.mode;
+                    localStorage.setItem(STORAGE_MODE_KEY, viewMode);
                     updateModeButtonsUI();
                 }
-
-                if (savedBookmark.moshaf && ksuMoshaf !== savedBookmark.moshaf) {
-                    ksuMoshaf = savedBookmark.moshaf;
-                    localStorage.setItem(STORAGE_MOSHAF_KEY, ksuMoshaf);
-                    updateMoshafButtonsUI();
-                }
-
                 pendingConfirmJuz = null;
-                navigateKsuToPage(savedBookmark.page, savedBookmark.aya);
+                navigateToPage(savedBookmark.page, savedBookmark.aya);
                 updateBookmarkUI();
                 closeSidebar();
                 showToast(`Melanjutkan bacaan: Juz ${savedBookmark.juz} (Hal ${savedBookmark.page}).`);
@@ -1264,18 +1245,20 @@ ${juzLines.join('\n')}
                 if (e.key === 'Escape') {
                     if (!guideModal.classList.contains('hidden')) closeGuideModal();
                     else if (isSidebarOpen) closeSidebar();
+                } else if (viewMode === 'tajweed' && !isSidebarOpen && guideModal.classList.contains('hidden')) {
+                    if (e.key === 'ArrowRight') changePage(1);
+                    else if (e.key === 'ArrowLeft') changePage(-1);
                 }
             });
 
             // Inisialisasi Awal
             updateModeButtonsUI();
-            updateMoshafButtonsUI();
             renderUsers();
             renderJuzGrid();
             updatePageIndicators();
             updateBookmarkUI();
             generateReportText();
-            navigateKsuToPage(currentPage);
+            navigateToPage(currentPage);
             scheduleEdgeControlsFade();
             ensurePageAyaMapLoaded();
             loadDataFromSheet();
