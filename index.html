@@ -748,33 +748,37 @@
                 updateBookmarkUI();
             }
 
-            function navigateKsuToPage(pageNum, ayaRef = null) {
-                const clampedPage = Math.max(1, Math.min(604, pageNum));
-                currentPage = clampedPage;
+function navigateKsuToPage(pageNum, ayaRef = null) {
+    const clampedPage = Math.max(1, Math.min(604, pageNum));
+    currentPage = clampedPage;
 
-                for (let j = 1; j <= 30; j++) {
-                    if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
-                        activeJuz = j;
-                        break;
-                    }
-                }
+    for (let j = 1; j <= 30; j++) {
+        if (currentPage >= juzData[j].start && currentPage <= juzData[j].end) {
+            activeJuz = j;
+            break;
+        }
+    }
 
-                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
-                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
+    localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+    localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
-                const targetAya = ayaRef || juzData[activeJuz].aya;
-                let url = '';
-                if (ksuMode === 'mobile') {
-                    url = `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${targetAya}`;
-                } else {
-                    url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
-                }
+    let url = '';
+    if (ksuMode === 'mobile') {
+        // Jika membuka awal Juz (ayaRef diisi), pakai #aya=.
+        // Jika pindah halaman dengan tombol ‹ / › (ayaRef kosong), gunakan ?p= saja
+        url = ayaRef
+            ? `https://quran.ksu.edu.sa/m.php?p=${currentPage}#aya=${ayaRef}`
+            : `https://quran.ksu.edu.sa/m.php?p=${currentPage}`;
+    } else {
+        const targetAya = ayaRef || juzData[activeJuz].aya;
+        url = `https://quran.ksu.edu.sa/index.php?ui=1&l=en&p=${currentPage}#p=${currentPage}&aya=${targetAya}`;
+    }
 
-                quranFrame.src = url;
+    quranFrame.src = url;
 
-                renderJuzGrid();
-                updatePageIndicators();
-            }
+    renderJuzGrid();
+    updatePageIndicators();
+}
 
             function selectJuz(num) {
                 pendingConfirmJuz = null;
