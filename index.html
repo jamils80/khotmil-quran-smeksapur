@@ -1520,7 +1520,9 @@ ${juzLines.join('\n')}
 
             // --- FITUR TEXT-TO-SPEECH (TTS) DOA KHOTMIL QUR'AN ---
             function stopDoaTts() {
-                if ('speechSynthesis' in window) {
+                if (window.AndroidTTS && typeof window.AndroidTTS.stop === 'function') {
+                    window.AndroidTTS.stop();
+                } else if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                 }
                 if (btnTtsStopTop) {
@@ -1531,7 +1533,28 @@ ${juzLines.join('\n')}
                 if (btnTtsId) btnTtsId.innerHTML = '<i class="fas fa-volume-up text-[10px]"></i><span>Dengarkan Terjemahan</span>';
             }
 
+            // Callback dari Android saat pembacaan selesai / error
+            window.__onAndroidTtsEnd = () => stopDoaTts();
+
             function speakDoa(text, lang, activeBtn) {
+                const cleanText = text.replace(/\s+/g, ' ').trim();
+                const rate = lang === 'ar-SA' ? 0.85 : 0.95;
+
+                // 1. Jika dibuka dari dalam APK Android (pakai AndroidTTS bawaan)
+                if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+                    stopDoaTts();
+                    if (btnTtsStopTop) {
+                        btnTtsStopTop.classList.remove('hidden');
+                        btnTtsStopTop.classList.add('flex');
+                    }
+                    if (activeBtn) {
+                        activeBtn.innerHTML = '<i class="fas fa-spinner fa-spin text-[10px]"></i><span>Membaca...</span>';
+                    }
+                    window.AndroidTTS.speak(cleanText, lang, rate);
+                    return;
+                }
+
+                // 2. Jika dibuka dari Browser biasa (Chrome/Edge/Safari)
                 if (!('speechSynthesis' in window)) {
                     showToast('Browser Anda belum mendukung fitur Text-to-Speech.');
                     return;
@@ -1539,10 +1562,9 @@ ${juzLines.join('\n')}
 
                 stopDoaTts();
 
-                const cleanText = text.replace(/\s+/g, ' ').trim();
                 const utterance = new SpeechSynthesisUtterance(cleanText);
                 utterance.lang = lang;
-                utterance.rate = lang === 'ar-SA' ? 0.85 : 0.95;
+                utterance.rate = rate;
                 utterance.pitch = 1.0;
 
                 const voices = window.speechSynthesis.getVoices();
@@ -1567,21 +1589,6 @@ ${juzLines.join('\n')}
 
                 window.speechSynthesis.speak(utterance);
             }
-
-            if (btnTtsArab && doaArabText) {
-                btnTtsArab.addEventListener('click', () => {
-                    speakDoa(doaArabText.textContent, 'ar-SA', btnTtsArab);
-                });
-            }
-            if (btnTtsId && doaIdText) {
-                btnTtsId.addEventListener('click', () => {
-                    speakDoa(doaIdText.textContent, 'id-ID', btnTtsId);
-                });
-            }
-            if (btnTtsStopTop) {
-                btnTtsStopTop.addEventListener('click', stopDoaTts);
-            }
-
             // Modal Panduan & Modal Doa
             function openGuideModal() { closeSidebar(); guideModal.classList.remove('hidden'); guideModal.classList.add('flex'); }
             function closeGuideModal() { guideModal.classList.add('hidden'); guideModal.classList.remove('flex'); }
