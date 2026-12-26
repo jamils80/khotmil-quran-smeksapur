@@ -665,6 +665,15 @@
     <!-- Logika JavaScript -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            function safeJsonParse(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch {
+                    return fallback;
+                }
+            }
+
             const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMqYZRvxJsBy8FvbqWriLmNJOrTR4rdzVURukGccdvRMPDMDi9yy2_HyWZdq4OP2s/exec';
 
             const juzData = {
@@ -720,7 +729,7 @@
                 endFull: 'Kamis, 31 Desember 2026'
             };
 
-            let periodInfo = JSON.parse(localStorage.getItem(STORAGE_PERIOD_KEY)) || { ...defaultPeriod };
+            let periodInfo = safeJsonParse(STORAGE_PERIOD_KEY, { ...defaultPeriod });
             const sidebarPeriodLabel = document.getElementById('sidebar-period-label');
 
             function updatePeriodUI() {
@@ -755,7 +764,7 @@
             }
 
             const translationCache = {};
-            let pageStartAya = JSON.parse(localStorage.getItem(STORAGE_PAGE_AYA_MAP_KEY)) || { 1: "1_1", 2: "2_1", 3: "2_6" };
+            let pageStartAya = safeJsonParse(STORAGE_PAGE_AYA_MAP_KEY, { 1: "1_1", 2: "2_1", 3: "2_6" });
             for (let j = 1; j <= 30; j++) {
                 if (!pageStartAya[juzData[j].start]) pageStartAya[juzData[j].start] = juzData[j].aya;
             }
@@ -823,9 +832,9 @@
             }
             window.__retryTranslation = (p) => loadTranslationForPage(p);
 
-            let users = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || [];
-            let juzStatus = JSON.parse(localStorage.getItem(STORAGE_JUZ_KEY)) || {};
-            let juzDone = JSON.parse(localStorage.getItem(STORAGE_JUZ_DONE_KEY)) || {};
+            let users = safeJsonParse(STORAGE_USERS_KEY, []);
+            let juzStatus = safeJsonParse(STORAGE_JUZ_KEY, {});
+            let juzDone = safeJsonParse(STORAGE_JUZ_DONE_KEY, {});
             let selectedMultiJuz = new Set();
 
             Object.keys(juzStatus).forEach(k => {
@@ -838,7 +847,7 @@
             let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
             let viewMode = localStorage.getItem(STORAGE_MODE_KEY) || 'split';
             let pendingConfirmJuz = null;
-            let savedBookmark = JSON.parse(localStorage.getItem(STORAGE_BOOKMARK_KEY)) || null;
+            let savedBookmark = safeJsonParse(STORAGE_BOOKMARK_KEY, null);
 
             // Elemen DOM
             const tajweedViewer = document.getElementById('tajweed-viewer');
@@ -884,7 +893,6 @@
             const multiJuzCount = document.getElementById('multi-juz-count');
             const btnApplyMultiJuz = document.getElementById('btn-apply-multi-juz');
             const syncStatusBadge = document.getElementById('sync-status-badge');
-            const confirmJuzNum = document.getElementById('confirm-juz-num');
             const confirmJuzCount = document.getElementById('confirm-juz-count');
             const resetJuzNum = document.getElementById('reset-juz-num');
             const btnConfirmDone = document.getElementById('btn-confirm-done');
@@ -1112,7 +1120,6 @@
 
             function updatePageIndicators() {
                 const info = juzData[activeJuz];
-                if (confirmJuzNum) confirmJuzNum.textContent = activeJuz;
                 if (resetJuzNum) resetJuzNum.textContent = activeJuz;
                 if (sidebarPageInfo) sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
                 if (selectJuz) selectJuz.value = String(activeJuz);
