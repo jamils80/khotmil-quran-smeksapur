@@ -120,7 +120,7 @@
          title="Arahkan kursor atau sentuh tepi kanan untuk membuka menu">
     </div>
 
-    <!-- KONTROL TEPI KANAN RINGKAS (HANYA TAB BUKA MENU + TOMBOL KONFIRMASI SAAT SELESAI JUZ) -->
+    <!-- KONTROL TEPI KANAN RINGKAS -->
     <div id="edge-controls-wrapper"
          class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
@@ -131,13 +131,29 @@
             <span id="edge-confirm-label">Selesai Juz 1</span>
         </button>
 
-        <!-- SATU TOMBOL UTAMA BUKA SIDEBAR -->
+        <!-- TOMBOL HALAMAN BERIKUTNYA (DI ATAS TOMBOL SIDEBAR) -->
+        <button id="edge-next-btn"
+                aria-label="Halaman Berikutnya"
+                title="Halaman Berikutnya"
+                class="bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 text-white py-2.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/20 flex items-center justify-center cursor-pointer border-y border-l border-emerald-400/40 transition">
+            <i class="fas fa-chevron-up text-sm"></i>
+        </button>
+
+        <!-- TOMBOL UTAMA BUKA SIDEBAR -->
         <button id="edge-indicator-btn"
                 aria-label="Buka Menu Khotmil Qur'an"
                 title="Buka Menu Navigasi"
                 class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-l border-emerald-400/40">
             <i class="fas fa-bars text-sm"></i>
             <span class="w-1 h-4 rounded-full bg-white/80"></span>
+        </button>
+
+        <!-- TOMBOL HALAMAN SEBELUMNYA (DI BAWAH TOMBOL SIDEBAR) -->
+        <button id="edge-prev-btn"
+                aria-label="Halaman Sebelumnya"
+                title="Halaman Sebelumnya"
+                class="bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 text-white py-2.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/20 flex items-center justify-center cursor-pointer border-y border-l border-emerald-400/40 transition">
+            <i class="fas fa-chevron-down text-sm"></i>
         </button>
     </div>
 
@@ -204,7 +220,7 @@
                     </div>
                 </div>
 
-                <!-- Navigasi Halaman Cepat -->
+                <!-- Navigasi Halaman Cepat (Tetap dipertahankan di sidebar) -->
                 <div class="flex items-center gap-2 pt-0.5">
                     <button id="sidebar-prev-page" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition">
                         <i class="fas fa-chevron-left mr-1 text-[10px]"></i> Sebelum
@@ -410,7 +426,8 @@
                         </h4>
                         <ul class="list-disc pl-4 space-y-1">
                             <li>Pilih Juz <b>1–30</b> dari daftar dropdown di sidebar untuk langsung membuka awal Juz tersebut.</li>
-                            <li>Di HP, cukup <b>geser jari (swipe)</b> kiri/kanan untuk pindah halaman. Di PC/Laptop bisa gunakan tombol <b>← / →</b> di keyboard atau tombol <b>Sebelum / Lanjut</b> di sidebar.</li>
+                            <li>Gunakan tombol panah <b>Atas (Berikutnya)</b> dan <b>Bawah (Sebelumnya)</b> di samping tombol menu kanan untuk pindah halaman tanpa perlu membuka sidebar.</li>
+                            <li>Di HP, cukup <b>geser jari (swipe)</b> kiri/kanan. Di PC/Laptop bisa gunakan tombol <b>← / →</b> di keyboard atau tombol <b>Sebelum / Lanjut</b> di sidebar.</li>
                             <li>Gunakan menu <b>Pilih Banyak Juz (Ambil Juz)</b> untuk mencentang 1 atau lebih juz dan menandainya dengan nama Anda (belum selesai / tanpa emoji 🕋).</li>
                             <li>Gunakan tombol <b>Simpan</b> di sidebar untuk menandai halaman baca yang belum selesai.</li>
                         </ul>
@@ -472,6 +489,34 @@
                                 <p class="font-bold text-slate-600">Abu-abu (Tidak Dilafalkan / Melebur)</p>
                                 <p class="text-[11px] text-slate-600">Huruf yang <b>ditulis tetapi tidak dibaca</b>.</p>
                             </div>
+                        </div>
+
+                        <!-- Panduan Hamzah Washal & Alif Lam Tanpa Harakat -->
+                        <h4 class="font-bold text-emerald-800 text-xs flex items-center gap-1.5 border-b border-emerald-200 pb-1 pt-2">
+                            <i class="fas fa-spell-check"></i> Cara Membaca Hamzah Washal (ٱ) / Alif Lam Tanpa Harakat
+                        </h4>
+
+                        <div class="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1.5">
+                            <p class="font-bold text-emerald-800">1. Di Tengah Kalimat (Disambung / Washal)</p>
+                            <p class="text-[11px] text-slate-600">
+                                Huruf <b>Alif / Hamzah Washal (ٱ)</b> tidak dibaca, langsung menyambung ke huruf bertanda sukun atau tasydid di depannya.
+                            </p>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl border border-sky-200 bg-sky-50/50 space-y-1.5">
+                            <p class="font-bold text-sky-800">2. Di Awal Bacaan (Ibtida') pada Alif Lam (ٱلْ / ٱلّ)</p>
+                            <p class="text-[11px] text-slate-600">
+                                Jika langsung diikuti huruf <b>Lam (ل)</b>, maka Hamzah Washal selalu dibaca <b>Fathah (A)</b>.
+                                Contoh: <span class="font-arab text-sm font-bold">ٱلْحَمْدُ</span> dibaca <b>Al-hamdu</b>, <span class="font-arab text-sm font-bold">ٱلرَّحْمٰنِ</span> dibaca <b>Ar-rahmāni</b>.
+                            </p>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50 space-y-1.5">
+                            <p class="font-bold text-amber-800">3. Di Awal Bacaan pada Kata Kerja (Fi'il — Tanpa Lam)</p>
+                            <ul class="list-disc pl-4 text-[11px] text-slate-600 space-y-1">
+                                <li>Jika huruf ke-3 berharakat <b>Dhammah (ُ)</b>, maka dibaca <b>U</b>. Contoh: <span class="font-arab text-sm font-bold">ٱدْعُ</span> dibaca <b>Ud'u</b>.</li>
+                                <li>Jika huruf ke-3 berharakat <b>Fathah (َ)</b> atau <b>Kasrah (ِ)</b>, maka dibaca <b>I</b>. Contoh: <span class="font-arab text-sm font-bold">ٱهْدِنَا</span> dibaca <b>Ihdinā</b>, <span class="font-arab text-sm font-bold">ٱقْرَأْ</span> dibaca <b>Iqra'</b>.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -680,6 +725,8 @@
             const hoverTrigger = document.getElementById('hover-trigger');
             const edgeControlsWrapper = document.getElementById('edge-controls-wrapper');
             const edgeIndicatorBtn = document.getElementById('edge-indicator-btn');
+            const edgeNextBtn = document.getElementById('edge-next-btn');
+            const edgePrevBtn = document.getElementById('edge-prev-btn');
             const edgeConfirmBtn = document.getElementById('edge-confirm-btn');
             const edgeConfirmLabel = document.getElementById('edge-confirm-label');
 
@@ -1177,7 +1224,6 @@ ${juzLines.join('\n')}
                 generateReportText();
                 updatePageIndicators();
 
-                // Tutup panel <details> otomatis tanpa bergantung pada atribut id
                 const multiJuzDetails = btnApplyMultiJuz.closest('details');
                 if (multiJuzDetails) {
                     multiJuzDetails.removeAttribute('open');
@@ -1238,8 +1284,11 @@ ${juzLines.join('\n')}
                 confirmJuz(target);
             });
 
+            // Navigasi halaman (di dalam sidebar & di tepi kanan)
             sidebarPrevPage.addEventListener('click', () => changePage(-1));
             sidebarNextPage.addEventListener('click', () => changePage(1));
+            if (edgeNextBtn) edgeNextBtn.addEventListener('click', () => changePage(1));
+            if (edgePrevBtn) edgePrevBtn.addEventListener('click', () => changePage(-1));
 
             btnClearJuz.addEventListener('click', () => {
                 if (juzStatus[activeJuz]) {
