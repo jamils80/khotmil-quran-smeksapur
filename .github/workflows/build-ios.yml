@@ -37,13 +37,18 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap init "Khotmil Quran" "id.sch.smkn1purwoasri.khotmil" --web-dir www
-          npx cap add ios
+          npx cap add ios || true
+
+      - name: Fix iOS Minimum Deployment Target (Podfile & Xcode)
+        run: |
+          # Naikkan deployment target di Podfile menjadi iOS 15.0
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
 
       - name: Pasang icon.png sebagai Ikon iOS (.ipa)
         run: |
           APPICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
           mkdir -p "$APPICON_DIR"
-          # Ubah icon.png ke 1024x1024 RGB (tanpa alpha/transparansi agar valid untuk iOS)
           python3 - << 'EOF'
           from PIL import Image
           import json, os
@@ -74,14 +79,15 @@ jobs:
           print("Berhasil memasang AppIcon iOS 1024x1024 dari icon.png")
           EOF
 
-      - name: Sync Capacitor iOS
-        run: npx cap sync ios
+      - name: Sync Capacitor iOS & Install Pods
+        run: |
+          npx cap sync ios
 
       - name: Build unsigned iOS app with xcodebuild
         run: |
           cd ios/App
           xcodebuild \
-            -project App.xcodeproj \
+            -workspace App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
