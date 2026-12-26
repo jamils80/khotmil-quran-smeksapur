@@ -41,10 +41,12 @@ jobs:
 
       - name: Fix iOS Minimum Deployment Target (Podfile & Xcode)
         run: |
-          # Naikkan deployment target di Podfile menjadi iOS 15.0
-          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" ios/App/Podfile
-          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
-
+          # Naikkan deployment target di Podfile & Xcode menjadi iOS 16.0
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '16.0'/g" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g" ios/App/App.xcodeproj/project.pbxproj
+          echo "=== Isi Podfile ==="
+          cat ios/App/Podfile
+          
       - name: Pasang icon.png sebagai Ikon iOS (.ipa)
         run: |
           python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
