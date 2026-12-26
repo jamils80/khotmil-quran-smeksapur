@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'index.html'
+      - 'icon.png'
+      - 'icon.jpg'
       - '.github/workflows/build-exe.yml'
   workflow_dispatch:
 
@@ -23,19 +25,46 @@ jobs:
         with:
           node-version: 20
 
-      - name: Siapkan Proyek Electron
+      - name: Setup Python untuk Konversi Ikon
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Siapkan Proyek Electron & Ikon
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path electron-app | Out-Null
           New-Item -ItemType Directory -Force -Path electron-app/www | Out-Null
 
-          # Salin file HTML dan semua aset gambar/lokal yang dibutuhkan
+          # Salin file HTML dan semua aset gambar/lokal
           Copy-Item -Path "index.html" -Destination "electron-app/www/index.html" -Force
           Get-ChildItem -Path . -File | Where-Object { $_.Extension -match '\.(png|jpg|jpeg|svg|ico|css|js)$' } | ForEach-Object {
             Copy-Item -Path $_.FullName -Destination "electron-app/www/" -Force
           }
 
-          # Buat main.js untuk menjalankan jendela aplikasi Windows
+          # Konversi icon.png / icon.jpg menjadi icon.ico & icon.png (256x256)
+          python -m pip install --quiet pillow
+          @'
+          import os
+          from PIL import Image
+
+          src = None
+          for name in ["icon.png", "icon.jpg", "icon.jpeg"]:
+              if os.path.exists(name):
+                  src = name
+                  break
+
+          if src:
+              img = Image.open(src).convert("RGBA")
+              img.resize((256, 256), Image.Resampling.LANCZOS).save("electron-app/icon.png", format="PNG")
+              img.save("electron-app/icon.ico", format="ICO", sizes=[(16,16), (32,32), (48,48), (64,64), (128,128), (256,256)])
+              print(f"Ikon berhasil dibuat dari {src}")
+          else:
+              print("PERINGATAN: File icon.png / icon.jpg tidak ditemukan di root repository!")
+          '@ | Set-Content -Path "make_icon.py" -Encoding UTF8
+          python make_icon.py
+
+          # Buat main.js (termasuk ikon jendela & taskbar)
           @'
           const { app, BrowserWindow, shell } = require('electron');
           const path = require('path');
@@ -47,6 +76,7 @@ jobs:
               minWidth: 800,
               minHeight: 600,
               title: "Khotmil Qur'an - SMKN 1 Purwoasri",
+              icon: path.join(__dirname, 'icon.ico'),
               autoHideMenuBar: true,
               webPreferences: {
                 contextIsolation: true,
@@ -78,7 +108,7 @@ jobs:
           });
           '@ | Set-Content -Path "electron-app/main.js" -Encoding UTF8
 
-          # Buat package.json
+          # Buat package.json dengan konfigurasi ikon Windows
           @'
           {
             "name": "khotmil-quran-smkn1-purwoasri",
@@ -96,9 +126,12 @@ jobs:
               },
               "files": [
                 "main.js",
+                "icon.ico",
+                "icon.png",
                 "www/**/*"
               ],
               "win": {
+                "icon": "icon.ico",
                 "target": [
                   {
                     "target": "portable",
