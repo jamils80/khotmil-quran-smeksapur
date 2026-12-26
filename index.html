@@ -175,7 +175,7 @@
                 </div>
                 <div>
                     <h2 class="font-bold text-xs leading-tight">Khotmil Qur'an SMKN 1 Purwoasri</h2>
-                    <p class="text-[10px] text-emerald-100 mt-0.5">Periode 70 • 5 Des - 31 Des 2026</p>
+                    <p id="sidebar-period-label" class="text-[10px] text-emerald-100 mt-0.5">Periode 70 • 5 Des - 31 Des 2026</p>
                 </div>
             </div>
             <button id="close-sidebar-btn"
@@ -708,7 +708,51 @@
             const STORAGE_CURRENT_PAGE_KEY = 'khotmil_smeksapur_current_page';
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
             const STORAGE_PAGE_AYA_MAP_KEY = 'khotmil_page_aya_map_v1';
+            const STORAGE_PERIOD_KEY = 'khotmil_smeksapur_period_v1';
+            const RESET_PASSWORD = 'alquranku';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
+
+            const defaultPeriod = {
+                number: 70,
+                startShort: '5 Des',
+                endShort: '31 Des 2026',
+                startFull: 'Sabtu, 5 Desember 2026',
+                endFull: 'Kamis, 31 Desember 2026'
+            };
+
+            let periodInfo = JSON.parse(localStorage.getItem(STORAGE_PERIOD_KEY)) || { ...defaultPeriod };
+            const sidebarPeriodLabel = document.getElementById('sidebar-period-label');
+
+            function updatePeriodUI() {
+                if (sidebarPeriodLabel) {
+                    sidebarPeriodLabel.textContent = `Periode ${periodInfo.number} • ${periodInfo.startShort} - ${periodInfo.endShort}`;
+                }
+            }
+
+            function advancePeriodToToday() {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth();
+                const day = now.getDate();
+
+                // Tanggal terakhir pada bulan yang sedang berjalan
+                const lastDayDate = new Date(year, month + 1, 0);
+
+                const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                const namaBulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const namaBulanPanjang = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+                periodInfo = {
+                    number: (Number(periodInfo.number) || 70) + 1,
+                    startShort: `${day} ${namaBulanPendek[month]}`,
+                    endShort: `${lastDayDate.getDate()} ${namaBulanPendek[month]} ${year}`,
+                    startFull: `${namaHari[now.getDay()]}, ${day} ${namaBulanPanjang[month]} ${year}`,
+                    endFull: `${namaHari[lastDayDate.getDay()]}, ${lastDayDate.getDate()} ${namaBulanPanjang[month]} ${year}`
+                };
+
+                localStorage.setItem(STORAGE_PERIOD_KEY, JSON.stringify(periodInfo));
+                updatePeriodUI();
+            }
 
             const translationCache = {};
             let pageStartAya = JSON.parse(localStorage.getItem(STORAGE_PAGE_AYA_MAP_KEY)) || { 1: "1_1", 2: "2_1", 3: "2_6" };
@@ -1244,8 +1288,8 @@
 
 Sesibuk apapun jadikan Al Qur'an sebagai kesibukan yg utama 
 
-Periode : 70
-Sabtu, 5 Desember 2026 -  Kamis, 31 Desember 2026
+Periode : ${periodInfo.number}
+${periodInfo.startFull} -  ${periodInfo.endFull}
 
 🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠
 
@@ -1447,21 +1491,33 @@ ${juzLines.join('\n')}
             });
 
             btnClearAllJuz.addEventListener('click', async () => {
-                if (Object.keys(juzStatus).length === 0) {
-                    showToast('Semua daftar juz sudah kosong.');
-                    return;
-                }
-
                 const result = await Swal.fire({
-                    title: 'Reset Semua Laporan?',
-                    text: 'Yakin ingin menghapus SEMUA nama peserta dari daftar Juz 1–30 di laporan?',
+                    title: 'Reset Semua & Lanjut Periode?',
+                    html: `Tindakan ini akan mengosongkan seluruh daftar nama Juz 1–30 dan menaikkan ke <b>Periode ${periodInfo.number + 1}</b>.<br><br>Masukkan password untuk melanjutkan:`,
                     icon: 'warning',
+                    input: 'password',
+                    inputPlaceholder: 'Masukkan password...',
+                    inputAttributes: {
+                        autocapitalize: 'off',
+                        autocorrect: 'off'
+                    },
                     showCancelButton: true,
                     confirmButtonColor: '#dc2626',
                     cancelButtonColor: '#64748b',
                     confirmButtonText: 'Ya, Reset Semua',
                     cancelButtonText: 'Batal',
-                    reverseButtons: true
+                    reverseButtons: true,
+                    preConfirm: (value) => {
+                        if (!value) {
+                            Swal.showValidationMessage('Password wajib diisi!');
+                            return false;
+                        }
+                        if (value !== RESET_PASSWORD) {
+                            Swal.showValidationMessage('Password salah!');
+                            return false;
+                        }
+                        return true;
+                    }
                 });
 
                 if (result.isConfirmed) {
@@ -1470,18 +1526,22 @@ ${juzLines.join('\n')}
                     juzDone = {};
                     selectedMultiJuz.clear();
                     pendingConfirmJuz = null;
+
+                    advancePeriodToToday();
                     saveState();
                     sendToSheet({ action: 'resetAll' });
+
                     renderUsers();
                     renderJuzDropdown();
                     renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
+
                     Swal.fire({
                         icon: 'success',
-                        title: 'Berhasil Direset',
-                        text: 'Semua daftar nama pada laporan berhasil dikosongkan!',
-                        timer: 2000,
+                        title: `Periode ${periodInfo.number} Dimulai`,
+                        text: `Laporan berhasil direset. Jadwal: ${periodInfo.startShort} - ${periodInfo.endShort}`,
+                        timer: 2500,
                         showConfirmButton: false
                     });
                 }
@@ -1755,6 +1815,7 @@ ${juzLines.join('\n')}
             });
 
             // Inisialisasi Awal
+            updatePeriodUI();
             applyViewModeUI();
             renderUsers();
             renderJuzDropdown();
