@@ -188,13 +188,13 @@
         <!-- Konten Utama Sidebar -->
         <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
 
-            <!-- A. NAVIGASI BACAAN (COMBOBOX JUZ, MODE, HALAMAN, SIMPAN) -->
-            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
+            <!-- A. NAVIGASI BACAAN (BIRU MUDA) -->
+            <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-800">
                         <i class="fas fa-compass mr-1"></i> Navigasi & Tampilan
                     </span>
-                    <span id="sidebar-page-info" class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                    <span id="sidebar-page-info" class="text-[10px] font-bold text-amber-700 bg-white px-2 py-0.5 rounded-full border border-amber-200">
                         Hal 1 / 21
                     </span>
                 </div>
@@ -202,16 +202,16 @@
                 <!-- Combobox Pilih Juz (1 - 30) & Mode Tampilan -->
                 <div class="grid grid-cols-1 gap-2">
                     <div>
-                        <label for="select-juz" class="block text-[10px] font-semibold text-slate-500 mb-1">Pilih Juz (1 - 30)</label>
+                        <label for="select-juz" class="block text-[10px] font-semibold text-sky-700 mb-1">Pilih Juz (1 - 30)</label>
                         <select id="select-juz"
-                                class="w-full text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                                class="w-full text-xs font-semibold px-2.5 py-2 rounded-lg border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
                         </select>
                     </div>
 
                     <div>
-                        <label for="select-mode" class="block text-[10px] font-semibold text-slate-500 mb-1">Mode Tampilan Mushaf</label>
+                        <label for="select-mode" class="block text-[10px] font-semibold text-sky-700 mb-1">Mode Tampilan Mushaf</label>
                         <select id="select-mode"
-                                class="w-full text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                                class="w-full text-xs font-semibold px-2.5 py-2 rounded-lg border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
                             <option value="split">Hafs Tajweed Desktop (Split + Terjemahan)</option>
                             <option value="tajweed">Hafs Tajweed HP (Penuh)</option>
                             <option value="desktop">Desktop (KSU)</option>
@@ -222,7 +222,7 @@
 
                 <!-- Navigasi Halaman Cepat -->
                 <div class="flex items-center gap-2 pt-0.5">
-                    <button id="sidebar-prev-page" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                    <button id="sidebar-prev-page" type="button" class="flex-1 py-1.5 rounded-lg bg-white hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-sky-800 cursor-pointer transition">
                         <i class="fas fa-chevron-left mr-1 text-[10px]"></i> Sebelum
                     </button>
                     <button id="sidebar-next-page" type="button" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white cursor-pointer transition">
@@ -231,9 +231,9 @@
                 </div>
 
                 <!-- Tombol Aksi Cepat (Simpan, Doa, Panduan) -->
-                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-sky-200/70">
                     <button id="btn-sidebar-bookmark" type="button"
-                            class="py-2 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
+                            class="py-2 px-1 rounded-lg bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
                         <i id="sidebar-bookmark-icon" class="far fa-bookmark text-xs"></i>
                         <span id="sidebar-bookmark-label">Simpan</span>
                     </button>
@@ -251,7 +251,7 @@
 
                 <!-- Penanda Bookmark / Lanjutkan Bacaan Terakhir -->
                 <button id="btn-resume-bookmark" type="button"
-                        class="hidden w-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-semibold py-2 px-2.5 rounded-lg flex items-center justify-between transition cursor-pointer">
+                        class="hidden w-full bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-semibold py-2 px-2.5 rounded-lg flex items-center justify-between transition cursor-pointer">
                     <span class="flex items-center gap-1.5 truncate">
                         <i class="fas fa-bookmark text-sky-600"></i>
                         <span id="resume-bookmark-text" class="truncate">Lanjut Juz 1 (Hal 1)</span>
@@ -260,13 +260,13 @@
                 </button>
             </div>
 
-            <!-- B. DATA GURU, AMBIL MULTI-JUZ & KONFIRMASI SELESAI JUZ -->
-            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2.5">
+            <!-- B. DATA GURU, AMBIL MULTI-JUZ & KONFIRMASI SELESAI JUZ (HIJAU MUDA) -->
+            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 shadow-xs space-y-2.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                         <i class="fas fa-user-check mr-1"></i> Peserta & Status Juz
                     </span>
-                    <span id="sync-status-badge" class="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <span id="sync-status-badge" class="text-[10px] font-medium text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">
                         Aktif
                     </span>
                 </div>
@@ -274,7 +274,7 @@
                 <!-- Form Join/Gabung User Baru -->
                 <div class="flex gap-1.5">
                     <input id="input-new-user" type="text" placeholder="Ketik nama untuk gabung..."
-                           class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
+                           class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
                     <button id="btn-join-user" type="button"
                             class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0">
                         + Gabung
@@ -283,11 +283,11 @@
 
                 <!-- Combobox Pilih Guru yang Sudah Join -->
                 <select id="select-user"
-                        class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                        class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
                 </select>
 
                 <!-- PANEL MULTI-PILIH JUZ (AMBIL JUZ TANPA EMOJI KA'BAH) -->
-                <details id="multi-juz-details" class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+                <details id="multi-juz-details" class="bg-white/90 border border-emerald-200 rounded-lg p-2">
                     <summary class="text-[11px] font-bold text-emerald-700 cursor-pointer flex items-center justify-between select-none">
                         <span><i class="fas fa-tasks mr-1"></i> Pilih Banyak Juz (Ambil Juz)</span>
                         <span id="multi-juz-count" class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full">0 dipilih</span>
@@ -319,7 +319,7 @@
 
                 <div class="grid grid-cols-2 gap-1.5">
                     <button id="btn-clear-juz" type="button" title="Hapus nama pada juz yang sedang aktif saja"
-                            class="bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 text-[11px] font-semibold py-1.5 px-2 rounded-lg border border-slate-200 hover:border-amber-300 flex items-center justify-center gap-1 transition cursor-pointer">
+                            class="bg-white hover:bg-amber-50 text-slate-600 hover:text-amber-700 text-[11px] font-semibold py-1.5 px-2 rounded-lg border border-emerald-200 hover:border-amber-300 flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="fas fa-eraser"></i>
                         <span>Reset Juz <span id="reset-juz-num">1</span></span>
                     </button>
@@ -331,37 +331,37 @@
                 </div>
             </div>
 
-            <!-- C. PREVIEW & SALIN LAPORAN KHOTMIL QUR'AN (WHATSAPP) -->
-            <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs space-y-2">
+            <!-- C. PREVIEW & SALIN LAPORAN KHOTMIL QUR'AN (ORANYE MUDA) -->
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-xs space-y-2">
                 <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                        <i class="fab fa-whatsapp mr-1"></i> Laporan Khotmil
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                        <i class="fab fa-whatsapp mr-1 text-emerald-600"></i> Laporan Khotmil
                     </span>
-                    <span class="text-[10px] text-slate-500 font-medium" id="progress-count">0 / 30 Selesai</span>
+                    <span class="text-[10px] text-amber-800 font-semibold bg-white px-2 py-0.5 rounded-full border border-amber-200" id="progress-count">0 / 30 Selesai</span>
                 </div>
 
-                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="w-full h-1.5 bg-amber-200/60 rounded-full overflow-hidden">
                     <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
 
                 <!-- Input Pembaca Doa -->
-<div class="space-y-1">
-    <label for="input-doa-reader" class="block text-[10px] font-semibold text-slate-500">
-        <i class="fas fa-hands-praying mr-1 text-emerald-600"></i> Pembaca Doa
-    </label>
-    <div class="flex gap-1.5">
-        <input id="input-doa-reader" type="text" placeholder="Ketik nama pembaca doa..."
-               class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
-        <button id="btn-set-doa" type="button"
-                title="Gunakan nama peserta yang sedang dipilih"
-                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0">
-            Pakai Aktif
-        </button>
-    </div>
-</div>
+                <div class="space-y-1">
+                    <label for="input-doa-reader" class="block text-[10px] font-semibold text-amber-800">
+                        <i class="fas fa-hands-praying mr-1 text-amber-600"></i> Pembaca Doa
+                    </label>
+                    <div class="flex gap-1.5">
+                        <input id="input-doa-reader" type="text" placeholder="Ketik nama pembaca doa..."
+                               class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white select-text">
+                        <button id="btn-set-doa" type="button"
+                                title="Gunakan nama peserta yang sedang dipilih"
+                                class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0">
+                            Pakai Aktif
+                        </button>
+                    </div>
+                </div>
 
                 <textarea id="wa-report-preview" readonly
-                          class="w-full h-44 text-[10.5px] leading-relaxed font-mono p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none select-text resize-none"></textarea>
+                          class="w-full h-44 text-[10.5px] leading-relaxed font-mono p-2.5 rounded-lg border border-amber-200 bg-white text-slate-700 focus:outline-none select-text resize-none"></textarea>
 
                 <div class="grid grid-cols-3 gap-1.5">
                     <button id="copy-report-btn" type="button"
@@ -1432,29 +1432,29 @@ ${juzLines.join('\n')}
             inputNewUser.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnJoinUser.click(); });
 
             // Sinkronisasi input Pembaca Doa
-if (inputDoaReader) {
-    inputDoaReader.value = doaReader;
-    inputDoaReader.addEventListener('input', () => {
-        doaReader = inputDoaReader.value.trim();
-        safeSetItem(STORAGE_DOA_KEY, doaReader);
-        generateReportText();
-    });
-}
+            if (inputDoaReader) {
+                inputDoaReader.value = doaReader;
+                inputDoaReader.addEventListener('input', () => {
+                    doaReader = inputDoaReader.value.trim();
+                    safeSetItem(STORAGE_DOA_KEY, doaReader);
+                    generateReportText();
+                });
+            }
 
-if (btnSetDoa) {
-    btnSetDoa.addEventListener('click', () => {
-        const reader = selectUser.value;
-        if (!reader) {
-            showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
-            return;
-        }
-        doaReader = reader;
-        if (inputDoaReader) inputDoaReader.value = doaReader;
-        safeSetItem(STORAGE_DOA_KEY, doaReader);
-        generateReportText();
-        showToast(`Pembaca doa diatur ke ${reader}.`);
-    });
-}
+            if (btnSetDoa) {
+                btnSetDoa.addEventListener('click', () => {
+                    const reader = selectUser.value;
+                    if (!reader) {
+                        showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                        return;
+                    }
+                    doaReader = reader;
+                    if (inputDoaReader) inputDoaReader.value = doaReader;
+                    safeSetItem(STORAGE_DOA_KEY, doaReader);
+                    generateReportText();
+                    showToast(`Pembaca doa diatur ke ${reader}.`);
+                });
+            }
 
             // Pasang Nama Multi-Juz (Belum Selesai / Tanpa Emoji Ka'bah)
             btnApplyMultiJuz.addEventListener('click', () => {
@@ -1591,6 +1591,9 @@ if (btnSetDoa) {
                     juzDone = {};
                     selectedMultiJuz.clear();
                     pendingConfirmJuz = null;
+                    doaReader = '';
+                    if (inputDoaReader) inputDoaReader.value = '';
+                    safeSetItem(STORAGE_DOA_KEY, '');
 
                     advancePeriodToToday();
                     saveState();
@@ -1658,13 +1661,13 @@ if (btnSetDoa) {
                     }
                 }
 
-const doaMatch = rawText.match(/doa\s*[:\-]\s*(.*)/i);
-if (doaMatch && doaMatch[1].trim()) {
-    doaReader = doaMatch[1].trim();
-    if (inputDoaReader) inputDoaReader.value = doaReader;
-    safeSetItem(STORAGE_DOA_KEY, doaReader);
-    updatedCount++;
-}
+                const doaMatch = rawText.match(/doa\s*[:\-]\s*(.*)/i);
+                if (doaMatch && doaMatch[1].trim()) {
+                    doaReader = doaMatch[1].trim();
+                    if (inputDoaReader) inputDoaReader.value = doaReader;
+                    safeSetItem(STORAGE_DOA_KEY, doaReader);
+                    updatedCount++;
+                }
 
                 if (updatedCount === 0) {
                     showToast('Tidak ada data Juz baru yang ditemukan dari teks tersebut.');
