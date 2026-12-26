@@ -414,34 +414,98 @@
 
             <div class="flex-1 overflow-y-auto p-4 space-y-3 text-xs text-slate-700 leading-relaxed select-text">
                 <div id="content-guide-app" class="space-y-3">
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <!-- 1. Kontrol Tepi Kanan -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-user-plus"></i> 1. Bergabung & Memilih Nama Guru
+                            <i class="fas fa-bars"></i> 1. Membuka Menu & Navigasi Cepat (Tepi Kanan)
                         </h4>
-                        <p>Buka menu sidebar kanan, ketik nama Anda pada kolom <b>"Ketik nama untuk gabung..."</b>, lalu klik <b>+ Gabung</b>. Setelah itu pilih nama Anda pada daftar guru.</p>
+                        <p>Gunakan tombol melayang di tepi kanan layar untuk navigasi cepat tanpa harus membuka sidebar:</p>
+                        <div class="flex items-start gap-3 bg-white p-2.5 rounded-lg border border-slate-200">
+                            <img src="image_586ab3.png" alt="Kontrol Tepi Kanan" class="w-10 rounded-md border border-slate-200 shrink-0 shadow-xs">
+                            <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-600">
+                                <li><b>Panah Atas (^):</b> Pindah ke halaman <b>berikutnya</b>.</li>
+                                <li><b>Ikon Menu (☰):</b> Membuka <b>sidebar navigasi</b> lengkap.</li>
+                                <li><b>Panah Bawah (v):</b> Kembali ke halaman <b>sebelumnya</b>.</li>
+                            </ul>
+                        </div>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <!-- 2. Memilih Juz & Mode Tampilan -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-book-quran"></i> 2. Memilih Juz & Berpindah Halaman
+                            <i class="fas fa-book-quran"></i> 2. Memilih Juz, Mode Tampilan & Pindah Halaman
                         </h4>
+                        <img src="image_58763b.png" alt="Navigasi dan Tampilan" class="w-full rounded-lg border border-slate-200 shadow-xs">
                         <ul class="list-disc pl-4 space-y-1">
-                            <li>Pilih Juz <b>1–30</b> dari daftar dropdown di sidebar untuk langsung membuka awal Juz tersebut.</li>
-                            <li>Gunakan tombol panah <b>Atas (Berikutnya)</b> dan <b>Bawah (Sebelumnya)</b> di samping tombol menu kanan untuk pindah halaman tanpa perlu membuka sidebar.</li>
-                            <li>Di HP, cukup <b>geser jari (swipe)</b> kiri/kanan. Di PC/Laptop bisa gunakan tombol <b>← / →</b> di keyboard atau tombol <b>Sebelum / Lanjut</b> di sidebar.</li>
-                            <li>Gunakan menu <b>Pilih Banyak Juz (Ambil Juz)</b> untuk mencentang 1 atau lebih juz dan menandainya dengan nama Anda (belum selesai / tanpa emoji 🕋).</li>
-                            <li>Gunakan tombol <b>Simpan</b> di sidebar untuk menandai halaman baca yang belum selesai.</li>
+                            <li><b>Pilih Juz (1–30):</b> Langsung menuju halaman awal Juz yang dipilih.</li>
+                            <li><b>Mode Tampilan Mushaf:</b> Pilih antara <i>Hafs Tajweed Desktop (Split + Terjemahan)</i>, <i>Hafs Tajweed HP (Penuh)</i>, <i>Desktop (KSU)</i>, atau <i>Mobile / HP (KSU)</i>.</li>
+                            <li><b>Sebelum / Lanjut:</b> Tombol pindah halaman di dalam sidebar. Di HP juga bisa <b>geser jari (swipe)</b> kiri/kanan, dan di laptop bisa pakai tombol <b>← / →</b> di keyboard.</li>
                         </ul>
                     </div>
 
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <!-- 3. Tombol Aksi Cepat -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                         <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
-                            <i class="fas fa-columns"></i> 3. Mode Tampilan Mushaf
+                            <i class="fas fa-bolt"></i> 3. Tombol Aksi Cepat (Simpan, Doa, Panduan)
                         </h4>
+                        <img src="image_58759b.png" alt="Tombol Simpan Doa Panduan" class="w-full max-w-[300px] mx-auto block rounded-lg border border-slate-200 shadow-xs">
                         <ul class="list-disc pl-4 space-y-1">
-                            <li><b>Hafs Tajweed Desktop (Split + Terjemahan):</b> Menampilkan gambar <i>Hafs - Tajweed</i> di kiri dan terjemahan Bahasa Indonesia di kanan.</li>
-                            <li><b>Hafs Tajweed HP (Penuh):</b> Menampilkan gambar mushaf tajwid penuh memenuhi lebar layar tanpa kolom terjemahan.</li>
-                            <li><b>Desktop (KSU) / Mobile (KSU):</b> Tampilan penuh KSU lengkap dengan pemutar audio murottal.</li>
+                            <li><b>Simpan:</b> Menandai posisi halaman baca terakhir agar nanti bisa langsung dilanjutkan.</li>
+                            <li><b>Doa:</b> Membuka teks Doa Khotmil Qur'an lengkap dengan audio (TTS).</li>
+                            <li><b>Panduan:</b> Membuka kembali jendela panduan aplikasi & tajwid ini.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 4. Bergabung, Ambil Juz & Konfirmasi Selesai -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-user-check"></i> 4. Bergabung, Ambil Juz & Konfirmasi Selesai
+                        </h4>
+                        <img src="image_586e78.png" alt="Peserta dan Status Juz" class="w-full max-w-[300px] mx-auto block rounded-lg border border-slate-200 shadow-xs">
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li>Ketik nama Anda pada kolom <b>"Ketik nama untuk gabung..."</b> lalu klik <b>+ Gabung</b>.</li>
+                            <li>Pastikan nama Anda terpilih di daftar dropdown peserta.</li>
+                            <li>Centang 1 atau lebih nomor juz pada kotak <b>Pilih Banyak Juz (Ambil Juz)</b>.</li>
+                            <li>Klik <b>Pasang Nama ke Juz Terpilih</b> untuk menandai juz yang akan dibaca (belum selesai / tanpa emoji 🕋).</li>
+                            <li>Jika sudah selesai membaca, centang juz tersebut lalu klik <b>Konfirmasi Selesai Juz Terpilih</b> agar muncul tanda selesai 🕋.</li>
+                        </ol>
+                    </div>
+
+                    <!-- 5. Reset Juz / Reset Semua -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-eraser"></i> 5. Menghapus / Mereset Status Juz
+                        </h4>
+                        <img src="image_586dfd.png" alt="Tombol Reset Juz dan Reset Semua" class="w-full max-w-[300px] mx-auto block rounded-lg border border-slate-200 shadow-xs">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Reset Juz [Nomor]:</b> Menghapus nama peserta hanya pada juz yang sedang dibuka.</li>
+                            <li><b>Reset Semua:</b> Menghapus <b>seluruh</b> daftar nama peserta dari Juz 1–30 (akan muncul konfirmasi terlebih dahulu).</li>
+                        </ul>
+                    </div>
+
+                    <!-- 6. Laporan Khotmil & Sinkronisasi WhatsApp -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fab fa-whatsapp"></i> 6. Laporan Khotmil & Integrasi WhatsApp
+                        </h4>
+                        <img src="image_586b0e.png" alt="Laporan Khotmil WhatsApp" class="w-full max-w-[300px] mx-auto block rounded-lg border border-slate-200 shadow-xs">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Salin:</b> Menyalin seluruh teks laporan untuk dikirim ke grup WhatsApp.</li>
+                            <li><b>Tempel WA:</b> Menempelkan teks laporan dari WA agar status Juz 1–30 di aplikasi tersinkronisasi otomatis.</li>
+                            <li><b>Buka WA:</b> Membuka grup WhatsApp Khotmil Qur'an secara langsung.</li>
+                        </ul>
+                    </div>
+
+                    <!-- 7. Doa Khotmil Qur'an & Audio TTS -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-emerald-700 flex items-center gap-1.5">
+                            <i class="fas fa-volume-up"></i> 7. Doa Khotmil Qur'an & Pemutar Audio (TTS)
+                        </h4>
+                        <img src="image_587299.png" alt="Doa Khotmil Quran" class="w-full rounded-lg border border-slate-200 shadow-xs">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li>Klik tombol <b>Dengarkan Arab</b> untuk memutar bacaan doa dalam bahasa Arab.</li>
+                            <li>Gulir ke bawah lalu klik <b>Dengarkan Terjemahan</b> untuk mendengarkan arti doa dalam bahasa Indonesia.</li>
+                            <li>Tombol <b>Stop</b> akan muncul otomatis saat suara sedang diputar untuk menghentikan audio kapan saja.</li>
                         </ul>
                     </div>
                 </div>
@@ -1342,7 +1406,7 @@ ${juzLines.join('\n')}
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
                     juzDone[j] = true;
-                    sendToSheet({ action: 'setJuz', juz: j, reader: reader });
+                    sendToSheet({ action: 'setJuz', juz: j, reader });
                 });
 
                 selectedMultiJuz.clear();
@@ -1588,7 +1652,7 @@ ${juzLines.join('\n')}
                 window.speechSynthesis.speak(utterance);
             }
 
-            // Event Listener Tombol TTS Doa (YANG SEBELUMNYA TERHAPUS)
+            // Event Listener Tombol TTS Doa
             if (btnTtsArab && doaArabText) {
                 btnTtsArab.addEventListener('click', () => {
                     speakDoa(doaArabText.textContent, 'ar-SA', btnTtsArab);
