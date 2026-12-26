@@ -293,10 +293,10 @@
                     </div>
                 </details>
 
-                <!-- Tombol Konfirmasi Selesai Juz -->
+                <!-- Tombol Konfirmasi Selesai Juz (Mengacu ke Pilih Banyak Juz) -->
                 <button id="btn-confirm-done"
                         class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold py-2 px-3 rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
-                    <span>Konfirmasi Selesai Juz <span id="confirm-juz-num">1</span></span>
+                    <span>Konfirmasi Selesai Juz Terpilih (<span id="confirm-juz-count">0</span>)</span>
                     <span>🕋</span>
                 </button>
 
@@ -706,6 +706,7 @@
             const btnApplyMultiJuz = document.getElementById('btn-apply-multi-juz');
             const syncStatusBadge = document.getElementById('sync-status-badge');
             const confirmJuzNum = document.getElementById('confirm-juz-num');
+            const confirmJuzCount = document.getElementById('confirm-juz-count');
             const resetJuzNum = document.getElementById('reset-juz-num');
             const btnConfirmDone = document.getElementById('btn-confirm-done');
             const btnClearJuz = document.getElementById('btn-clear-juz');
@@ -889,7 +890,6 @@ function renderUsers() {
                     checkbox.addEventListener('change', () => {
                         if (checkbox.checked) selectedMultiJuz.add(i);
                         else selectedMultiJuz.delete(i);
-                        multiJuzCount.textContent = `${selectedMultiJuz.size} dipilih`;
                         renderMultiJuzGrid();
                     });
 
@@ -905,9 +905,13 @@ function renderUsers() {
                     multiJuzGrid.appendChild(label);
                 }
 
-                multiJuzCount.textContent = `${selectedMultiJuz.size} dipilih`;
+                // Perbarui badge jumlah di panel & angka di tombol Konfirmasi Selesai
+                const count = selectedMultiJuz.size;
+                if (multiJuzCount) multiJuzCount.textContent = `${count} dipilih`;
+                const confirmJuzCountEl = document.getElementById('confirm-juz-count');
+                if (confirmJuzCountEl) confirmJuzCountEl.textContent = count;
             }
-
+            
             function updateBookmarkUI() {
                 if (savedBookmark) {
                     const isCurrent = savedBookmark.page === currentPage && savedBookmark.juz === activeJuz;
@@ -1197,10 +1201,39 @@ ${juzLines.join('\n')}
                 updatePageIndicators();
                 showToast(`Alhamdulillah! Juz ${targetJuz} selesai oleh ${reader} 🕋`);
             }
-            btnConfirmDone.addEventListener('click', () => confirmJuz(activeJuz));
-            edgeConfirmBtn.addEventListener('click', () => {
-                const target = (pendingConfirmJuz && pendingConfirmJuz === activeJuz - 1) ? pendingConfirmJuz : activeJuz;
-                confirmJuz(target);
+            btnConfirmDone.addEventListener('click', () => {
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+                    return;
+                }
+                if (selectedMultiJuz.size === 0) {
+                    // Buka panel pilih banyak juz agar guru langsung bisa mencentang
+                    const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
+                    if (multiJuzDetails) multiJuzDetails.setAttribute('open', '');
+                    showToast('Centang minimal 1 juz pada "Pilih Banyak Juz" terlebih dahulu.');
+                    return;
+                }
+
+                const listJuz = Array.from(selectedMultiJuz).sort((a, b) => a - b);
+                listJuz.forEach(j => {
+                    juzStatus[j] = reader;
+                    juzDone[j] = true; // Selesai -> DENGAN emoji 🕋
+                    sendToSheet({ action: 'setJuz', juz: j, reader: reader });
+                });
+
+                selectedMultiJuz.clear();
+                saveState();
+                renderJuzDropdown();
+                renderMultiJuzGrid();
+                generateReportText();
+                updatePageIndicators();
+
+                // Tutup panel <details> otomatis
+                const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
+                if (multiJuzDetails) multiJuzDetails.removeAttribute('open');
+
+                showToast(`Alhamdulillah! Juz ${listJuz.join(', ')} selesai oleh ${reader} 🕋`);
             });
 
             sidebarPrevPage.addEventListener('click', () => changePage(-1));
