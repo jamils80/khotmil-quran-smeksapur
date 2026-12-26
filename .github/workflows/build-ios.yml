@@ -47,6 +47,7 @@ jobs:
 
       - name: Pasang icon.png sebagai Ikon iOS (.ipa)
         run: |
+          python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
           APPICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
           mkdir -p "$APPICON_DIR"
           python3 - << 'EOF'
@@ -78,7 +79,7 @@ jobs:
               json.dump(contents, f, indent=2)
           print("Berhasil memasang AppIcon iOS 1024x1024 dari icon.png")
           EOF
-
+          
       - name: Sync Capacitor iOS & Install Pods
         run: |
           npx cap sync ios
