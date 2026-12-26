@@ -35,17 +35,53 @@ jobs:
       - name: Initialize Capacitor & Add iOS platform
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap init "Khotmil Quran" "id.sch.smkn1purwoasri.khotmil" --web-dir www
           npx cap add ios
-          sed -i '' "s/platform :ios, '13.0'/platform :ios, '14.0'/g" ios/App/Podfile
-          npx cap sync ios
+
+      - name: Pasang icon.png sebagai Ikon iOS (.ipa)
+        run: |
+          APPICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$APPICON_DIR"
+          # Ubah icon.png ke 1024x1024 RGB (tanpa alpha/transparansi agar valid untuk iOS)
+          python3 - << 'EOF'
+          from PIL import Image
+          import json, os
+
+          appicon_dir = "ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          img = Image.open("icon.png").convert("RGBA")
+          bg = Image.new("RGB", img.size, (255, 255, 255))
+          bg.paste(img, mask=img.split()[3])
+          icon_1024 = bg.resize((1024, 1024), Image.LANCZOS)
+          icon_1024.save(os.path.join(appicon_dir, "AppIcon-512@2x.png"), "PNG")
+
+          contents = {
+              "images": [
+                  {
+                      "filename": "AppIcon-512@2x.png",
+                      "idiom": "universal",
+                      "platform": "ios",
+                      "size": "1024x1024"
+                  }
+              ],
+              "info": {
+                  "author": "xcode",
+                  "version": 1
+              }
+          }
+          with open(os.path.join(appicon_dir, "Contents.json"), "w") as f:
+              json.dump(contents, f, indent=2)
+          print("Berhasil memasang AppIcon iOS 1024x1024 dari icon.png")
+          EOF
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
 
       - name: Build unsigned iOS app with xcodebuild
         run: |
           cd ios/App
           xcodebuild \
-            -workspace App.xcworkspace \
+            -project App.xcodeproj \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
