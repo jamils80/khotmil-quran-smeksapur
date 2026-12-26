@@ -45,6 +45,170 @@ jobs:
           npx cap init "Khotmil Quran" "id.sch.smkn1purwoasri.khotmil" --web-dir www
           npx cap add android
 
+      - name: Pasang Native Android TTS (window.AndroidTTS)
+        run: |
+          # 1. Tambahkan <queries> TTS ke AndroidManifest.xml (wajib untuk Android 11+)
+          python3 - << 'EOF'
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              content = f.read()
+          if "android.intent.action.TTS_SERVICE" not in content:
+              tts_query = """
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.TTS_SERVICE" />
+                  </intent>
+              </queries>
+          </manifest>"""
+              content = content.replace("</manifest>", tts_query)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(content)
+              print("Berhasil menambahkan izin queries TTS ke AndroidManifest.xml")
+          EOF
+
+          # 2. Pasang MainActivity.java dengan bridge AndroidTTS
+          cat << 'EOF' > android/app/src/main/java/id/sch/smkn1purwoasri/khotmil/MainActivity.java
+          package id.sch.smkn1purwoasri.khotmil;
+
+          import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.speech.tts.UtteranceProgressListener;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+
+          import com.getcapacitor.BridgeActivity;
+
+          import java.util.ArrayList;
+          import java.util.List;
+          import java.util.Locale;
+
+          public class MainActivity extends BridgeActivity implements TextToSpeech.OnInitListener {
+              private TextToSpeech tts;
+              private boolean isTtsReady = false;
+              private String pendingText = null;
+              private String pendingLang = null;
+              private float pendingRate = 1.0f;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  tts = new TextToSpeech(this, this);
+
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      WebView webView = this.bridge.getWebView();
+                      webView.addJavascriptInterface(new AndroidTTSBridge(), "AndroidTTS");
+                  }
+              }
+
+              @Override
+              public void onInit(int status) {
+                  if (status == TextToSpeech.SUCCESS) {
+                      isTtsReady = true;
+                      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                          @Override
+                          public void onStart(String utteranceId) {}
+
+                          @Override
+                          public void onDone(String utteranceId) {
+                              if ("END_OF_SPEECH".equals(utteranceId)) {
+                                  notifyJsTtsEnd();
+                              }
+                          }
+
+                          @Override
+                          public void onError(String utteranceId) {
+                              notifyJsTtsEnd();
+                          }
+                      });
+
+                      if (pendingText != null) {
+                          speakChunks(pendingText, pendingLang, pendingRate);
+                          pendingText = null;
+                      }
+                  }
+              }
+
+              private void notifyJsTtsEnd() {
+                  runOnUiThread(() -> {
+                      if (bridge != null && bridge.getWebView() != null) {
+                          bridge.getWebView().evaluateJavascript(
+                              "if(window.__onAndroidTtsEnd){window.__onAndroidTtsEnd();}", null
+                          );
+                      }
+                  });
+              }
+
+              private void speakChunks(String text, String langTag, float rate) {
+                  if (tts == null || !isTtsReady) {
+                      pendingText = text;
+                      pendingLang = langTag;
+                      pendingRate = rate;
+                      return;
+                  }
+
+                  Locale locale = Locale.forLanguageTag(langTag != null ? langTag : "id-ID");
+                  int langResult = tts.setLanguage(locale);
+                  if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                      runOnUiThread(() -> Toast.makeText(
+                          MainActivity.this,
+                          "Paket suara " + langTag + " belum terpasang di HP ini.",
+                          Toast.LENGTH_LONG
+                      ).show());
+                      notifyJsTtsEnd();
+                      return;
+                  }
+
+                  tts.setSpeechRate(rate > 0 ? rate : 1.0f);
+                  tts.stop();
+
+                  // Pecah teks panjang menjadi potongan <= 3500 karakter agar tidak gagal di Android TTS
+                  List<String> chunks = new ArrayList<>();
+                  int maxLen = 3500;
+                  String remaining = text.trim();
+                  while (remaining.length() > maxLen) {
+                      int splitAt = remaining.lastIndexOf('.', maxLen);
+                      if (splitAt <= 0) splitAt = remaining.lastIndexOf(' ', maxLen);
+                      if (splitAt <= 0) splitAt = maxLen;
+                      chunks.add(remaining.substring(0, splitAt + 1).trim());
+                      remaining = remaining.substring(splitAt + 1).trim();
+                  }
+                  if (!remaining.isEmpty()) chunks.add(remaining);
+
+                  for (int i = 0; i < chunks.size(); i++) {
+                      int queueMode = (i == 0) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                      String uttId = (i == chunks.size() - 1) ? "END_OF_SPEECH" : ("CHUNK_" + i);
+                      tts.speak(chunks.get(i), queueMode, null, uttId);
+                  }
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (tts != null) {
+                      tts.stop();
+                      tts.shutdown();
+                  }
+                  super.onDestroy();
+              }
+
+              public class AndroidTTSBridge {
+                  @JavascriptInterface
+                  public void speak(String text, String lang, float rate) {
+                      runOnUiThread(() -> speakChunks(text, lang, rate));
+                  }
+
+                  @JavascriptInterface
+                  public void stop() {
+                      runOnUiThread(() -> {
+                          if (tts != null) {
+                              tts.stop();
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+
       - name: Pasang icon.png sebagai Ikon APK (Launcher & Adaptive)
         run: |
           # Hapus ikon adaptive bawaan Capacitor agar icon.png dipakai penuh
