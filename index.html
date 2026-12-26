@@ -221,7 +221,7 @@
                     </div>
                 </div>
 
-                <!-- Navigasi Halaman Cepat (Tetap dipertahankan di sidebar) -->
+                <!-- Navigasi Halaman Cepat -->
                 <div class="flex items-center gap-2 pt-0.5">
                     <button id="sidebar-prev-page" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition">
                         <i class="fas fa-chevron-left mr-1 text-[10px]"></i> Sebelum
@@ -720,7 +720,6 @@
             let juzDone = JSON.parse(localStorage.getItem(STORAGE_JUZ_DONE_KEY)) || {};
             let selectedMultiJuz = new Set();
 
-            // Sinkronisasi awal untuk data lama yang sudah ada tapi belum punya flag juzDone
             Object.keys(juzStatus).forEach(k => {
                 if (typeof juzDone[k] === 'undefined' && juzStatus[k]) {
                     juzDone[k] = true;
@@ -983,7 +982,6 @@
                     multiJuzGrid.appendChild(label);
                 }
 
-                // Perbarui badge jumlah di panel & angka di tombol Konfirmasi Selesai
                 const count = selectedMultiJuz.size;
                 if (multiJuzCount) multiJuzCount.textContent = `${count} dipilih`;
                 if (confirmJuzCount) confirmJuzCount.textContent = count;
@@ -1036,8 +1034,8 @@
             let tajweedRetryTimer = null;
             let tajweedCountdownInterval = null;
             let tajweedRetryCount = 0;
-            const TAJWEED_RETRY_DELAY = 5; // jeda auto-refresh dalam detik
-            const TAJWEED_MAX_RETRY = 5;   // batas maksimal percobaan otomatis
+            const TAJWEED_RETRY_DELAY = 5;
+            const TAJWEED_MAX_RETRY = 5;
 
             function clearTajweedRetryTimers() {
                 clearTimeout(tajweedRetryTimer);
@@ -1293,7 +1291,7 @@ ${juzLines.join('\n')}
                 const listJuz = Array.from(selectedMultiJuz).sort((a, b) => a - b);
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
-                    juzDone[j] = false; // Belum selesai -> TANPA emoji 🕋
+                    juzDone[j] = false;
                     sendToSheet({ action: 'setJuz', juz: j, reader: reader });
                 });
 
@@ -1317,7 +1315,7 @@ ${juzLines.join('\n')}
                 const reader = selectUser.value;
                 if (!reader) { showToast('Pilih atau tambahkan nama guru terlebih dahulu.'); openSidebar(); return; }
                 juzStatus[targetJuz] = reader;
-                juzDone[targetJuz] = true; // Selesai -> DENGAN emoji 🕋
+                juzDone[targetJuz] = true;
                 pendingConfirmJuz = null;
                 saveState();
                 sendToSheet({ action: 'setJuz', juz: targetJuz, reader });
@@ -1343,7 +1341,7 @@ ${juzLines.join('\n')}
                 const listJuz = Array.from(selectedMultiJuz).sort((a, b) => a - b);
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
-                    juzDone[j] = true; // Selesai -> DENGAN emoji 🕋
+                    juzDone[j] = true;
                     sendToSheet({ action: 'setJuz', juz: j, reader: reader });
                 });
 
@@ -1589,6 +1587,22 @@ ${juzLines.join('\n')}
 
                 window.speechSynthesis.speak(utterance);
             }
+
+            // Event Listener Tombol TTS Doa (YANG SEBELUMNYA TERHAPUS)
+            if (btnTtsArab && doaArabText) {
+                btnTtsArab.addEventListener('click', () => {
+                    speakDoa(doaArabText.textContent, 'ar-SA', btnTtsArab);
+                });
+            }
+            if (btnTtsId && doaIdText) {
+                btnTtsId.addEventListener('click', () => {
+                    speakDoa(doaIdText.textContent, 'id-ID', btnTtsId);
+                });
+            }
+            if (btnTtsStopTop) {
+                btnTtsStopTop.addEventListener('click', stopDoaTts);
+            }
+
             // Modal Panduan & Modal Doa
             function openGuideModal() { closeSidebar(); guideModal.classList.remove('hidden'); guideModal.classList.add('flex'); }
             function closeGuideModal() { guideModal.classList.add('hidden'); guideModal.classList.remove('flex'); }
