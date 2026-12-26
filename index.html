@@ -61,7 +61,7 @@
                     <p class="text-sm font-bold text-slate-700">Gagal memuat gambar halaman</p>
                     <p class="text-xs text-slate-500 mt-1 mb-1">Koneksi ke server KSU terputus sementara.</p>
                     <p id="tajweed-retry-text" class="text-[11px] font-semibold text-emerald-700 mb-4"></p>
-                    <button id="btn-retry-tajweed"
+                    <button id="btn-retry-tajweed" type="button"
                             class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl cursor-pointer transition">
                         <i class="fas fa-rotate-right mr-1"></i> Coba Lagi
                     </button>
@@ -126,14 +126,14 @@
          class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
         <!-- TOMBOL KONFIRMASI SELESAI JUZ (Hanya muncul otomatis di akhir juz) -->
-        <button id="edge-confirm-btn"
+        <button id="edge-confirm-btn" type="button"
                 class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
             <span>🕋</span>
             <span id="edge-confirm-label">Selesai Juz 1</span>
         </button>
 
         <!-- TOMBOL HALAMAN BERIKUTNYA (DI ATAS TOMBOL SIDEBAR) -->
-        <button id="edge-next-btn"
+        <button id="edge-next-btn" type="button"
                 aria-label="Halaman Berikutnya"
                 title="Halaman Berikutnya"
                 class="bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 text-white py-2.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/20 flex items-center justify-center cursor-pointer border-y border-l border-emerald-400/40 transition">
@@ -141,7 +141,7 @@
         </button>
 
         <!-- TOMBOL UTAMA BUKA SIDEBAR -->
-        <button id="edge-indicator-btn"
+        <button id="edge-indicator-btn" type="button"
                 aria-label="Buka Menu Khotmil Qur'an"
                 title="Buka Menu Navigasi"
                 class="bg-emerald-600/95 hover:bg-emerald-600 text-white py-3.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/25 flex flex-col items-center gap-1.5 cursor-pointer border-y border-l border-emerald-400/40">
@@ -150,7 +150,7 @@
         </button>
 
         <!-- TOMBOL HALAMAN SEBELUMNYA (DI BAWAH TOMBOL SIDEBAR) -->
-        <button id="edge-prev-btn"
+        <button id="edge-prev-btn" type="button"
                 aria-label="Halaman Sebelumnya"
                 title="Halaman Sebelumnya"
                 class="bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 text-white py-2.5 px-2.5 rounded-l-xl shadow-lg shadow-emerald-950/20 flex items-center justify-center cursor-pointer border-y border-l border-emerald-400/40 transition">
@@ -178,7 +178,7 @@
                     <p id="sidebar-period-label" class="text-[10px] text-emerald-100 mt-0.5">Periode 70 • 5 Des - 31 Des 2026</p>
                 </div>
             </div>
-            <button id="close-sidebar-btn"
+            <button id="close-sidebar-btn" type="button"
                     aria-label="Tutup Sidebar"
                     class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
                 <i class="fas fa-times text-xs"></i>
@@ -199,7 +199,7 @@
                     </span>
                 </div>
 
-                <!-- Combobox Pilih Juz (1 - 30) & Tombol Sebelum/Lanjut -->
+                <!-- Combobox Pilih Juz (1 - 30) & Mode Tampilan -->
                 <div class="grid grid-cols-1 gap-2">
                     <div>
                         <label for="select-juz" class="block text-[10px] font-semibold text-slate-500 mb-1">Pilih Juz (1 - 30)</label>
@@ -208,7 +208,6 @@
                         </select>
                     </div>
 
-                    <!-- Combobox Mode Tampilan -->
                     <div>
                         <label for="select-mode" class="block text-[10px] font-semibold text-slate-500 mb-1">Mode Tampilan Mushaf</label>
                         <select id="select-mode"
@@ -223,27 +222,27 @@
 
                 <!-- Navigasi Halaman Cepat -->
                 <div class="flex items-center gap-2 pt-0.5">
-                    <button id="sidebar-prev-page" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition">
+                    <button id="sidebar-prev-page" type="button" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer transition">
                         <i class="fas fa-chevron-left mr-1 text-[10px]"></i> Sebelum
                     </button>
-                    <button id="sidebar-next-page" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white cursor-pointer transition">
+                    <button id="sidebar-next-page" type="button" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white cursor-pointer transition">
                         Lanjut <i class="fas fa-chevron-right ml-1 text-[10px]"></i>
                     </button>
                 </div>
 
                 <!-- Tombol Aksi Cepat (Simpan, Doa, Panduan) -->
                 <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-100">
-                    <button id="btn-sidebar-bookmark"
+                    <button id="btn-sidebar-bookmark" type="button"
                             class="py-2 px-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
                         <i id="sidebar-bookmark-icon" class="far fa-bookmark text-xs"></i>
                         <span id="sidebar-bookmark-label">Simpan</span>
                     </button>
-                    <button id="btn-sidebar-doa"
+                    <button id="btn-sidebar-doa" type="button"
                             class="py-2 px-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
                         <i class="fas fa-hands-praying text-xs"></i>
                         <span>Doa</span>
                     </button>
-                    <button id="open-guide-btn"
+                    <button id="open-guide-btn" type="button"
                             class="py-2 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-semibold flex flex-col items-center gap-1 cursor-pointer transition">
                         <i class="fas fa-circle-question text-xs"></i>
                         <span>Panduan</span>
@@ -251,7 +250,7 @@
                 </div>
 
                 <!-- Penanda Bookmark / Lanjutkan Bacaan Terakhir -->
-                <button id="btn-resume-bookmark"
+                <button id="btn-resume-bookmark" type="button"
                         class="hidden w-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[11px] font-semibold py-2 px-2.5 rounded-lg flex items-center justify-between transition cursor-pointer">
                     <span class="flex items-center gap-1.5 truncate">
                         <i class="fas fa-bookmark text-sky-600"></i>
@@ -276,7 +275,7 @@
                 <div class="flex gap-1.5">
                     <input id="input-new-user" type="text" placeholder="Ketik nama untuk gabung..."
                            class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
-                    <button id="btn-join-user"
+                    <button id="btn-join-user" type="button"
                             class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0">
                         + Gabung
                     </button>
@@ -304,7 +303,7 @@
                             <!-- Diisi otomatis oleh JavaScript -->
                         </div>
 
-                        <button id="btn-apply-multi-juz"
+                        <button id="btn-apply-multi-juz" type="button"
                                 class="w-full bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold py-1.5 px-2 rounded-lg transition cursor-pointer">
                             <i class="fas fa-tag mr-1"></i> Pasang Nama ke Juz Terpilih
                         </button>
@@ -312,19 +311,19 @@
                 </details>
 
                 <!-- Tombol Konfirmasi Selesai Juz (Mengacu ke Pilih Banyak Juz) -->
-                <button id="btn-confirm-done"
+                <button id="btn-confirm-done" type="button"
                         class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold py-2 px-3 rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
                     <span>Konfirmasi Selesai Juz Terpilih (<span id="confirm-juz-count">0</span>)</span>
                     <span>🕋</span>
                 </button>
 
                 <div class="grid grid-cols-2 gap-1.5">
-                    <button id="btn-clear-juz" title="Hapus nama pada juz yang sedang aktif saja"
+                    <button id="btn-clear-juz" type="button" title="Hapus nama pada juz yang sedang aktif saja"
                             class="bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 text-[11px] font-semibold py-1.5 px-2 rounded-lg border border-slate-200 hover:border-amber-300 flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="fas fa-eraser"></i>
                         <span>Reset Juz <span id="reset-juz-num">1</span></span>
                     </button>
-                    <button id="btn-clear-all-juz" title="Hapus SEMUA daftar nama pada laporan (Juz 1–30)"
+                    <button id="btn-clear-all-juz" type="button" title="Hapus SEMUA daftar nama pada laporan (Juz 1–30)"
                             class="bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 text-[11px] font-semibold py-1.5 px-2 rounded-lg border border-red-200 flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="fas fa-trash-alt"></i>
                         <span>Reset Semua</span>
@@ -349,18 +348,18 @@
                           class="w-full h-44 text-[10.5px] leading-relaxed font-mono p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none select-text resize-none"></textarea>
 
                 <div class="grid grid-cols-3 gap-1.5">
-                    <button id="copy-report-btn"
+                    <button id="copy-report-btn" type="button"
                             class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="far fa-copy"></i>
                         <span>Salin</span>
                     </button>
-                    <button id="paste-report-btn"
+                    <button id="paste-report-btn" type="button"
                             title="Tempel laporan dari WhatsApp untuk sinkronisasi otomatis"
                             class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="far fa-clipboard"></i>
                         <span>Tempel WA</span>
                     </button>
-                    <button id="open-wa-popup-btn"
+                    <button id="open-wa-popup-btn" type="button"
                             class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg flex items-center justify-center gap-1 transition cursor-pointer">
                         <i class="fab fa-whatsapp text-xs"></i>
                         <span>Buka WA</span>
@@ -395,18 +394,18 @@
                         <p class="text-[10px] text-emerald-100">Khotmil Qur'an SMKN 1 Purwoasri</p>
                     </div>
                 </div>
-                <button id="close-guide-btn"
+                <button id="close-guide-btn" type="button"
                         class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer transition">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
 
             <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 gap-1 shrink-0">
-                <button id="tab-guide-app"
+                <button id="tab-guide-app" type="button"
                         class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white cursor-pointer transition">
                     <i class="fas fa-circle-info mr-1"></i> Penggunaan Aplikasi
                 </button>
-                <button id="tab-guide-tajweed"
+                <button id="tab-guide-tajweed" type="button"
                         class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200 cursor-pointer transition">
                     <i class="fas fa-book-reader mr-1"></i> Panduan Baca
                 </button>
@@ -588,7 +587,7 @@
             </div>
 
             <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
-                <button id="ok-guide-btn"
+                <button id="ok-guide-btn" type="button"
                         class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-xl cursor-pointer transition">
                     Tutup Panduan
                 </button>
@@ -608,7 +607,7 @@
                         <p class="text-[10px] text-emerald-100">Teks Arab & Terjemahan Bahasa Indonesia</p>
                     </div>
                 </div>
-                <button id="close-doa-btn"
+                <button id="close-doa-btn" type="button"
                         class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer transition">
                     <i class="fas fa-times text-xs"></i>
                 </button>
@@ -648,13 +647,13 @@
                         </button>
                     </div>
                     <p id="doa-id-text" class="text-xs leading-relaxed text-slate-700 text-justify">
-                        Ya Allah, Tuhan kami. Ya Tuhan kami, terimalah amalan kami, sesungguhnya Engkaulah Yang Maha Mendengar lagi Maha Mengetahui. Terimalah taubat kami, wahai Tuan kami, sesungguhnya Engkaulah Yang Maha Penerima Taubat lagi Maha Penyayang. Berilah petunjuk kepadaku, serta berilah hidayah dan taufik kepada kami menuju jalan yang <em>haq</em> dan jalan yang lurus dengan perantara berkah khatam Al-Qur’an yang agung, juga dengan perantara kemuliaan kekasih dan utusan-Mu yang terhormat. Maafkan kami, wahai Yang Maha Pemurah; maafkan kami, wahai Yang Maha Penyayang. Ampuni dosa-dosa kami dengan perantara Keutamaan dan Kepemurahan-Mu, wahai Yang Maha Pemurah dari semua pemurah dan Maha Penyayang dari semua penyayang. Ya Allah, hiasilah kami dengan hiasan khatam Al-Qur’an. Muliakanlah kami dengan kemuliaan khatam Al-Qur’an. Berilah kami kehormataan dengan kehormatan khatam Al-Qur’an. Berilah kami pakaian dengan pakaian khatam Al-Qur’an. Masukkan kami ke surga bersama Al-Qur’an. Lindungi kami dari setiap bala dunia dan siksa akhirat dengan perantara khatam Al-Qur’an. Dan berilah rahmat kepada seluruh umat Nabi Muhammad dengan perantara khatam Al-Qur’an. Ya Allah, jadikanlah Al-Qur’an sebagai teman kami di dunia, sebagai penyejuk di dalam kubur, sebagai syafaat di hari kiamat, sebagai cahaya di atas shirath, sebagai kawan menuju surga, sebagai pelindung dan pembatas dari neraka, sebagai bukti dan imam terhadap semua kebaikan, dengan perantara Keutamaan, Kedermawanan, dan Kepemurahan-Mu, wahai Yang Maha Penyayang dari semua penyayang. Ya Allah, berikanlah kami hasil manis dengan perantara setiap huruf dalam Al-Qur’an, berikanlah kemuliaan dengan perantara setiap kata dalam Al-Qur’an, berikanlah kebahagiaan dengan perantara setiap ayat dalam Al-Qur’an, berilah keselamatan dengan perantara setiap surat dalam Al-Qur’an, dan berilah balasan dengan perantara setiap juz dalam Al-Qur’an. Semoga Allah melimpahkan rahmat ta‘dhim kepada Nabi Muhammad beserta keluarganya yang suci lagi bersih. Ya Allah, berilah pertolongan kepada pemimpin kami, yakni pemimpin kaum muslimin. Berilah pertolongan kepada menteri-menteri, wakil-wakil, dan tentara-tentara muslim hingga hari akhir. Dan tetapkanlah keselamatan dan kesehatan kepada kami dan kepada orang-orang yang beribadah haji, kepada orang-orang yang berjihad (di jalan Allah), kepada para musafir, dan kepada seluruh umat Nabi Muhammad yang tinggal di darat maupun di laut-Mu. Ya Allah, sampaikanlah pahala bacaan Al-Qur’an kami dan sampaikanlah cahaya lantunan Al-Qur’an kami kepada ruh Nabi kita Nabi Muhammad ﷺ, dan juga kepada ruh anak-anak, istri-istri, dan sahabat-sahabat beliau—semoga Allah meridhai mereka semuanya. Dan juga kepada ruh-ruh bapak-bapak kami, ibu-ibu kami, putra-putra kami, putri-putri kami, saudara-saudara kami, saudari-saudari kami, teman-teman kami, guru-guru kami, kerabat-kerabat kami, syekh-syekh kami, orang-orang yang memiliki hak atas kami, dan juga kepada seluruh mukmin dan mukminat, muslim dan muslimat, baik yang masih hidup ataupun yang sudah meninggal, dengan perantara rahmat-Mu, wahai Yang Maha Penyayang dari semua penyayang. Semoga Allah memberikan balasan kebaikan kepada Nabi Muhammad ﷺ atas jasa-jasa beliau kepada kita dengan balasan yang layak beliau terima. Mahasuci Tuhanmu Yang Maha Mulia dari apa yang mereka sifatkan. Kesejahteraan semoga dilimpahkan atas para rasul. Segala puji bagi Allah Tuhan seluruh alam. Amin...
+                        Ya Allah, Tuhan kami. Ya Tuhan kami, terimalah amalan kami, sesungguhnya Engkaulah Yang Maha Mendengar lagi Maha Mengetahui. Terimalah taubat kami, wahai Tuan kami, sesungguhnya Engkaulah Yang Maha Penerima Taubat lagi Maha Penyayang. Berilah petunjuk kepadaku, serta berilah hidayah dan taufik kepada kami menuju jalan yang <em>haq</em> dan jalan yang lurus dengan perantara berkah khatam Al-Qur’an yang agung, juga dengan perantara kemuliaan kekasih dan utusan-Mu yang terhormat. Maafkan kami, wahai Yang Maha Pemurah; maafkan kami, wahai Yang Maha Penyayang. Ampuni dosa-dosa kami dengan perantara Keutamaan dan Kepemurahan-Mu, wahai Yang Maha Pemurah dari semua pemurah dan Maha Penyayang dari semua penyayang. Ya Allah, hiasilah kami dengan hiasan khatam Al-Qur’an. Muliakanlah kami dengan kemuliaan khatam Al-Qur’an. Berilah kami kehormatan dengan kehormatan khatam Al-Qur’an. Berilah kami pakaian dengan pakaian khatam Al-Qur’an. Masukkan kami ke surga bersama Al-Qur’an. Lindungi kami dari setiap bala dunia dan siksa akhirat dengan perantara khatam Al-Qur’an. Dan berilah rahmat kepada seluruh umat Nabi Muhammad dengan perantara khatam Al-Qur’an. Ya Allah, jadikanlah Al-Qur’an sebagai teman kami di dunia, sebagai penyejuk di dalam kubur, sebagai syafaat di hari kiamat, sebagai cahaya di atas shirath, sebagai kawan menuju surga, sebagai pelindung dan pembatas dari neraka, sebagai bukti dan imam terhadap semua kebaikan, dengan perantara Keutamaan, Kedermawanan, dan Kepemurahan-Mu, wahai Yang Maha Penyayang dari semua penyayang. Ya Allah, berikanlah kami hasil manis dengan perantara setiap huruf dalam Al-Qur’an, berikanlah kemuliaan dengan perantara setiap kata dalam Al-Qur’an, berikanlah kebahagiaan dengan perantara setiap ayat dalam Al-Qur’an, berilah keselamatan dengan perantara setiap surat dalam Al-Qur’an, dan berilah balasan dengan perantara setiap juz dalam Al-Qur’an. Semoga Allah melimpahkan rahmat ta‘dhim kepada Nabi Muhammad beserta keluarganya yang suci lagi bersih. Ya Allah, berilah pertolongan kepada pemimpin kami, yakni pemimpin kaum muslimin. Berilah pertolongan kepada menteri-menteri, wakil-wakil, dan tentara-tentara muslim hingga hari akhir. Dan tetapkanlah keselamatan dan kesehatan kepada kami dan kepada orang-orang yang beribadah haji, kepada orang-orang yang berjihad (di jalan Allah), kepada para musafir, dan kepada seluruh umat Nabi Muhammad yang tinggal di darat maupun di laut-Mu. Ya Allah, sampaikanlah pahala bacaan Al-Qur’an kami dan sampaikanlah cahaya lantunan Al-Qur’an kami kepada ruh Nabi kita Nabi Muhammad ﷺ, dan juga kepada ruh anak-anak, istri-istri, dan sahabat-sahabat beliau—semoga Allah meridhai mereka semuanya. Dan juga kepada ruh-ruh bapak-bapak kami, ibu-ibu kami, putra-putra kami, putri-putri kami, saudara-saudara kami, saudari-saudari kami, teman-teman kami, guru-guru kami, kerabat-kerabat kami, syekh-syekh kami, orang-orang yang memiliki hak atas kami, dan juga kepada seluruh mukmin dan mukminat, muslim dan muslimat, baik yang masih hidup ataupun yang sudah meninggal, dengan perantara rahmat-Mu, wahai Yang Maha Penyayang dari semua penyayang. Semoga Allah memberikan balasan kebaikan kepada Nabi Muhammad ﷺ atas jasa-jasa beliau kepada kita dengan balasan yang layak beliau terima. Mahasuci Tuhanmu Yang Maha Mulia dari apa yang mereka sifatkan. Kesejahteraan semoga dilimpahkan atas para rasul. Segala puji bagi Allah Tuhan seluruh alam. Amin...
                     </p>
                 </div>
             </div>
 
             <div class="p-3 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
-                <button id="ok-doa-btn"
+                <button id="ok-doa-btn" type="button"
                         class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-xl cursor-pointer transition">
                     Tutup Doa
                 </button>
@@ -672,6 +671,23 @@
                 } catch {
                     return fallback;
                 }
+            }
+
+            function safeSetItem(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch {
+                    // Abaikan jika penyimpanan browser penuh / dibatasi mode privat
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             }
 
             const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwMqYZRvxJsBy8FvbqWriLmNJOrTR4rdzVURukGccdvRMPDMDi9yy2_HyWZdq4OP2s/exec';
@@ -744,7 +760,6 @@
                 const month = now.getMonth();
                 const day = now.getDate();
 
-                // Tanggal terakhir pada bulan yang sedang berjalan
                 const lastDayDate = new Date(year, month + 1, 0);
 
                 const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -759,7 +774,7 @@
                     endFull: `${namaHari[lastDayDate.getDay()]}, ${lastDayDate.getDate()} ${namaBulanPanjang[month]} ${year}`
                 };
 
-                localStorage.setItem(STORAGE_PERIOD_KEY, JSON.stringify(periodInfo));
+                safeSetItem(STORAGE_PERIOD_KEY, JSON.stringify(periodInfo));
                 updatePeriodUI();
             }
 
@@ -782,9 +797,9 @@
                             });
                         });
                         pageStartAya = map;
-                        localStorage.setItem(STORAGE_PAGE_AYA_MAP_KEY, JSON.stringify(pageStartAya));
+                        safeSetItem(STORAGE_PAGE_AYA_MAP_KEY, JSON.stringify(pageStartAya));
                     }
-                } catch (err) {
+                } catch {
                     console.log('Gagal memuat pemetaan halaman otomatis.');
                 }
             }
@@ -812,20 +827,20 @@
                             const surahName = ayah.surah ? ayah.surah.englishName : '';
                             if (surahName && surahName !== lastSurah) {
                                 lastSurah = surahName;
-                                html += `<div class="pt-2 pb-1 border-b border-emerald-200/80 mb-2"><span class="text-xs font-bold text-emerald-800">QS. ${surahName}</span></div>`;
+                                html += `<div class="pt-2 pb-1 border-b border-emerald-200/80 mb-2"><span class="text-xs font-bold text-emerald-800">QS. ${escapeHtml(surahName)}</span></div>`;
                             }
-                            html += `<p class="leading-relaxed text-slate-700 text-[13.5px]"><span class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 mr-1.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">${ayah.numberInSurah}</span>${ayah.text}</p>`;
+                            html += `<p class="leading-relaxed text-slate-700 text-[13.5px]"><span class="inline-flex items-center justify-center min-w-[24px] h-5 px-1.5 mr-1.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">${ayah.numberInSurah}</span>${escapeHtml(ayah.text)}</p>`;
                         });
                         translationCache[pageNum] = html;
                         translationContent.innerHTML = html;
                         translationContent.scrollTop = 0;
                     } else throw new Error('Format data tidak sesuai');
-                } catch (err) {
+                } catch {
                     translationContent.innerHTML = `
                         <div class="text-center py-10 text-slate-500 space-y-2">
                             <i class="fas fa-wifi text-amber-500 text-2xl"></i>
                             <p class="text-xs font-medium">Gagal memuat terjemahan Bahasa Indonesia.</p>
-                            <button onclick="window.__retryTranslation(${pageNum})" class="px-3 py-1.5 bg-emerald-600 text-white text-xs rounded-lg cursor-pointer">Coba Lagi</button>
+                            <button type="button" onclick="window.__retryTranslation(${pageNum})" class="px-3 py-1.5 bg-emerald-600 text-white text-xs rounded-lg cursor-pointer">Coba Lagi</button>
                         </div>
                     `;
                 }
@@ -843,8 +858,8 @@
                 }
             });
 
-            let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY)) || 1;
-            let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY)) || 1;
+            let activeJuz = parseInt(localStorage.getItem(STORAGE_ACTIVE_JUZ_KEY), 10) || 1;
+            let currentPage = parseInt(localStorage.getItem(STORAGE_CURRENT_PAGE_KEY), 10) || 1;
             let viewMode = localStorage.getItem(STORAGE_MODE_KEY) || 'split';
             let pendingConfirmJuz = null;
             let savedBookmark = safeJsonParse(STORAGE_BOOKMARK_KEY, null);
@@ -889,6 +904,7 @@
             const inputNewUser = document.getElementById('input-new-user');
             const btnJoinUser = document.getElementById('btn-join-user');
             const selectUser = document.getElementById('select-user');
+            const multiJuzDetails = document.getElementById('multi-juz-details');
             const multiJuzGrid = document.getElementById('multi-juz-grid');
             const multiJuzCount = document.getElementById('multi-juz-count');
             const btnApplyMultiJuz = document.getElementById('btn-apply-multi-juz');
@@ -930,19 +946,23 @@
 
             let hideTimeout = null;
             let edgeHideTimeout = null;
+            let toastTimeout = null;
             let isSidebarOpen = false;
             let waPopupWindow = null;
 
             function showToast(msg) {
+                clearTimeout(toastTimeout);
                 toastMessage.textContent = msg;
                 toast.classList.remove('-translate-y-24', 'opacity-0');
-                setTimeout(() => { toast.classList.add('-translate-y-24', 'opacity-0'); }, 3000);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('-translate-y-24', 'opacity-0');
+                }, 3000);
             }
 
             function saveState() {
-                localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
-                localStorage.setItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
-                localStorage.setItem(STORAGE_JUZ_DONE_KEY, JSON.stringify(juzDone));
+                safeSetItem(STORAGE_USERS_KEY, JSON.stringify(users));
+                safeSetItem(STORAGE_JUZ_KEY, JSON.stringify(juzStatus));
+                safeSetItem(STORAGE_JUZ_DONE_KEY, JSON.stringify(juzDone));
             }
 
             async function loadDataFromSheet() {
@@ -966,7 +986,7 @@
                     generateReportText();
                     updatePageIndicators();
                     syncStatusBadge.textContent = 'Tersinkron';
-                } catch (err) {
+                } catch {
                     syncStatusBadge.textContent = 'Mode Lokal';
                 }
             }
@@ -979,7 +999,7 @@
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify(payload)
                     });
-                } catch (err) {
+                } catch {
                     showToast('Gagal menyimpan ke Google Sheet.');
                 }
             }
@@ -1035,7 +1055,7 @@
                     selectUser.innerHTML = `<option value="">-- Belum ada peserta --</option>`;
                     return;
                 }
-                selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
+                selectUser.innerHTML = users.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
                 if (users.includes(currentVal)) selectUser.value = currentVal;
             }
 
@@ -1046,7 +1066,7 @@
                     const reader = juzStatus[i];
                     const isDone = Boolean(juzDone[i]);
                     const label = reader
-                        ? `Juz ${i} (Hal ${info.start}–${info.end}) • ${reader}${isDone ? ' 🕋' : ''}`
+                        ? `Juz ${i} (Hal ${info.start}–${info.end}) • ${escapeHtml(reader)}${isDone ? ' 🕋' : ''}`
                         : `Juz ${i} (Hal ${info.start}–${info.end})`;
                     html += `<option value="${i}" ${i === activeJuz ? 'selected' : ''}>${label}</option>`;
                 }
@@ -1217,8 +1237,8 @@
                         break;
                     }
                 }
-                localStorage.setItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
-                localStorage.setItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
+                safeSetItem(STORAGE_ACTIVE_JUZ_KEY, activeJuz);
+                safeSetItem(STORAGE_CURRENT_PAGE_KEY, currentPage);
 
                 if (viewMode === 'split' || viewMode === 'tajweed') {
                     clearTimeout(ksuRetryTimer);
@@ -1342,7 +1362,7 @@ ${juzLines.join('\n')}
                 if (viewMode === newMode) return;
                 viewMode = newMode;
                 pendingConfirmJuz = null;
-                localStorage.setItem(STORAGE_MODE_KEY, viewMode);
+                safeSetItem(STORAGE_MODE_KEY, viewMode);
                 applyViewModeUI();
                 navigateToPage(currentPage);
                 const labelMap = {
@@ -1357,7 +1377,7 @@ ${juzLines.join('\n')}
             // Bookmark
             btnSidebarBookmark.addEventListener('click', () => {
                 savedBookmark = { juz: activeJuz, page: currentPage, mode: viewMode, aya: pageStartAya[currentPage] || juzData[activeJuz].aya };
-                localStorage.setItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
+                safeSetItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
                 updateBookmarkUI();
                 showToast(`Posisi baca disimpan: Juz ${activeJuz} (Hal ${currentPage}).`);
             });
@@ -1365,7 +1385,7 @@ ${juzLines.join('\n')}
                 if (!savedBookmark) return;
                 if (viewMode !== savedBookmark.mode) {
                     viewMode = savedBookmark.mode;
-                    localStorage.setItem(STORAGE_MODE_KEY, viewMode);
+                    safeSetItem(STORAGE_MODE_KEY, viewMode);
                     applyViewModeUI();
                 }
                 pendingConfirmJuz = null;
@@ -1417,11 +1437,7 @@ ${juzLines.join('\n')}
                 generateReportText();
                 updatePageIndicators();
 
-                const multiJuzDetails = btnApplyMultiJuz.closest('details');
-                if (multiJuzDetails) {
-                    multiJuzDetails.removeAttribute('open');
-                }
-
+                if (multiJuzDetails) multiJuzDetails.removeAttribute('open');
                 showToast(`Juz ${listJuz.join(', ')} dilabeli ${reader} (belum selesai).`);
             });
 
@@ -1447,7 +1463,6 @@ ${juzLines.join('\n')}
                     return;
                 }
                 if (selectedMultiJuz.size === 0) {
-                    const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
                     if (multiJuzDetails) multiJuzDetails.setAttribute('open', '');
                     showToast('Centang minimal 1 juz pada "Pilih Banyak Juz" terlebih dahulu.');
                     return;
@@ -1467,9 +1482,7 @@ ${juzLines.join('\n')}
                 generateReportText();
                 updatePageIndicators();
 
-                const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
                 if (multiJuzDetails) multiJuzDetails.removeAttribute('open');
-
                 showToast(`Alhamdulillah! Juz ${listJuz.join(', ')} selesai oleh ${reader} 🕋`);
             });
             edgeConfirmBtn.addEventListener('click', () => {
@@ -1556,8 +1569,14 @@ ${juzLines.join('\n')}
 
             copyReportBtn.addEventListener('click', async () => {
                 const text = waReportPreview.value;
-                try { await navigator.clipboard.writeText(text); showToast('Laporan disalin! Siap ditempel ke WhatsApp.'); }
-                catch { waReportPreview.select(); document.execCommand('copy'); showToast('Laporan disalin!'); }
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast('Laporan disalin! Siap ditempel ke WhatsApp.');
+                } catch {
+                    waReportPreview.select();
+                    document.execCommand('copy');
+                    showToast('Laporan disalin!');
+                }
             });
 
             function parseAndApplyWaReport(rawText) {
@@ -1616,12 +1635,12 @@ ${juzLines.join('\n')}
                 try {
                     const text = await navigator.clipboard.readText();
                     parseAndApplyWaReport(text);
-                } catch (err) {
+                } catch {
                     const { value: manualText } = await Swal.fire({
                         title: 'Tempel Laporan WhatsApp',
                         input: 'textarea',
                         inputLabel: 'Salin laporan dari WA lalu tempel di kolom bawah ini:',
-                        inputPlaceholder: 'Paste teks laporan Khotmil Qur\'an di sini...',
+                        inputPlaceholder: "Paste teks laporan Khotmil Qur'an di sini...",
                         inputAttributes: {
                             'aria-label': 'Tempel teks laporan WhatsApp'
                         },
@@ -1662,14 +1681,12 @@ ${juzLines.join('\n')}
                 if (btnTtsId) btnTtsId.innerHTML = '<i class="fas fa-volume-up text-[10px]"></i><span>Dengarkan Terjemahan</span>';
             }
 
-            // Callback dari Android saat pembacaan selesai / error
             window.__onAndroidTtsEnd = () => stopDoaTts();
 
             function speakDoa(text, lang, activeBtn) {
                 const cleanText = text.replace(/\s+/g, ' ').trim();
                 const rate = lang === 'ar-SA' ? 0.85 : 0.95;
 
-                // 1. Jika dibuka dari dalam APK Android (pakai AndroidTTS bawaan)
                 if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
                     stopDoaTts();
                     if (btnTtsStopTop) {
@@ -1683,7 +1700,6 @@ ${juzLines.join('\n')}
                     return;
                 }
 
-                // 2. Jika dibuka dari Browser biasa (Chrome/Edge/Safari)
                 if (!('speechSynthesis' in window)) {
                     showToast('Browser Anda belum mendukung fitur Text-to-Speech.');
                     return;
@@ -1719,7 +1735,6 @@ ${juzLines.join('\n')}
                 window.speechSynthesis.speak(utterance);
             }
 
-            // Event Listener Tombol TTS Doa
             if (btnTtsArab && doaArabText) {
                 btnTtsArab.addEventListener('click', () => {
                     speakDoa(doaArabText.textContent, 'ar-SA', btnTtsArab);
@@ -1811,11 +1826,12 @@ ${juzLines.join('\n')}
             backdrop.addEventListener('click', closeSidebar);
 
             document.addEventListener('keydown', (e) => {
+                const tag = e.target ? e.target.tagName : '';
                 if (e.key === 'Escape') {
                     if (!guideModal.classList.contains('hidden')) closeGuideModal();
                     else if (!doaModal.classList.contains('hidden')) closeDoaModal();
                     else if (isSidebarOpen) closeSidebar();
-                } else if ((viewMode === 'split' || viewMode === 'tajweed') && !isSidebarOpen && guideModal.classList.contains('hidden') && doaModal.classList.contains('hidden')) {
+                } else if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && (viewMode === 'split' || viewMode === 'tajweed') && !isSidebarOpen && guideModal.classList.contains('hidden') && doaModal.classList.contains('hidden')) {
                     if (e.key === 'ArrowRight') changePage(1);
                     else if (e.key === 'ArrowLeft') changePage(-1);
                 }
