@@ -344,6 +344,22 @@
                     <div id="progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
 
+                <!-- Input Pembaca Doa -->
+<div class="space-y-1">
+    <label for="input-doa-reader" class="block text-[10px] font-semibold text-slate-500">
+        <i class="fas fa-hands-praying mr-1 text-emerald-600"></i> Pembaca Doa
+    </label>
+    <div class="flex gap-1.5">
+        <input id="input-doa-reader" type="text" placeholder="Ketik nama pembaca doa..."
+               class="flex-1 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white select-text">
+        <button id="btn-set-doa" type="button"
+                title="Gunakan nama peserta yang sedang dipilih"
+                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition cursor-pointer shrink-0">
+            Pakai Aktif
+        </button>
+    </div>
+</div>
+
                 <textarea id="wa-report-preview" readonly
                           class="w-full h-44 text-[10.5px] leading-relaxed font-mono p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none select-text resize-none"></textarea>
 
@@ -734,6 +750,8 @@
             const STORAGE_BOOKMARK_KEY = 'khotmil_smeksapur_bookmark';
             const STORAGE_PAGE_AYA_MAP_KEY = 'khotmil_page_aya_map_v1';
             const STORAGE_PERIOD_KEY = 'khotmil_smeksapur_period_v1';
+            const STORAGE_DOA_KEY = 'khotmil_smeksapur_doa_v70';
+            let doaReader = localStorage.getItem(STORAGE_DOA_KEY) || '';
             const RESET_PASSWORD = 'alquranku';
             const waGroupUrl = 'https://chat.whatsapp.com/KivChOMZOl83f3FPoRSekx';
 
@@ -918,6 +936,8 @@
             const progressCount = document.getElementById('progress-count');
             const progressBar = document.getElementById('progress-bar');
             const waReportPreview = document.getElementById('wa-report-preview');
+            const inputDoaReader = document.getElementById('input-doa-reader');
+            const btnSetDoa = document.getElementById('btn-set-doa');
             const copyReportBtn = document.getElementById('copy-report-btn');
             const openWaPopupBtn = document.getElementById('open-wa-popup-btn');
             const pasteReportBtn = document.getElementById('paste-report-btn');
@@ -1339,7 +1359,7 @@ Wabil Khusus:
 *Kholas/Selesai :*🕋
 ${juzLines.join('\n')}
 
- Doa : 
+ Doa : ${doaReader} 
 
 🕌🌠🕌🌠🕌🌠🕌🌠🕌🌠
 
@@ -1410,6 +1430,31 @@ ${juzLines.join('\n')}
                 showToast(`${name} berhasil bergabung!`);
             });
             inputNewUser.addEventListener('keydown', (e) => { if (e.key === 'Enter') btnJoinUser.click(); });
+
+            // Sinkronisasi input Pembaca Doa
+if (inputDoaReader) {
+    inputDoaReader.value = doaReader;
+    inputDoaReader.addEventListener('input', () => {
+        doaReader = inputDoaReader.value.trim();
+        safeSetItem(STORAGE_DOA_KEY, doaReader);
+        generateReportText();
+    });
+}
+
+if (btnSetDoa) {
+    btnSetDoa.addEventListener('click', () => {
+        const reader = selectUser.value;
+        if (!reader) {
+            showToast('Pilih atau tambahkan nama guru terlebih dahulu.');
+            return;
+        }
+        doaReader = reader;
+        if (inputDoaReader) inputDoaReader.value = doaReader;
+        safeSetItem(STORAGE_DOA_KEY, doaReader);
+        generateReportText();
+        showToast(`Pembaca doa diatur ke ${reader}.`);
+    });
+}
 
             // Pasang Nama Multi-Juz (Belum Selesai / Tanpa Emoji Ka'bah)
             btnApplyMultiJuz.addEventListener('click', () => {
@@ -1612,6 +1657,14 @@ ${juzLines.join('\n')}
                         }
                     }
                 }
+
+const doaMatch = rawText.match(/doa\s*[:\-]\s*(.*)/i);
+if (doaMatch && doaMatch[1].trim()) {
+    doaReader = doaMatch[1].trim();
+    if (inputDoaReader) inputDoaReader.value = doaReader;
+    safeSetItem(STORAGE_DOA_KEY, doaReader);
+    updatedCount++;
+}
 
                 if (updatedCount === 0) {
                     showToast('Tidak ada data Juz baru yang ditemukan dari teks tersebut.');
