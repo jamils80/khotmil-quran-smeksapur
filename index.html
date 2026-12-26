@@ -71,6 +71,7 @@
                     <img id="tajweed-img"
                          src=""
                          alt="Halaman Mushaf Tajwid"
+                         referrerpolicy="no-referrer"
                          class="w-full max-w-4xl h-auto block rounded-lg shadow-md bg-white border border-amber-900/15"
                          draggable="false">
                 </div>
@@ -836,15 +837,15 @@
                 }
             }
 
-function renderUsers() {
-    const currentVal = selectUser.value;
-    if (users.length === 0) {
-        selectUser.innerHTML = `<option value="">-- Belum ada peserta --</option>`;
-        return;
-    }
-    selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
-    if (users.includes(currentVal)) selectUser.value = currentVal;
-}
+            function renderUsers() {
+                const currentVal = selectUser.value;
+                if (users.length === 0) {
+                    selectUser.innerHTML = `<option value="">-- Belum ada peserta --</option>`;
+                    return;
+                }
+                selectUser.innerHTML = users.map(name => `<option value="${name}">${name}</option>`).join('');
+                if (users.includes(currentVal)) selectUser.value = currentVal;
+            }
 
             function renderJuzDropdown() {
                 let html = '';
@@ -908,8 +909,7 @@ function renderUsers() {
                 // Perbarui badge jumlah di panel & angka di tombol Konfirmasi Selesai
                 const count = selectedMultiJuz.size;
                 if (multiJuzCount) multiJuzCount.textContent = `${count} dipilih`;
-                const confirmJuzCountEl = document.getElementById('confirm-juz-count');
-                if (confirmJuzCountEl) confirmJuzCountEl.textContent = count;
+                if (confirmJuzCount) confirmJuzCount.textContent = count;
             }
             
             function updateBookmarkUI() {
@@ -929,10 +929,10 @@ function renderUsers() {
 
             function updatePageIndicators() {
                 const info = juzData[activeJuz];
-                confirmJuzNum.textContent = activeJuz;
-                resetJuzNum.textContent = activeJuz;
-                sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
-                selectJuz.value = String(activeJuz);
+                if (confirmJuzNum) confirmJuzNum.textContent = activeJuz;
+                if (resetJuzNum) resetJuzNum.textContent = activeJuz;
+                if (sidebarPageInfo) sidebarPageInfo.textContent = `Hal ${currentPage} / ${info.end}`;
+                if (selectJuz) selectJuz.value = String(activeJuz);
 
                 const isJustEnteredNextJuz = pendingConfirmJuz && pendingConfirmJuz === (activeJuz - 1) && !juzDone[pendingConfirmJuz];
                 const isLastPageOfJuz = currentPage >= info.end && !juzDone[activeJuz];
@@ -1208,7 +1208,6 @@ ${juzLines.join('\n')}
                     return;
                 }
                 if (selectedMultiJuz.size === 0) {
-                    // Buka panel pilih banyak juz agar guru langsung bisa mencentang
                     const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
                     if (multiJuzDetails) multiJuzDetails.setAttribute('open', '');
                     showToast('Centang minimal 1 juz pada "Pilih Banyak Juz" terlebih dahulu.');
@@ -1229,11 +1228,14 @@ ${juzLines.join('\n')}
                 generateReportText();
                 updatePageIndicators();
 
-                // Tutup panel <details> otomatis
                 const multiJuzDetails = btnConfirmDone.closest('div').querySelector('details');
                 if (multiJuzDetails) multiJuzDetails.removeAttribute('open');
 
                 showToast(`Alhamdulillah! Juz ${listJuz.join(', ')} selesai oleh ${reader} 🕋`);
+            });
+            edgeConfirmBtn.addEventListener('click', () => {
+                const target = (pendingConfirmJuz && pendingConfirmJuz === activeJuz - 1) ? pendingConfirmJuz : activeJuz;
+                confirmJuz(target);
             });
 
             sidebarPrevPage.addEventListener('click', () => changePage(-1));
@@ -1272,14 +1274,14 @@ ${juzLines.join('\n')}
                 });
 
                 if (result.isConfirmed) {
-                    users = []; // Kosongkan daftar peserta juga
+                    users = [];
                     juzStatus = {};
                     juzDone = {};
                     selectedMultiJuz.clear();
                     pendingConfirmJuz = null;
                     saveState();
                     sendToSheet({ action: 'resetAll' });
-                    renderUsers(); // Perbarui dropdown peserta
+                    renderUsers();
                     renderJuzDropdown();
                     renderMultiJuzGrid();
                     generateReportText();
@@ -1306,7 +1308,6 @@ ${juzLines.join('\n')}
                     return;
                 }
 
-                // Mencocokkan pola: "Juz 1 : Nama 🕋" atau "Juz 1: Nama"
                 const regex = /juz\s*(\d{1,2})\s*[:\-]\s*(.*)/gi;
                 let match;
                 let updatedCount = 0;
@@ -1322,7 +1323,6 @@ ${juzLines.join('\n')}
                     const readerName = rawVal.replace(/🕋/g, '').trim();
                     if (!readerName) continue;
 
-                    // Hanya perbarui jika nama atau status selesai berbeda
                     if (juzStatus[juzNum] !== readerName || Boolean(juzDone[juzNum]) !== hasKaaba) {
                         juzStatus[juzNum] = readerName;
                         juzDone[juzNum] = hasKaaba;
