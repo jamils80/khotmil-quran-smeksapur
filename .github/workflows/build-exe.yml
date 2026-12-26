@@ -1,0 +1,129 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - '.github/workflows/build-exe.yml'
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Siapkan Proyek Electron
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path electron-app | Out-Null
+          New-Item -ItemType Directory -Force -Path electron-app/www | Out-Null
+
+          # Salin file HTML dan semua aset gambar/lokal yang dibutuhkan
+          Copy-Item -Path "index.html" -Destination "electron-app/www/index.html" -Force
+          Get-ChildItem -Path . -File | Where-Object { $_.Extension -match '\.(png|jpg|jpeg|svg|ico|css|js)$' } | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination "electron-app/www/" -Force
+          }
+
+          # Buat main.js untuk menjalankan jendela aplikasi Windows
+          @'
+          const { app, BrowserWindow, shell } = require('electron');
+          const path = require('path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1280,
+              height: 800,
+              minWidth: 800,
+              minHeight: 600,
+              title: "Khotmil Qur'an - SMKN 1 Purwoasri",
+              autoHideMenuBar: true,
+              webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false
+              }
+            });
+
+            win.loadFile(path.join(__dirname, 'www', 'index.html'));
+
+            // Buka link eksternal (seperti grup WhatsApp) di browser default Windows
+            win.webContents.setWindowOpenHandler(({ url }) => {
+              if (url.startsWith('http')) {
+                shell.openExternal(url);
+                return { action: 'deny' };
+              }
+              return { action: 'allow' };
+            });
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on('activate', () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          '@ | Set-Content -Path "electron-app/main.js" -Encoding UTF8
+
+          # Buat package.json
+          @'
+          {
+            "name": "khotmil-quran-smkn1-purwoasri",
+            "version": "1.0.0",
+            "description": "Aplikasi Khotmil Qur'an SMKN 1 Purwoasri",
+            "main": "main.js",
+            "scripts": {
+              "build": "electron-builder --win portable"
+            },
+            "build": {
+              "appId": "com.smkn1purwoasri.khotmilquran",
+              "productName": "Khotmil Quran SMKN 1 Purwoasri",
+              "directories": {
+                "output": "dist"
+              },
+              "files": [
+                "main.js",
+                "www/**/*"
+              ],
+              "win": {
+                "target": [
+                  {
+                    "target": "portable",
+                    "arch": ["x64"]
+                  }
+                ]
+              },
+              "portable": {
+                "artifactName": "Khotmil-Quran-SMKN1-Purwoasri.exe"
+              }
+            }
+          }
+          '@ | Set-Content -Path "electron-app/package.json" -Encoding UTF8
+
+      - name: Install Electron & Electron Builder
+        working-directory: electron-app
+        run: npm install --save-dev electron electron-builder
+
+      - name: Build File .exe (Portable)
+        working-directory: electron-app
+        run: npm run build
+
+      - name: Upload Artifact (.exe)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Khotmil-Quran-Windows-EXE
+          path: electron-app/dist/*.exe
+          if-no-files-found: error
