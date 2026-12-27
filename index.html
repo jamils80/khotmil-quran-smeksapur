@@ -1143,20 +1143,27 @@
                 if (confirmJuzCount) confirmJuzCount.textContent = count;
             }
             
-            function updateBookmarkUI() {
-                if (savedBookmark) {
-                    const isCurrent = savedBookmark.page === currentPage && savedBookmark.juz === activeJuz;
-                    sidebarBookmarkIcon.className = isCurrent ? 'fas fa-bookmark text-xs text-amber-500' : 'far fa-bookmark text-xs';
-                    sidebarBookmarkLabel.textContent = isCurrent ? 'Tersimpan' : 'Simpan';
-                    btnResumeBookmark.classList.remove('hidden');
-                    const modeMap = { split: 'Split', tajweed: 'Tajwid', mobile: 'HP', desktop: 'Desktop' };
-                    resumeBookmarkText.textContent = `Lanjut Juz ${savedBookmark.juz} (Hal ${savedBookmark.page} • ${modeMap[savedBookmark.mode] || 'Tajwid'})`;
-                } else {
-                    sidebarBookmarkIcon.className = 'far fa-bookmark text-xs';
-                    sidebarBookmarkLabel.textContent = 'Simpan';
-                    btnResumeBookmark.classList.add('hidden');
-                }
-            }
+function updateBookmarkUI() {
+    if (savedBookmark) {
+        const isSameJuz = Number(savedBookmark.juz) === Number(activeJuz);
+        const isCurrent = savedBookmark.page === currentPage && isSameJuz;
+
+        sidebarBookmarkIcon.className = isCurrent ? 'fas fa-bookmark text-xs text-amber-500' : 'far fa-bookmark text-xs';
+        sidebarBookmarkLabel.textContent = isCurrent ? 'Tersimpan' : 'Simpan';
+
+        if (isSameJuz) {
+            btnResumeBookmark.classList.remove('hidden');
+            const modeMap = { split: 'Split', tajweed: 'Tajwid', mobile: 'HP', desktop: 'Desktop' };
+            resumeBookmarkText.textContent = `Lanjut Juz ${savedBookmark.juz} (Hal ${savedBookmark.page} • ${modeMap[savedBookmark.mode] || 'Tajwid'})`;
+        } else {
+            btnResumeBookmark.classList.add('hidden');
+        }
+    } else {
+        sidebarBookmarkIcon.className = 'far fa-bookmark text-xs';
+        sidebarBookmarkLabel.textContent = 'Simpan';
+        btnResumeBookmark.classList.add('hidden');
+    }
+}
 
             // REVISI: Tombol Selesai Juz HANYA tampil setelah masuk ke halaman awal juz berikutnya
             function updatePageIndicators() {
@@ -1483,7 +1490,7 @@ ${juzLines.join('\n')}
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
                     juzDone[j] = false;
-                    sendToSheet({ action: 'setJuz', juz: j, reader: reader, done: true });
+                    sendToSheet({ action: 'setJuz', juz: j, reader: reader, done: false });
                 });
 
                 selectedMultiJuz.clear();
@@ -1528,7 +1535,7 @@ ${juzLines.join('\n')}
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
                     juzDone[j] = true;
-                    sendToSheet({ action: 'setJuz', juz: j, reader });
+                    sendToSheet({ action: 'setJuz', juz: j, reader: reader, done: true });
                 });
 
                 selectedMultiJuz.clear();
