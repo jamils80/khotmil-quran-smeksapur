@@ -1613,20 +1613,27 @@ ${juzLines.join('\n')}
                     if (inputDoaReader) inputDoaReader.value = '';
                     safeSetItem(STORAGE_DOA_KEY, '');
 
+                    // Hapus bookmark lokal di browser/HP
+                    savedBookmark = null;
+                    try { localStorage.removeItem(STORAGE_BOOKMARK_KEY); } catch {}
+
                     advancePeriodToToday();
                     saveState();
-                    sendToSheet({ action: 'resetAll' });
+
+                    // Kirim data periode baru ke Google Sheet (Config) & trigger hapus Bookmarks
+                    sendToSheet({ action: 'resetAll', period: periodInfo });
 
                     renderUsers();
                     renderJuzDropdown();
                     renderMultiJuzGrid();
                     generateReportText();
                     updatePageIndicators();
+                    updateBookmarkUI();
 
                     Swal.fire({
                         icon: 'success',
                         title: `Periode ${periodInfo.number} Dimulai`,
-                        text: `Laporan berhasil direset. Jadwal: ${periodInfo.startShort} - ${periodInfo.endShort}`,
+                        text: `Laporan & bookmark berhasil direset. Jadwal: ${periodInfo.startShort} - ${periodInfo.endShort}`,
                         timer: 2500,
                         showConfirmButton: false
                     });
