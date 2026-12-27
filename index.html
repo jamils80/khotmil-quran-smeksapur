@@ -1483,7 +1483,7 @@ ${juzLines.join('\n')}
                 listJuz.forEach(j => {
                     juzStatus[j] = reader;
                     juzDone[j] = false;
-                    sendToSheet({ action: 'setJuz', juz: j, reader: reader });
+                    sendToSheet({ action: 'setJuz', juz: j, reader: reader, done: true });
                 });
 
                 selectedMultiJuz.clear();
@@ -1663,7 +1663,7 @@ ${juzLines.join('\n')}
                         juzStatus[juzNum] = readerName;
                         juzDone[juzNum] = hasKaaba;
                         updatedCount++;
-                        updatesToSheet.push({ juz: juzNum, reader: readerName });
+                        updatesToSheet.push({ juz: juzNum, reader: readerName, done: hasKaaba });
 
                         if (!users.includes(readerName)) {
                             users.push(readerName);
@@ -1693,7 +1693,7 @@ ${juzLines.join('\n')}
                 updatePageIndicators();
 
                 newUsersAdded.forEach(name => sendToSheet({ action: 'addUser', name }));
-                updatesToSheet.forEach(item => sendToSheet({ action: 'setJuz', juz: item.juz, reader: item.reader }));
+                updatesToSheet.forEach(item => sendToSheet({ action: 'setJuz', juz: item.juz, reader: item.reader, done: item.done }));
 
                 showToast(`Berhasil! ${updatedCount} Juz diperbarui dari laporan WA.`);
             }
