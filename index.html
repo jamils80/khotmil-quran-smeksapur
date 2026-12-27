@@ -773,12 +773,9 @@
             }
 
             function advancePeriodToToday() {
-                const now = new Date();
-                const year = now.getFullYear();
-                const month = now.getMonth();
-                const day = now.getDate();
-
-                const lastDayDate = new Date(year, month + 1, 0);
+                const startDate = new Date();
+                const endDate = new Date(startDate);
+                endDate.setDate(startDate.getDate() + 28);
 
                 const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
                 const namaBulanPendek = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -786,22 +783,16 @@
 
                 periodInfo = {
                     number: (Number(periodInfo.number) || 70) + 1,
-                    startShort: `${day} ${namaBulanPendek[month]}`,
-                    endShort: `${lastDayDate.getDate()} ${namaBulanPendek[month]} ${year}`,
-                    startFull: `${namaHari[now.getDay()]}, ${day} ${namaBulanPanjang[month]} ${year}`,
-                    endFull: `${namaHari[lastDayDate.getDay()]}, ${lastDayDate.getDate()} ${namaBulanPanjang[month]} ${year}`
+                    startShort: `${startDate.getDate()} ${namaBulanPendek[startDate.getMonth()]}`,
+                    endShort: `${endDate.getDate()} ${namaBulanPendek[endDate.getMonth()]} ${endDate.getFullYear()}`,
+                    startFull: `${namaHari[startDate.getDay()]}, ${startDate.getDate()} ${namaBulanPanjang[startDate.getMonth()]} ${startDate.getFullYear()}`,
+                    endFull: `${namaHari[endDate.getDay()]}, ${endDate.getDate()} ${namaBulanPanjang[endDate.getMonth()]} ${endDate.getFullYear()}`
                 };
 
                 safeSetItem(STORAGE_PERIOD_KEY, JSON.stringify(periodInfo));
                 updatePeriodUI();
             }
-
-            const translationCache = {};
-            let pageStartAya = safeJsonParse(STORAGE_PAGE_AYA_MAP_KEY, { 1: "1_1", 2: "2_1", 3: "2_6" });
-            for (let j = 1; j <= 30; j++) {
-                if (!pageStartAya[juzData[j].start]) pageStartAya[juzData[j].start] = juzData[j].aya;
-            }
-
+            
             async function ensurePageAyaMapLoaded() {
                 if (pageStartAya[604] && Object.keys(pageStartAya).length >= 604) return;
                 try {
