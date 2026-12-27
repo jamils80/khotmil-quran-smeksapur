@@ -121,11 +121,11 @@
          title="Arahkan kursor atau sentuh tepi kanan untuk membuka menu">
     </div>
 
-    <!-- KONTROL TEPI KANAN RINGKAS -->
+    <!-- KONTROL TEPI KANAN RINGKAS (AUTO-HIDE) -->
     <div id="edge-controls-wrapper"
          class="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex flex-col items-end gap-2 transition-all duration-500">
 
-        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Hanya muncul otomatis di akhir juz) -->
+        <!-- TOMBOL KONFIRMASI SELESAI JUZ (Hanya muncul di halaman awal juz berikutnya) -->
         <button id="edge-confirm-btn" type="button"
                 class="hidden bg-amber-500 hover:bg-amber-600 active:scale-95 text-white py-2.5 px-3 rounded-l-xl shadow-xl shadow-amber-950/30 flex items-center gap-2 text-xs font-bold border-y border-l border-amber-300/60 cursor-pointer animate-bounce">
             <span>🕋</span>
@@ -1158,6 +1158,7 @@
                 }
             }
 
+            // REVISI: Tombol Selesai Juz HANYA tampil setelah masuk ke halaman awal juz berikutnya
             function updatePageIndicators() {
                 const info = juzData[activeJuz];
                 if (resetJuzNum) resetJuzNum.textContent = activeJuz;
@@ -1165,18 +1166,11 @@
                 if (selectJuz) selectJuz.value = String(activeJuz);
 
                 const isJustEnteredNextJuz = pendingConfirmJuz && pendingConfirmJuz === (activeJuz - 1) && !juzDone[pendingConfirmJuz];
-                const isLastPageOfJuz = currentPage >= info.end && !juzDone[activeJuz];
 
                 if (isJustEnteredNextJuz) {
                     edgeConfirmBtn.classList.remove('hidden');
                     edgeConfirmLabel.textContent = `Selesai Juz ${pendingConfirmJuz}`;
-                    edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-                    edgeControlsWrapper.classList.add('opacity-100');
-                } else if (isLastPageOfJuz) {
-                    edgeConfirmBtn.classList.remove('hidden');
-                    edgeConfirmLabel.textContent = `Selesai Juz ${activeJuz}`;
-                    edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
-                    edgeControlsWrapper.classList.add('opacity-100');
+                    scheduleEdgeControlsFade();
                 } else {
                     pendingConfirmJuz = null;
                     edgeConfirmBtn.classList.add('hidden');
@@ -1293,8 +1287,9 @@
                 if (targetPage < 1 || targetPage > 604) return;
                 const prevJuz = activeJuz;
                 navigateToPage(targetPage);
-                if (delta > 0 && activeJuz > prevJuz && !juzDone[prevJuz]) pendingConfirmJuz = prevJuz;
-                else if (delta < 0 || activeJuz === prevJuz) {
+                if (delta > 0 && activeJuz > prevJuz && !juzDone[prevJuz]) {
+                    pendingConfirmJuz = prevJuz;
+                } else if (delta < 0 || activeJuz === prevJuz) {
                     if (currentPage < juzData[activeJuz].end) pendingConfirmJuz = null;
                 }
                 updatePageIndicators();
@@ -1396,27 +1391,27 @@ ${juzLines.join('\n')}
 
             // Bookmark
             btnSidebarBookmark.addEventListener('click', () => {
-    const reader = selectUser.value;
-    if (!reader) {
-        showToast('Pilih atau tambahkan nama peserta terlebih dahulu agar bookmark tersimpan ke Sheet.');
-        return;
-    }
-    savedBookmark = { juz: activeJuz, page: currentPage, mode: viewMode, aya: pageStartAya[currentPage] || juzData[activeJuz].aya };
-    safeSetItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
+                const reader = selectUser.value;
+                if (!reader) {
+                    showToast('Pilih atau tambahkan nama peserta terlebih dahulu agar bookmark tersimpan ke Sheet.');
+                    return;
+                }
+                savedBookmark = { juz: activeJuz, page: currentPage, mode: viewMode, aya: pageStartAya[currentPage] || juzData[activeJuz].aya };
+                safeSetItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
 
-    // Kirim data bookmark ke Google Sheet (sheet: Bookmarks)
-    sendToSheet({
-        action: 'setBookmark',
-        name: reader,
-        juz: savedBookmark.juz,
-        page: savedBookmark.page,
-        mode: savedBookmark.mode,
-        aya: savedBookmark.aya
-    });
+                sendToSheet({
+                    action: 'setBookmark',
+                    name: reader,
+                    juz: savedBookmark.juz,
+                    page: savedBookmark.page,
+                    mode: savedBookmark.mode,
+                    aya: savedBookmark.aya
+                });
 
-    updateBookmarkUI();
-    showToast(`Posisi baca ${reader} disimpan ke Sheet: Juz ${activeJuz} (Hal ${currentPage}).`);
-});
+                updateBookmarkUI();
+                showToast(`Posisi baca ${reader} disimpan ke Sheet: Juz ${activeJuz} (Hal ${currentPage}).`);
+            });
+
             btnResumeBookmark.addEventListener('click', () => {
                 if (!savedBookmark) return;
                 if (viewMode !== savedBookmark.mode) {
@@ -1853,17 +1848,16 @@ ${juzLines.join('\n')}
             okDoaBtn.addEventListener('click', closeDoaModal);
             doaModal.addEventListener('click', (e) => { if (e.target === doaModal) closeDoaModal(); });
 
-            // Auto-hide tab kanan
+            // REVISI: Auto-hide penuh untuk SEMUA tombol tepi kanan
             function scheduleEdgeControlsFade() {
                 clearTimeout(edgeHideTimeout);
                 if (isSidebarOpen) return;
-                edgeControlsWrapper.classList.remove('opacity-60', 'translate-x-1');
+                edgeControlsWrapper.classList.remove('opacity-0', 'pointer-events-none', 'translate-x-2');
                 edgeControlsWrapper.classList.add('opacity-100');
                 edgeHideTimeout = setTimeout(() => {
-                    const keepVisible = (pendingConfirmJuz && pendingConfirmJuz === activeJuz - 1) || (currentPage >= juzData[activeJuz].end && !juzDone[activeJuz]);
-                    if (!isSidebarOpen && !keepVisible) {
-                        edgeControlsWrapper.classList.add('opacity-60', 'translate-x-1');
+                    if (!isSidebarOpen) {
                         edgeControlsWrapper.classList.remove('opacity-100');
+                        edgeControlsWrapper.classList.add('opacity-0', 'pointer-events-none', 'translate-x-2');
                     }
                 }, 3500);
             }
