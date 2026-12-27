@@ -999,6 +999,18 @@
                             }
                         });
                     }
+                    // Sinkronkan periode dari tab Config Google Sheet
+                    if (data.period && data.period.number) {
+                        periodInfo = data.period;
+                        safeSetItem(STORAGE_PERIOD_KEY, JSON.stringify(periodInfo));
+                        updatePeriodUI();
+                    }
+                    // Sinkronkan pembaca doa dari tab Config Google Sheet
+                    if (typeof data.doaReader === 'string') {
+                        doaReader = data.doaReader;
+                        if (inputDoaReader) inputDoaReader.value = doaReader;
+                        safeSetItem(STORAGE_DOA_KEY, doaReader);
+                    }
                     saveState();
                     renderUsers();
                     renderJuzDropdown();
@@ -1010,7 +1022,7 @@
                     syncStatusBadge.textContent = 'Mode Lokal';
                 }
             }
-
+            
             async function sendToSheet(payload) {
                 try {
                     await fetch(SCRIPT_URL, {
