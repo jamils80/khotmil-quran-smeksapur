@@ -1396,11 +1396,27 @@ ${juzLines.join('\n')}
 
             // Bookmark
             btnSidebarBookmark.addEventListener('click', () => {
-                savedBookmark = { juz: activeJuz, page: currentPage, mode: viewMode, aya: pageStartAya[currentPage] || juzData[activeJuz].aya };
-                safeSetItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
-                updateBookmarkUI();
-                showToast(`Posisi baca disimpan: Juz ${activeJuz} (Hal ${currentPage}).`);
-            });
+    const reader = selectUser.value;
+    if (!reader) {
+        showToast('Pilih atau tambahkan nama peserta terlebih dahulu agar bookmark tersimpan ke Sheet.');
+        return;
+    }
+    savedBookmark = { juz: activeJuz, page: currentPage, mode: viewMode, aya: pageStartAya[currentPage] || juzData[activeJuz].aya };
+    safeSetItem(STORAGE_BOOKMARK_KEY, JSON.stringify(savedBookmark));
+
+    // Kirim data bookmark ke Google Sheet (sheet: Bookmarks)
+    sendToSheet({
+        action: 'setBookmark',
+        name: reader,
+        juz: savedBookmark.juz,
+        page: savedBookmark.page,
+        mode: savedBookmark.mode,
+        aya: savedBookmark.aya
+    });
+
+    updateBookmarkUI();
+    showToast(`Posisi baca ${reader} disimpan ke Sheet: Juz ${activeJuz} (Hal ${currentPage}).`);
+});
             btnResumeBookmark.addEventListener('click', () => {
                 if (!savedBookmark) return;
                 if (viewMode !== savedBookmark.mode) {
